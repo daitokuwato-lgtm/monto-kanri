@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.dropboxapi.com https://content.dropboxapi.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="門徒管理">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a2e28">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>門徒管理</title>
+<style>
+
+:root{--ink:#2b2420;--sub:#7a6e64;--line:#e7ddd0;--bg:#f7f3ec;--card:#fff;--brown:#3a2e28;--red:#8b2b2b;--gold:#c9a24a;--green:#2e5e3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;font-size:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--brown);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header .t{font-family:"Hiragino Mincho ProN",serif;font-size:18px;letter-spacing:.08em;flex:1}
+header .back{color:#fff;font-size:22px;text-decoration:none;padding:0 4px}
+.st{font-size:11px;padding:3px 8px;border-radius:10px;background:var(--green);white-space:nowrap}
+.st.r{background:#7a5a1e}
+main{padding:12px 12px 24px}
+.search{display:flex;gap:8px;margin:4px 0 12px}
+.search input{flex:1;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+h2{font-size:15px;color:var(--sub);margin:18px 4px 8px;font-weight:600}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin-bottom:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.row:first-child{border-top:none}
+.row .m{flex:1;min-width:0}
+.row .a{font-weight:600}
+.row .b{font-size:13px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:#c8bcae;font-size:20px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;background:#f3e7c9;color:#6e5413;margin-right:4px;white-space:nowrap}
+.tag.g{background:#e8e2da;color:#5d544c}.tag.red{background:#f7dcd9;color:var(--red)}
+.day{min-width:46px;text-align:center;font-size:12px;color:var(--sub)}.day b{display:block;font-size:20px;color:var(--ink)}
+.seg{display:flex;background:#eadfce;border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;padding:8px;font-size:14px;border-radius:8px;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.hero{padding:16px 16px 12px}
+.hero .n{font-family:"Hiragino Mincho ProN",serif;font-size:26px;letter-spacing:.06em}
+.hero .s{color:var(--sub);font-size:14px;margin-top:4px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 14px}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:12px;background:#f4ede2;color:var(--ink);text-decoration:none;font-size:13px;border:0}
+.act span{font-size:22px}
+.kk{padding:14px;border-top:1px solid var(--line)}
+.kk:first-child{border-top:none}
+.kk .hm{font-family:"Hiragino Mincho ProN",serif;font-size:21px;letter-spacing:.08em}
+.kk .zm{font-size:14px;color:var(--sub);margin-top:4px}
+.mini{font-size:13px;color:var(--sub);line-height:1.6;padding:12px 14px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:600;margin-top:10px}
+.btn.sub{background:#fff;color:var(--red);border:1px solid var(--red)}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 2px 4px}
+.inp,select,textarea{width:100%;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:8px 12px;font-size:14px}
+.chip.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.ovl{background:#fff6e5;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.hl{background:#f6d77a;border-radius:3px}
+nav.tab{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tab a{flex:1;text-align:center;padding:8px 0 6px;font-size:11px;color:var(--sub);text-decoration:none}
+nav.tab a span{display:block;font-size:22px;line-height:1.2}
+nav.tab a.on{color:var(--red);font-weight:600}
+.note{font-size:12px;color:var(--sub);padding:0 4px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9}
+.demo{background:#fff3cd;color:#6e5413;font-size:12px;text-align:center;padding:6px}
+.rolebtn{font-size:12px;border:1px solid #b8963a;background:#fff;border-radius:8px;padding:2px 10px;margin-left:4px}
+.areas{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x mandatory}
+.areas .chip{flex:none;scroll-snap-align:start}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab th{font-size:12px;color:var(--sub);font-weight:600;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line);background:#faf6ef}
+.ktab td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ktab .hm{font-family:"Hiragino Mincho ProN",serif;font-size:16px}
+.ktab .sm{font-size:12px;color:var(--sub)}
+.ktab tr.new td{background:#fff6e5}
+.bars .r{display:flex;align-items:center;gap:8px;padding:5px 14px;font-size:14px}
+.bars .r .l{width:64px;color:var(--sub);font-size:13px}
+.bars .r .bar{height:18px;background:#b98d4a;border-radius:4px}
+.bars .r .v{font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.big div{background:#fff;border-radius:14px;padding:12px 14px}
+.big b{display:block;font-size:26px}.big span{font-size:12px;color:var(--sub)}
+.yen{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fab{display:block;text-align:center;text-decoration:none;margin:0 0 12px}
+
+.chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
+.chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
+.chip span{flex:1;min-width:0}
+.chip button{border:0;border-radius:16px;padding:7px 12px;font-size:13px;font-weight:600;background:#fff;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.15);white-space:nowrap}
+header{min-height:52px}
+nav.tab a svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a.search{display:block;text-decoration:none;margin:4px 0 12px;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--sub)}
+.dh{background:#faf6ef;padding:6px 14px;font-size:13px;font-weight:600;color:var(--sub)}
+.hmn{font-weight:400;font-family:"Hiragino Mincho ProN",serif}
+.kk{display:block;text-decoration:none;color:inherit}
+.btn{display:block;text-align:center;text-decoration:none}
+.btn.danger{background:#fff;color:#a33;border:1px solid #d9a3a3}
+.btn:disabled{opacity:.5}
+.chip2{border:1px solid var(--line);background:#fff;border-radius:18px;padding:9px 13px;font-size:15px;color:var(--ink);flex:none}
+.chip2.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.chip2.big{font-family:"Hiragino Mincho ProN",serif;font-size:18px;padding:10px 14px}
+.chip2 small{display:block;font-size:11px;color:var(--sub);font-family:-apple-system,sans-serif}
+.areas{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab th{font-size:12px;color:var(--sub);font-weight:600;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line);background:#faf6ef}
+.ktab td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ktab .hm{font-family:"Hiragino Mincho ProN",serif;font-size:17px}
+.ktab .sm,.sm{font-size:12px;color:var(--sub)}.nw{white-space:nowrap}
+.yen{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{padding:8px 0}.bars .r{display:flex;align-items:center;gap:8px;padding:5px 14px;font-size:14px}
+.bars .l{width:56px;color:var(--sub);font-size:13px}.bars .bar{height:18px;background:#b98d4a;border-radius:4px;min-width:2px}.bars .bar.b2{background:#8b6a3a}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.big div{background:#fff;border-radius:14px;padding:12px 14px}.big b{display:block;font-size:26px}.big span{font-size:12px;color:var(--sub)}
+.acts{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.act svg{width:24px;height:24px;fill:none;stroke:var(--red);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act small{font-size:11px;color:var(--sub)}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.hmi{font-family:"Hiragino Mincho ProN",serif;font-size:21px}
+.ovl.ok{background:#e9f4ea}
+label.ck{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin:10px 2px}
+label.ck input{width:22px;height:22px}
+.pad{padding:14px 16px}.pad h3{margin:0 0 8px;font-size:17px}.pad p{line-height:1.6}
+.err{background:#fbe3e0;color:#8b2b2b;border-radius:10px;padding:10px 12px}
+.warn{background:#fff3cd;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
+.center{text-align:center}
+.link{display:block;margin:18px auto 0;background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px}
+.lock{text-align:center;padding:40px 20px}.lock .crest img{width:120px;height:120px}.lock h2{font-family:"Hiragino Mincho ProN",serif;font-size:24px;color:var(--ink);letter-spacing:.1em;margin:16px 0 24px}
+.lock .btn{max-width:320px;margin:0 auto}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg>div{background:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%}.dlg .dt{font-weight:600;font-size:17px;margin-bottom:6px}
+.bn{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:#3a2e28;color:#fff;border-radius:12px;padding:12px;font-size:14px;z-index:8;display:flex;gap:10px;align-items:center}
+.bn button{border:0;border-radius:8px;padding:6px 10px;background:#fff}
+select{appearance:auto}
+body:not(.ready) nav.tab{display:none}
+</style></head><body>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div></header>
+<div id="chip" class="chip"></div>
+<main id="main"><p class="center note">読み込んでいます…</p></main>
+<nav class="tab" id="tab"></nav>
+<script>
+// ---- PC版（app.js）から写した共通の関数 ----
+const NENKI = [ // 経過年 → 名称
+  [1, '一周忌'], [2, '三回忌'], [6, '七回忌'], [12, '十三回忌'], [16, '十七回忌'],
+  [22, '二十三回忌'], [26, '二十七回忌'], [32, '三十三回忌'], [36, '三十七回忌'],
+  [42, '四十三回忌'], [49, '五十回忌'],
+];
+
+const CHUIN = [
+  ['命　日', 0], ['初七日', 6], ['二七日', 13], ['三七日', 20], ['四七日', 27],
+  ['五七日（三十五日）', 34], ['六七日', 41], ['七七日（四十九日）', 48], ['百ヶ日', 99],
+];
+
+const UNLINKED = 99999;  // 今後の未紐付け（仮登録）
+
+const UNKNOWN = 99998;   // 過去の不明者
+
+const noCase = c => c == null || c === UNLINKED || c === UNKNOWN;
+
+const OTHER = { code: '99', name: 'その他' };
+
+const SCHEMA = 3;
+
+const escA = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function esc(s) { // 画面・印刷用：登録した作字は画像で表示
+  let h = escA(s);
+  if (DB && DB.glyphs && /[\uE000-\uF8FF]/.test(h)) h = h.replace(/[\uE000-\uF8FF]/g, ch => DB.glyphs[ch] ? `<img class="gl" src="${DB.glyphs[ch].img}" alt="外字">` : ch);
+  return h;
+}
+
+function norm(s) {
+  return String(s ?? '').normalize('NFKC').replace(/[\s　・･]/g, '')
+    .replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).toLowerCase();
+}
+
+function parseISO(s) { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return { y, m, d }; }
+
+function addDays(iso, n) {
+  const p = parseISO(iso); const t = new Date(Date.UTC(p.y, p.m - 1, p.d + n));
+  return t.toISOString().slice(0, 10);
+}
+
+function addYears(iso, n) {
+  const p = parseISO(iso); const t = new Date(Date.UTC(p.y + n, p.m - 1, p.d));
+  return t.toISOString().slice(0, 10);
+}
+
+const wa = new Intl.DateTimeFormat('ja-JP-u-ca-japanese', { era: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const waY = new Intl.DateTimeFormat('ja-JP-u-ca-japanese', { era: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function wareki(iso) {
+  if (!iso) return '';
+  const p = parseISO(iso); let s = wa.format(new Date(Date.UTC(p.y, p.m - 1, p.d)));
+  return s.replace(/(\D)1年/, '$1元年');
+}
+
+function warekiYear(y) { return waY.format(new Date(Date.UTC(y, 6, 1))).replace(/(\D)1年/, '$1元年'); }
+
+function kanjiNum(n) {
+  const d = '〇一二三四五六七八九'; if (n < 10) return d[n];
+  const t = Math.floor(n / 10), o = n % 10;
+  return (t > 1 ? d[t] : '') + '十' + (o ? d[o] : '');
+}
+
+const HOMYO_RE = /^(?:(.{1,3}?)(院|堂))?(釋|釈)?(尼)?(.+?)(信士|信女|大姉|居士|童子|童女|孩子|孩女|嬰子|嬰女|禅定門|禅定尼)?$/;
+
+function parseHomyo(h) {
+  const m = String(h || '').replace(/[\s　]/g, '').match(HOMYO_RE);
+  if (!m) return null;
+  const body = m[5] || '';
+  const female = !!m[4] || /信女|大姉|童女|孩女|嬰女|禅定尼/.test(m[6] || '') || (body.length > 1 && body[0] === '妙');
+  const male = /信士|居士|童子|孩子|嬰子|禅定門/.test(m[6] || '');
+  return { ingo: m[1] || '', body, suffix: m[6] || '', female: female && !male ? true : (male ? false : null), ama: !!m[4] };
+}
+
+function homyoChars(h) { // 特徴となる字（院号＋法名二字。女性の「妙」・釋・尼・尾称は除く）
+  const p = parseHomyo(h); if (!p) return [];
+  let body = p.body; if (body.length > 1 && body[0] === '妙') body = body.slice(1);
+  return [...new Set([...p.ingo, ...body])].filter(c => /\p{Script=Han}/u.test(c));
+}
+
+function recentHomyo(exceptKid, n = 5) {
+  return DB.kako.filter(k => k.kid !== exceptKid && k.death && k.homyo).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, n);
+}
+
+function familyHomyo(caseId, exceptKid) {
+  if (noCase(caseId)) return [];
+  return DB.kako.filter(k => k.case === caseId && k.kid !== exceptKid && k.homyo);
+}
+
+function homyoOverlaps(h, caseId, exceptKid) {
+  const mine = new Set(homyoChars(h)); if (!mine.size) return [];
+  const out = [];
+  const chk = (k, tag) => { const c = homyoChars(k.homyo).filter(x => mine.has(x)); if (c.length) out.push({ chars: c, who: `${tag}：${k.zokumyo}（${k.homyo}）` }); };
+  familyHomyo(caseId, exceptKid).forEach(k => chk(k, 'ご家族'));
+  recentHomyo(exceptKid).forEach(k => { if (!out.some(o => o.who.endsWith(`${k.zokumyo}（${k.homyo}）`))) chk(k, '直近5件'); });
+  return out;
+}
+
+let HPOOL = null;
+
+function homyoPools() {
+  if (HPOOL && HPOOL.n === DB.kako.length) return HPOOL;
+  const mk = () => ({ ingo: new Map(), body: new Map(), one: new Map() });
+  const P = { m: mk(), f: mk(), n: DB.kako.length };
+  const inc = (m, s) => { if (s && [...s].every(c => /\p{Script=Han}/u.test(c))) m.set(s, (m.get(s) || 0) + 1); };
+  DB.kako.forEach(k => {
+    if (!k.homyo || !k.death || parseISO(k.death).y < 1985) return;
+    const p = parseHomyo(k.homyo); if (!p || p.ingo.length !== 2 || p.female === null) return;
+    const g = p.female ? P.f : P.m;
+    inc(g.ingo, p.ingo);
+    if (p.female && p.body.length === 2 && p.body[0] === '妙') inc(g.one, p.body[1]);
+    else if (!p.female && p.body.length === 2 && p.body[0] !== '妙') inc(g.body, p.body);
+  });
+  // 女性の「妙○」の○は、2回以上使われた字に限る
+  for (const [c, n] of P.f.one) if (n < 2) P.f.one.delete(c);
+  return HPOOL = P;
+}
+
+function pickW(map, ok, rnd = Math.random) {
+  const items = [...map.entries()].filter(([s]) => ok(s));
+  if (!items.length) return null;
+  const tot = items.reduce((t, [, n]) => t + n, 0); let r = rnd() * tot;
+  for (const [s, n] of items) { r -= n; if (r <= 0) return s; }
+  return items[items.length - 1][0];
+}
+
+function suggestHomyo(o) {
+  const P = homyoPools(); const g = o.female ? P.f : P.m;
+  const hard = new Set(o.avoid);
+  const existing = new Set(DB.kako.map(k => (k.homyo || '').replace(/[\s　]/g, '')));
+  const kanji = [...new Set([...String(o.zokumyo || '').replace(/[\s　]/g, '')].filter(c => /\p{Script=Han}/u.test(c) && !o.surname.includes(c) && !hard.has(c)))];
+  const free = s => [...s].every(c => !hard.has(c));
+  const res = [], seen = new Set();
+  const bodyMap = o.female ? g.one : g.body;
+  for (let t = 0; t < 600 && res.length < 8; t++) {
+    let ingo = null, body = null, from = [];
+    const want = o.useName && kanji.length ? kanji[t % kanji.length] : null;
+    if (want) { // 俗名の字を含む院号または法名を優先
+      const tryIngo = t % 2 === 0;
+      if (tryIngo && o.ingo) ingo = pickW(g.ingo, s => s.includes(want) && free(s));
+      if (!ingo) body = pickW(bodyMap, s => s.includes(want) && free(s));
+      if (!ingo && !body && o.ingo) ingo = pickW(g.ingo, s => s.includes(want) && free(s));
+      if (ingo || body) from = [want];
+    }
+    if (o.ingo && !ingo) ingo = pickW(g.ingo, s => free(s) && (!body || ![...s].some(c => body.includes(c))));
+    if (!body) body = pickW(bodyMap, s => free(s) && (!ingo || ![...s].some(c => ingo.includes(c))));
+    if ((o.ingo && !ingo) || !body) continue;
+    if (ingo && [...ingo].some(c => body.includes(c))) continue;
+    const name = (o.ingo ? ingo + '院' : '') + '釋' + (o.ama ? '尼' : '') + (o.female ? '妙' : '') + body + o.suffix;
+    if (seen.has(name) || existing.has(name)) continue;
+    seen.add(name); res.push({ name, fromName: from });
+  }
+  return res;
+}
+
+// ===================== スマホ版：画面 =====================
+let DB = null;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
+function banner(h) { $('#bn')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="bn" class="bn">${h}<button onclick="this.parentNode.remove()">閉じる</button></div>`); }
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const WD = '日月火水木金土';
+const TY = () => new Date().getFullYear();
+
+// ---------- データの見方 ----------
+const live = () => DB.monto.filter(m => m.valid && !m.old);
+const house = id => DB.monto.find(m => m.id === id);
+const famOf = id => DB.kako.filter(k => k.case === id).sort((a, b) => (b.death || '') < (a.death || '') ? -1 : 1);
+const areaName = c => (DB.areas.find(a => String(a.code) === String(c)) || {}).name || '';
+const areasLive = () => { const used = new Set(live().map(m => String(m.bnum))); return DB.areas.filter(a => used.has(String(a.code))).sort((a, b) => Number(a.code) - Number(b.code)); };
+const yashikiN = m => { const n = parseFloat(String(m.yashiki || '').replace(/[^\d.]/g, '')); return isNaN(n) ? 1e9 : n; };
+const dShort = iso => { const p = parseISO(iso); return p ? `${p.m}/${p.d}` : ''; };
+const kDeath = k => k.death ? wareki(k.death) : (k.deathText || '命日不明');
+const staff = () => (DB.settings.staff || []).filter(s => s.name);
+const HOJI_NEN = ['祥月', ...CHUIN.slice(1).map(c => c[0]), ...NENKI.map(n => n[1]), '初盆', '月参り', '納骨', 'その他'];
+const nenkiOf = (k, y) => { if (!k.death) return null; const h = NENKI.find(x => x[0] === y - parseISO(k.death).y); return h ? h[1] : null; };
+function hRow(m, sub, href) {
+  return `<a class="row" href="${href || '#h/' + m.id}"><div class="m"><div class="a">${esc(m.name)} ${m.sodai ? '<span class="tag">総代</span>' : ''}</div><div class="b">${escA(m.bnum)} ${esc(m.bname || areaName(m.bnum))}　${esc(sub ?? (m.addr1 || ''))}</div></div><span class="chev">›</span></a>`;
+}
+function kRow(k, href) {
+  const m = house(k.case);
+  return `<a class="row" href="${href || (m ? '#h/' + m.id : '#ek/' + k.kid)}"><div class="m"><div class="a">${esc(k.zokumyo)}　<span class="hmn">${esc(k.homyo)}</span></div><div class="b">${kDeath(k)}　${m ? esc(m.name) + '家' : '<span class="tag red">家未登録</span>'}</div></div><span class="chev">›</span></a>`;
+}
+
+// ---------- 上の帯 ----------
+function chip() {
+  const el = $('#chip'); if (!el) return;
+  if (!S.ro) { el.className = 'chip w'; el.innerHTML = `<span>● 編集できます</span><button id="rel">使い終わる</button>`; $('#rel').onclick = async () => { await release(false); toast('使い終わりました。PCですぐに使えます'); route(); }; return; }
+  const canTake = !S.offline && !/使用中|同期待ち/.test(S.why);
+  el.className = 'chip r'; el.innerHTML = `<span>見るだけ：${escA(S.why)}</span>${canTake ? '<button id="tk">このスマホで使い始める</button>' : ''}`;
+  if ($('#tk')) $('#tk').onclick = () => take(true).catch(e => alert(e.message));
+}
+
+// ---------- はじめの画面 ----------
+function shell(title, html) { $('#ttl').textContent = title; $('#tab').innerHTML = ''; $('#chip').innerHTML = ''; $('#main').innerHTML = html; }
+function screenWelcome(err) {
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  shell('門徒管理', `<div class="card pad"><h3>はじめに</h3>
+  ${err ? `<p class="err">${escA(err)}</p>` : ''}
+  ${standalone ? '' : '<p class="warn">先にSafariの共有ボタン（□↑）→「<b>ホーム画面に追加</b>」をして、<b>ホーム画面のアイコンから</b>開いてください。Safariで設定すると、ホーム画面のアプリには引き継がれません。</p>'}
+  <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
+  <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
+  <button class="btn" id="si">Dropboxにサインイン</button></div>
+  <p class="note center">版 2026.12.23-1404</p>`);
+  $('#si').onclick = () => dbxSignIn();
+}
+function screenSetPasskey(err) {
+  shell('Face IDの設定', `<div class="card pad"><h3>Face IDを設定します</h3>
+  ${err ? `<p class="err">${escA(err)}</p>` : ''}
+  <p>Dropboxへのサインインができました。次に、このアプリを開くときの Face ID を設定します。</p>
+  <p class="note">「パスキーを保存しますか？」と出たら「続ける」を押してください。iCloudキーチェーンに保存されます。</p>
+  <button class="btn" id="pk">Face IDを設定する</button></div>`);
+  $('#pk').onclick = async () => {
+    try { await pkRegister(); await pkUnlock(); await saveRT(); }
+    catch (e) { return screenSetPasskey(e.name === 'NotAllowedError' ? 'Face IDが取り消されました。もう一度押してください。' : e.message); }
+    toast('設定できました'); await startData();
+  };
+}
+function screenLock(err) {
+  shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
+  ${err ? `<p class="err">${escA(err)}</p>` : ''}
+  <button class="btn" id="fid">Face IDで開く</button>
+  <button class="link" id="reset">はじめから設定し直す</button></div>`);
+  $('#fid').onclick = openWithFaceID;
+  $('#reset').onclick = async () => { if (!confirm('このiPhoneに保存した鍵とデータの控えを消して、Dropboxへのサインインからやり直します。よろしいですか？')) return; await wipe(); screenWelcome(); };
+}
+function screenMsg(msg) { shell('門徒管理', `<div class="card pad"><p>${escA(msg)}</p><button class="btn" onclick="location.reload()">開き直す</button></div>`); }
+async function wipe() { for (const k of ['rt', 'cache', 'pk']) await kvPut(k, undefined); S.rt = null; S.key = null; DB = null; }
+
+// ---------- タブ ----------
+const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['find', '家', '<path d="M3 21V9l5-4 5 4v12M13 21V11l4-3 4 3v10M3 21h18"/>'], ['kako', '過去帳', '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'], ['rec', '法事', '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'], ['more', '懇志・統計', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+function drawTabs(cur) { $('#tab').innerHTML = TABS.map(([k, t, p]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${p}</svg>${t}</a>`).join(''); }
+
+// ---------- ホーム ----------
+let homeSeg = 'month';
+function weekEvents() {
+  const t0 = today(), t1 = new Date(+t0 + 7 * 864e5), ev = [];
+  for (const k of DB.kako) {
+    if (!k.death) continue; const m = house(k.case); if (!m || !m.valid || m.old) continue;
+    const p = parseISO(k.death), dd = new Date(p.y, p.m - 1, p.d);
+    for (const [n, o] of CHUIN.slice(1)) { const x = new Date(p.y, p.m - 1, p.d + o); if (x >= t0 && x < t1) ev.push({ x, k, m, n, chu: 1 }); }
+    for (const yy of new Set([t0.getFullYear(), t1.getFullYear()])) { const n = nenkiOf(k, yy); if (!n) continue; const x = new Date(yy, p.m - 1, p.d); if (x >= t0 && x < t1) ev.push({ x, k, m, n }); }
+  }
+  return ev.sort((a, b) => a.x - b.x || Number(a.m.bnum) - Number(b.m.bnum) || yashikiN(a.m) - yashikiN(b.m));
+}
+function viewHome() {
+  const E = weekEvents(), t0 = today(), days = [...new Set(E.map(e => +e.x))];
+  const lab = x => { const d = Math.round((x - t0) / 864e5); return `${x.getMonth() + 1}/${x.getDate()}（${WD[x.getDay()]}）${d === 0 ? '　今日' : d === 1 ? '　明日' : ''}`; };
+  const nm = t0.getMonth() + 2, NY = homeSeg === 'next' && nm > 12 ? t0.getFullYear() + 1 : t0.getFullYear(), NM = homeSeg === 'next' ? (nm > 12 ? 1 : nm) : t0.getMonth() + 1;
+  const L = DB.kako.filter(k => k.death && parseISO(k.death).m === NM && nenkiOf(k, NY)).map(k => ({ k, m: house(k.case) })).filter(o => o.m && o.m.valid && !o.m.old).sort((a, b) => parseISO(a.k.death).d - parseISO(b.k.death).d);
+  const recent = DB.kako.filter(k => k.death).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 5);
+  const hj = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 4);
+  return `<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
+  <h2>直近1週間の法事予定（${E.length}件）</h2>
+  <div class="card">${days.length ? days.map(dv => `<div class="dh">${lab(new Date(dv))}</div>${E.filter(e => +e.x === dv).map(e => `<a class="row" href="#h/${e.m.id}"><div class="m"><div class="a">${esc(e.m.name)} ${e.m.sodai ? '<span class="tag">総代</span>' : ''}</div><div class="b"><span class="tag ${e.chu ? 'red' : ''}">${e.n}</span>${esc(e.k.zokumyo)}　${escA(e.m.bnum)} ${esc(e.m.bname)}</div></div><span class="chev">›</span></a>`).join('')}`).join('') : '<div class="mini">この1週間の中陰・年忌はありません。</div>'}</div>
+  <p class="note">中陰（赤）は亡くなった日から、年忌は祥月命日から数えています。</p>
+  <h2>年忌（${NY}年${NM}月）</h2>
+  <div class="seg">${[['month', '今月'], ['next', '来月']].map(([k, t]) => `<button data-s="${k}" class="${homeSeg === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
+  <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
+  <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.23-1404　<a href="#set">設定</a></p>`;
+}
+const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
+
+// ---------- 家を探す ----------
+let findQ = '', curArea = null;
+function viewFind() {
+  const A = areasLive(); if (curArea == null && A[0]) curArea = String(A[0].code);
+  return `<div class="search"><input class="inp" id="fq" type="search" placeholder="名前・ふりがな・電話・ケースNo.・法名" value="${escA(findQ)}"></div>
+  <div class="areas">${A.map(a => `<button class="chip2 ${String(a.code) === curArea && !findQ ? 'on' : ''}" data-a="${escA(a.code)}">${escA(a.code)} ${esc(a.name)}</button>`).join('')}</div><div id="fr"></div>`;
+}
+function drawFind() {
+  const box = $('#fr'); if (!box) return; const q = norm(findQ);
+  if (!q) { const L = live().filter(m => String(m.bnum) === curArea).sort((a, b) => yashikiN(a) - yashikiN(b));
+    box.innerHTML = `<h2>${escA(curArea)} ${esc(areaName(curArea))}（${L.length}軒・屋敷順）</h2><div class="card">${L.map(m => hRow(m, m.tel || '')).join('')}</div>`; return; }
+  const hs = DB.monto.filter(m => [m.name, m.kana, m.tel, m.mob1, m.mob2, m.mob3, m.addr1, String(m.id)].some(f => norm(f).includes(q))).sort((a, b) => (a.valid && !a.old ? 0 : 1) - (b.valid && !b.old ? 0 : 1));
+  const ks = DB.kako.filter(k => [k.zokumyo, k.kana, k.homyo].some(f => norm(f).includes(q))).sort((a, b) => (b.death || '') < (a.death || '') ? -1 : 1);
+  box.innerHTML = `${hs.length ? `<h2>家（${hs.length}）</h2><div class="card">${hs.slice(0, 40).map(m => hRow(m, (m.valid && !m.old ? '' : '【無効】') + (m.addr1 || ''))).join('')}</div>` : ''}
+  ${ks.length ? `<h2>故人（${ks.length}）</h2><div class="card">${ks.slice(0, 40).map(k => kRow(k)).join('')}</div>` : ''}${!hs.length && !ks.length ? '<p class="note">見つかりません。</p>' : ''}`;
+}
+function bindFind() {
+  $('#fq').oninput = e => { findQ = e.target.value; drawFind(); $$('.areas .chip2').forEach(c => c.classList.toggle('on', !findQ && c.dataset.a === curArea)); };
+  $$('.areas .chip2').forEach(c => c.onclick = () => { curArea = c.dataset.a; findQ = ''; $('#fq').value = ''; $$('.areas .chip2').forEach(x => x.classList.toggle('on', x === c)); drawFind(); });
+  drawFind();
+}
+
+// ---------- 家の画面 ----------
+const telA = (n, label) => n ? `<a class="act" href="tel:${escA(String(n).replace(/[^\d+]/g, ''))}"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>${escA(label)}<small>${escA(n)}</small></a>` : '';
+function mapHref(m, addr) {
+  const g = String(m.map || '').match(/(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)/);
+  if (g && !addr) return `https://maps.apple.com/?ll=${g[1]},${g[2]}&q=${encodeURIComponent(m.name)}`;
+  return `https://maps.apple.com/?q=${encodeURIComponent(addr || m.addr1 || '')}`;
+}
+function viewHouse(id) {
+  const m = house(id); if (!m) return '<p>見つかりません</p>';
+  const ks = famOf(id), y = TY();
+  const hj = (DB.hoji || []).filter(r => r.mid === id).sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1);
+  const mobs = [[m.mob1, m.mob1n], [m.mob2, m.mob2n], [m.mob3, m.mob3n]].filter(x => x[0]);
+  const hoji = !m.hojiSame && (m.haddr || m.htel);
+  const near = k => [y - 1, y, y + 1].map(yy => nenkiOf(k, yy) ? `<span class="tag ${yy === y ? '' : 'g'}">${yy}年 ${nenkiOf(k, yy)}</span>` : '').join('');
+  return `<div class="card"><div class="hero"><div class="n">${esc(m.name)}</div>
+  <div class="s">No.${m.id}　${escA(m.bnum)} ${esc(m.bname)}　屋敷${escA(m.yashiki || '')}　${m.sodai ? '<span class="tag">総代</span>' : ''}${m.valid && !m.old ? '' : '<span class="tag red">無効</span>'}</div>
+  <div class="s">〒${escA(m.zip || '')} ${esc(m.addr1 || '')}</div>${m.family ? `<div class="s">家族：${esc(m.family)}</div>` : ''}</div>
+  <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>
+  ${hoji ? `<div class="mini" style="color:var(--ink)"><b>ご法事先</b>：${esc(m.hname || '')} ${esc(m.haddr || '')}<div class="acts" style="padding:8px 0 0">${telA(m.htel, '法事先')}${m.haddr ? `<a class="act" href="${mapHref(m, m.haddr)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>法事先の地図</a>` : ''}</div></div>` : ''}</div>
+  <h2>過去帳（${ks.length}名）</h2>
+  <div class="card">${ks.map(k => `<a class="kk" href="#ek/${k.kid}"><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>
+  <a class="btn sub" href="#newk/${id}">＋ この家に故人を登録（法名を付ける）</a>
+  <h2>法事の記録</h2>
+  <div class="card">${hj.length ? hj.map(r => `<a class="row" ${editable(r) ? `href="#rec/e/${encodeURIComponent(r.id)}"` : ''}><div class="m"><div class="a">${r.date.replace(/-/g, '/')} ${escA(r.time || '')}　${esc(whoName(r))}</div><div class="b" style="white-space:normal">${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}${esc(r.memo || '')}</div></div></a>`).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
+  <a class="btn" href="#rec/n/${id}">この家の法事を記録</a>
+  ${m.biko ? `<h2>備考</h2><div class="card"><div class="mini" style="color:var(--ink);white-space:pre-wrap">${esc(m.biko)}</div></div>` : ''}
+  ${konshiOfHouse(id)}`;
+}
+// ---------- 懇志 ----------
+const KEV = [['g', '御正忌'], ['h', '春彼岸'], ['e', '永代経'], ['a', '秋彼岸']];
+const KN = () => DB.konshi || { years: {}, summary: {} };
+function konshiOfHouse(id) {
+  const Y = KN().years || {}; const rows = [];
+  for (const y of Object.keys(Y).sort((a, b) => b - a)) for (const r of (Y[y].rows || []).filter(r => r.c === id)) for (const [k, n] of [...KEV, ['fe', '初永代経']]) if (r[k] > 0) rows.push([y, n, r[k]]);
+  return `<h2>懇志</h2><div class="card">${rows.length ? `<table class="ktab"><tr><th>年</th><th>法要</th><th>金額</th></tr>${rows.map(([y, n, a], i) => `<tr><td>${i && rows[i - 1][0] === y ? '' : y}</td><td>${n}</td><td class="yen">${Number(a).toLocaleString()}円</td></tr>`).join('')}</table>` : '<div class="mini">記録はありません。</div>'}</div>`;
+}
+function yearTotals(y) {
+  const K = KN(), S2 = (K.summary || {})[y], Y = (K.years || {})[y], res = {};
+  for (const [k] of KEV) {
+    let amt = null, n = null;
+    if (Y?.off?.[k]?.amt) { amt = Y.off[k].amt; n = Y.off[k].n; }
+    else if (S2 && S2[k] && S2[k][0] != null) { [amt, n] = S2[k]; }
+    else if (Y) { const all = (Y.rows || []).filter(r => r[k] > 0); amt = all.reduce((s, r) => s + r[k], 0); n = all.length; }
+    res[k] = { amt, n };
+  }
+  return res;
+}
+// ---------- 過去帳 ----------
+let kY = null, kQ = '';
+function viewKako() {
+  const ys = [...new Set(DB.kako.filter(k => k.death).map(k => parseISO(k.death).y))].sort((a, b) => b - a);
+  if (kY == null) kY = ys[0] || 0;
+  return `<a class="btn" href="#newk">＋ 新しく故人を登録（法名を付ける）</a>
+  <select id="ky">${ys.map(y => `<option value="${y}" ${y === kY ? 'selected' : ''}>${y}年（${warekiYear(y)}）${DB.kako.filter(k => k.death && parseISO(k.death).y === y).length}名</option>`).join('')}<option value="0" ${kY === 0 ? 'selected' : ''}>すべての年</option></select>
+  <input class="inp" id="kq" style="margin-top:8px" placeholder="法名の字・俗名で絞り込む（例：妙 香）" value="${escA(kQ)}">
+  <div class="card" style="margin-top:10px"><div id="kt"></div></div>
+  <h2>よく使われている字（最近10年・院号と法名）</h2><div class="card"><div class="mini" id="freq"></div></div>`;
+}
+function drawKako() {
+  const q = [...norm(kQ)];
+  const L = DB.kako.filter(k => (!kY || (k.death && parseISO(k.death).y === kY)) && q.every(c => norm(k.homyo + k.zokumyo).includes(c))).sort((a, b) => (b.death || '') < (a.death || '') ? -1 : 1);
+  const hi = t => q.length ? esc(t).replace(new RegExp(`[${q.join('').replace(/[\]\\^-]/g, '')}]`, 'g'), c => `<span class="hl">${c}</span>`) : esc(t);
+  $('#kt').innerHTML = `<table class="ktab"><tr><th>命日</th><th>法名・俗名</th><th>家</th></tr>${L.slice(0, 300).map(k => { const m = house(k.case); const p = parseISO(k.death);
+    return `<tr data-k="${k.kid}"><td class="sm nw">${p ? (kY ? '' : p.y + '<br>') + p.m + '/' + p.d : '不明'}</td><td><div class="hm">${hi(k.homyo)}</div><div class="sm">${hi(k.zokumyo)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}</div></td><td class="sm">${m ? esc(m.name) + '<br>' + escA(m.bnum) + ' ' + esc(m.bname) : '<span class="tag red">未</span>'}</td></tr>`; }).join('') || '<tr><td colspan=3 class="sm">該当なし</td></tr>'}</table>${L.length > 300 ? `<p class="note">ほか${L.length - 300}件（年を選ぶか、字で絞ってください）</p>` : ''}`;
+  $$('#kt tr[data-k]').forEach(tr => tr.onclick = () => location.hash = '#ek/' + tr.dataset.k);
+  const cnt = new Map(); DB.kako.filter(k => k.death && parseISO(k.death).y >= TY() - 10).forEach(k => homyoChars(k.homyo).forEach(c => cnt.set(c, (cnt.get(c) || 0) + 1)));
+  $('#freq').innerHTML = [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([c, n]) => `<button class="chip2" data-c="${c}">${c} ${n}</button>`).join(' ');
+  $$('#freq .chip2').forEach(b => b.onclick = () => { kQ = b.dataset.c; kY = 0; route(); });
+}
+function bindKako() { $('#ky').onchange = e => { kY = +e.target.value; drawKako(); }; $('#kq').oninput = e => { kQ = e.target.value; drawKako(); }; drawKako(); }
+
+// ---------- 故人の登録・修正（法名を付ける） ----------
+function viewKEdit(kid, caseId) {
+  const k = kid ? DB.kako.find(x => x.kid === kid) : null; if (kid && !k) return '<p>見つかりません</p>';
+  const cid = k ? k.case : caseId; const m = cid != null ? house(cid) : null;
+  const v = f => escA(k ? k[f] ?? '' : '');
+  const A = areasLive();
+  return `<form id="kf">
+  <label>どの家の方ですか</label>${m ? `<div class="card">${hRow(m)}</div><input type="hidden" name="case" value="${m.id}">` : `<select id="na">${A.map(a => `<option value="${escA(a.code)}">${escA(a.code)} ${esc(a.name)}</option>`).join('')}</select><select id="nhs" name="case" style="margin-top:6px"></select>`}
+  <label>俗名</label><input class="inp" name="zokumyo" value="${v('zokumyo')}" required>
+  <label>ふりがな</label><input class="inp" name="kana" value="${v('kana')}">
+  <div class="two"><div><label>命日</label><input class="inp" type="date" name="death" value="${k ? v('death') : isoOf(today())}"></div><div><label>享年</label><input class="inp" name="kyonen" inputmode="numeric" value="${v('kyonen')}"></div></div>
+  <label>続柄</label><input class="inp" name="zokugara" placeholder="例：母（○○の）" value="${v('zokugara')}">
+  <label>法名</label><input class="inp hmi" name="homyo" value="${v('homyo')}" placeholder="例：釋妙香">
+  <div id="ov"></div>
+  <button type="button" class="btn sub" id="sug">法名の提案を見る</button><div id="hs"></div>
+  <label>備考</label><textarea name="biko" rows="2">${v('biko')}</textarea>
+  <button class="btn" type="submit">${k ? '保存する' : '登録する'}</button>
+  </form>
+  <h2>この家の過去帳</h2><div class="card"><div id="nfam"></div></div>
+  <h2>最近の法名（新しい順）</h2><div class="card"><div id="nrec"></div></div>`;
+}
+const kRows = L => `<table class="ktab"><tr><th>命日</th><th>法名・俗名</th></tr>${L.map(k => `<tr data-k="${k.kid}"><td class="sm nw">${k.death ? wareki(k.death).replace(/月.*/, '月') : '不明'}</td><td><div class="hm">${esc(k.homyo)}</div><div class="sm">${esc(k.zokumyo)}　${esc(k.zokugara || '')}</div></td></tr>`).join('') || '<tr><td colspan=2 class="sm">まだありません</td></tr>'}</table>`;
+function bindKEdit(kid, caseId0) {
+  const k0 = kid ? DB.kako.find(x => x.kid === kid) : null;
+  const curCase = () => Number($('[name=case]').value);
+  const recent = () => DB.kako.filter(x => x.homyo && x.death && x.kid !== kid).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 12);
+  const draw = () => { $('#nfam').innerHTML = kRows(famOf(curCase()).filter(x => x.kid !== kid)); $('#nrec').innerHTML = kRows(recent()); check(); };
+  const check = () => {
+    const cs = new Set(homyoChars($('[name=homyo]').value));
+    $$('#nfam tr[data-k], #nrec tr[data-k]').forEach(tr => { const k = DB.kako.find(x => x.kid == tr.dataset.k); const mine = new Set(homyoChars(k.homyo));
+      tr.querySelector('.hm').innerHTML = [...k.homyo].map(c => cs.has(c) && mine.has(c) ? `<span class="hl">${escA(c)}</span>` : escA(c)).join(''); });
+    if (!cs.size) { $('#ov').innerHTML = ''; return; }
+    const ov = homyoOverlaps($('[name=homyo]').value, curCase(), kid ?? -1);
+    $('#ov').innerHTML = ov.length ? `<div class="ovl">同じ字があります：<br>${ov.map(o => `「${o.chars.join('・')}」… ${esc(o.who)}`).join('<br>')}</div>` : '<div class="ovl ok">ご家族・直近5件の法名と同じ字はありません。</div>';
+  };
+  $('[name=homyo]').oninput = check;
+  if ($('#na')) { const fill = () => { const L = live().filter(m => String(m.bnum) === $('#na').value).sort((a, b) => yashikiN(a) - yashikiN(b)); $('#nhs').innerHTML = L.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join(''); draw(); }; $('#na').onchange = fill; $('#nhs').onchange = draw; fill(); } else draw();
+  $('#sug').onclick = () => sugPanel(kid, curCase);
+  $('#kf').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target); const g = f => String(fd.get(f) || '').trim();
+    const cid = curCase(); const m = house(cid); if (!m) return alert('家を選んでください。');
+    const ov = homyoOverlaps(g('homyo'), cid, kid ?? -1);
+    if (ov.length && !confirm('法名に、次の方々と同じ字が使われています。\n\n' + ov.map(o => `「${o.chars.join('・')}」… ${o.who}`).join('\n') + '\n\nこのまま保存しますか？')) return;
+    let newKid = kid;
+    const ok = await save(kid ? '保存しました' : '登録しました', () => {
+      const k = kid ? DB.kako.find(x => x.kid === kid) : { kid: Math.max(0, ...DB.kako.map(x => x.kid)) + 1, case: cid, deathText: '', birth: null, hatsubon: '', check: '', schema: SCHEMA };
+      Object.assign(k, { case: cid, zokumyo: g('zokumyo'), kana: g('kana'), homyo: g('homyo'), death: g('death') || null, kyonen: g('kyonen'), zokugara: g('zokugara'), biko: g('biko'), bcode: String(m.bnum), buraku: m.bname || areaName(m.bnum) });
+      if (k.death) k.deathText = '';
+      if (!kid) { DB.kako.push(k); newKid = k.kid; }
+    });
+    if (ok) location.hash = '#h/' + cid;
+  };
+}
+function sugPanel(kid, curCase) {
+  const box = $('#hs'); const val = n => String($(`[name=${n}]`)?.value || '').trim();
+  const zg = val('zokugara'), age = Number(val('kyonen')) || null;
+  const guessF = /母|妻|娘|女|姉|妹|嫁|婆/.test(zg) ? true : /父|夫|息子|男|兄|弟|爺|婿/.test(zg) ? false : null;
+  box.innerHTML = `<div class="card pad"><p class="note">このお寺の過去帳（1985年以降）で使われてきた院号・法名の二字から組み合わせます。<b>ご家族の法名の字と、直近5件の法名の字は使いません。</b></p>
+  <div class="two"><select id="hs-g"><option value="m">男性</option><option value="f">女性</option></select><select id="hs-s"><option>信士</option><option>信女</option><option>居士</option><option>大姉</option><option>童子</option><option>童女</option><option value="">（なし）</option></select></div>
+  <label class="ck"><input type="checkbox" id="hs-in" checked> 院号をつける</label><label class="ck"><input type="checkbox" id="hs-ama"> 「尼」を入れる</label><label class="ck"><input type="checkbox" id="hs-nm"> 俗名から一字を入れる</label>
+  <button type="button" class="btn sub" id="hs-go">別の候補を出す</button><div id="hs-res" class="chips"></div></div>`;
+  $('#hs-g').value = guessF ? 'f' : 'm';
+  const setSuf = () => { const f = $('#hs-g').value === 'f'; $('#hs-s').value = age != null && age < 15 ? (f ? '童女' : '童子') : (f ? '信女' : '信士'); };
+  const run = () => {
+    const cid = curCase(); const fam = familyHomyo(cid, kid ?? -1), rec = recentHomyo(kid ?? -1);
+    const avoid = new Set([...fam, ...rec].flatMap(x => homyoChars(x.homyo)));
+    const zm = val('zokumyo'); const m = house(cid); const surname = (m?.name || '').split(/[\s　]+/)[0] || zm.slice(0, 2);
+    const list = suggestHomyo({ female: $('#hs-g').value === 'f', suffix: $('#hs-s').value, ingo: $('#hs-in').checked, ama: $('#hs-ama').checked, useName: $('#hs-nm').checked, zokumyo: zm, surname, avoid });
+    $('#hs-res').innerHTML = list.length ? list.map(x => `<button type="button" class="chip2 big" data-h="${escA(x.name)}">${esc(x.name)}${x.fromName.length ? `<small>俗名の「${x.fromName.join('')}」</small>` : ''}</button>`).join('') : '<p class="note">条件に合う組み合わせが見つかりませんでした。</p>';
+    $$('#hs-res [data-h]').forEach(b => b.onclick = () => { $('[name=homyo]').value = b.dataset.h; $('[name=homyo]').dispatchEvent(new Event('input')); $('[name=homyo]').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  };
+  setSuf(); $('#hs-g').onchange = () => { setSuf(); run(); };
+  ['hs-s', 'hs-in', 'hs-ama', 'hs-nm'].forEach(id => $('#' + id).onchange = run); $('#hs-go').onclick = run; run();
+}
+
+// ---------- 法事を記録 ----------
+const editable = r => !r.date || (Date.now() - new Date(r.date + 'T00:00:00').getTime()) < 8 * 864e5;   // 7日より前はPCで直す
+function viewRec(mode, arg) {
+  const r = mode === 'e' ? (DB.hoji || []).find(x => x.id === arg) : null;
+  if (mode === 'e' && !r) return '<p>見つかりません</p>';
+  if (r && !editable(r)) return '<div class="card pad"><p>7日より前の記録は、スマホからは直せません。PC（メイン・サブ）で直してください。</p></div>';
+  const mid = r ? r.mid : mode === 'n' ? Number(arg) : null; const m = mid != null ? house(mid) : null;
+  const now = new Date(); const nowL = `${isoOf(now)}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const recent = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 8);
+  return `<form id="rf"><label>家</label>${m ? `<div class="card">${hRow(m)}</div>` : '<input class="inp" id="rq" type="search" placeholder="名前で探す"><div id="rr"></div>'}
+  <label>日時（いまの日時が入っています）</label><input class="inp" type="datetime-local" name="dt" value="${r ? escA(r.date + 'T' + (r.time || '00:00')) : nowL}" required>
+  <label>伺った人</label><select name="who" required><option value="">選んでください</option>${staff().map(s => `<option value="${escA(s.id)}" ${r && r.who === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+  <label>年忌（最大5つ・同じものを2つでも可）</label><div class="chips" id="rsel"></div><div class="chips" id="rn">${HOJI_NEN.map(n => `<button type="button" class="chip2" data-n="${n}">${n}</button>`).join('')}</div>
+  <label>法事メモ（任意）</label><textarea id="rmemo" name="memo" rows="4" placeholder="駐車場所、ご家族の様子など">${escA(r ? r.memo || '' : '')}</textarea>
+  <button class="btn" type="submit">${r ? '保存する' : '記録する'}</button>${r ? '<button type="button" class="btn danger" id="rdel">この記録を削除</button>' : ''}</form>
+  ${r ? '' : `<h2>最近の記録（7日以内はここから直せます）</h2><div class="card">${recent.map(x => { const hm = house(x.mid); return `<a class="row" ${editable(x) ? `href="#rec/e/${encodeURIComponent(x.id)}"` : ''}><div class="m"><div class="a">${esc(hm ? hm.name : x.name || '')}</div><div class="b">${dShort(x.date)}　${esc(whoName(x))}　${(x.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div>${editable(x) ? '<span class="chev">›</span>' : ''}</a>`; }).join('') || '<div class="mini">まだありません。</div>'}</div>`}`;
+}
+function bindRec(mode, arg) {
+  const r0 = mode === 'e' ? (DB.hoji || []).find(x => x.id === arg) : null; if (!$('#rf')) return;
+  let mid = r0 ? r0.mid : mode === 'n' ? Number(arg) : null; const sel = r0 ? [...(r0.nen || [])] : [];
+  const draw = () => { $('#rsel').innerHTML = sel.map((n, i) => `<button type="button" class="chip2 on" data-i="${i}">${n} ×</button>`).join('') || '<span class="note">下から選んでください</span>'; $$('#rsel .chip2').forEach(b => b.onclick = () => { sel.splice(+b.dataset.i, 1); draw(); }); };
+  $$('#rn .chip2').forEach(b => b.onclick = () => { if (sel.length < 5) { sel.push(b.dataset.n); draw(); } else toast('5つまでです'); }); draw();
+  if ($('#rq')) $('#rq').oninput = e => { const q = norm(e.target.value); $('#rr').innerHTML = q ? `<div class="card">${live().filter(m => norm(m.name + m.kana).includes(q)).slice(0, 10).map(m => hRow(m, '', '#rec/n/' + m.id)).join('')}</div>` : ''; };
+  $('#rf').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target);
+    if (mid == null) return alert('家を選んでください。');
+    if (!sel.length && !confirm('年忌が選ばれていません。このまま記録しますか？')) return;
+    if (sel.includes('その他') && !(await askOther())) { $('#rmemo').focus(); return; }
+    const [date, time] = String(fd.get('dt')).split('T'); const who = String(fd.get('who'));
+    const ok = await save(r0 ? '保存しました' : '記録しました', () => {
+      DB.hoji ||= [];
+      const rec = r0 ? DB.hoji.find(x => x.id === r0.id) : { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), mid, name: '', addr: '', at: new Date().toISOString() };
+      Object.assign(rec, { date, time: (time || '').slice(0, 5), who, whoName: (staff().find(s => s.id === who) || {}).name || '', nen: sel.slice(0, 5), memo: String(fd.get('memo') || '').trim(), upd: new Date().toISOString(), by: S.me.name });
+      if (!r0) DB.hoji.push(rec);
+    });
+    if (ok) location.hash = '#h/' + mid;
+  };
+  if ($('#rdel')) $('#rdel').onclick = async () => { if (!confirm('この法事の記録を削除します。よろしいですか？')) return; if (await save('削除しました', () => { DB.hoji = DB.hoji.filter(x => x.id !== r0.id); })) location.hash = '#h/' + mid; };
+}
+function askOther() {
+  return new Promise(res => {
+    document.body.insertAdjacentHTML('beforeend', `<div id="dlg" class="dlg"><div><div class="dt">「その他」を選んでいます</div><p>法事の種類（内容）をメモに書きましたか？</p><button class="btn" id="dy">書いた（記録する）</button><button class="btn sub" id="dn">まだ（メモに戻る）</button></div></div>`);
+    $('#dy').onclick = () => { $('#dlg').remove(); res(true); }; $('#dn').onclick = () => { $('#dlg').remove(); res(false); };
+  });
+}
+
+// ---------- 懇志・統計 ----------
+let mSeg = 'death';
+function viewMore() {
+  const seg = `<div class="seg">${[['death', '年間の物故者'], ['konshi', '懇志']].map(([k, t]) => `<button data-m="${k}" class="${mSeg === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  if (mSeg === 'death') {
+    const y0 = TY(), ys = Array.from({ length: 10 }, (_, i) => y0 - i), c = y => DB.kako.filter(k => k.death && parseISO(k.death).y === y).length, mx = Math.max(...ys.map(c), 1);
+    const cm = m => DB.kako.filter(k => k.death && parseISO(k.death).y === y0 && parseISO(k.death).m === m).length, mm = Math.max(...Array.from({ length: 12 }, (_, i) => cm(i + 1)), 1);
+    return seg + `<div class="big"><div><span>${y0}年の物故者</span><b>${c(y0)}名</b></div><div><span>前年（${y0 - 1}年）</span><b>${c(y0 - 1)}名</b></div></div>
+    <h2>年ごと（最近10年）</h2><div class="card bars">${ys.map(y => `<div class="r"><span class="l">${y}</span><div class="bar" style="width:${c(y) / mx * 62}%"></div><span class="v">${c(y)}</span></div>`).join('')}</div>
+    <h2>${y0}年の月ごと</h2><div class="card bars">${Array.from({ length: 12 }, (_, i) => i + 1).map(m => `<div class="r"><span class="l">${m}月</span><div class="bar b2" style="width:${cm(m) / mm * 62}%"></div><span class="v">${cm(m)}</span></div>`).join('')}</div>`;
+  }
+  const K = KN(); const ys = [...new Set([...Object.keys(K.years || {}), ...Object.keys(K.summary || {})])].map(Number).sort((a, b) => b - a).slice(0, 6);
+  return seg + (ys.length ? ys.map(y => { const T = yearTotals(y); const tot = KEV.reduce((s, [k]) => s + (T[k].amt || 0), 0), totn = KEV.reduce((s, [k]) => s + (T[k].n || 0), 0); const hasRows = !!(K.years || {})[y];
+    return `<h2>${y}年（${warekiYear(y)}）</h2><div class="card"><table class="ktab"><tr><th>法要</th><th>件数</th><th>合計</th></tr>${KEV.map(([k, n]) => `<tr ${hasRows ? `data-y="${y}" data-k="${k}"` : ''}><td>${n}${hasRows ? ' ›' : ''}</td><td class="yen">${T[k].n ?? '―'}${T[k].n != null ? '件' : ''}</td><td class="yen">${T[k].amt != null ? Number(T[k].amt).toLocaleString() + '円' : '―'}</td></tr>`).join('')}<tr><td><b>計</b></td><td class="yen">${totn}件</td><td class="yen"><b>${tot.toLocaleString()}円</b></td></tr></table></div>`; }).join('') + '<p class="note">法要を押すと家ごとの一覧が出ます。スマホでは見るだけで、入力・修正はPCで行います。</p>' : '<p class="note">懇志のデータがまだありません。</p>');
+}
+function viewKev(y, k) {
+  const Y = (KN().years || {})[y]; if (!Y) return '<p>ありません</p>';
+  const L = (Y.rows || []).filter(r => r[k] > 0).map(r => ({ r, m: house(r.c) })).sort((a, b) => (Number(a.r.bn) || 0) - (Number(b.r.bn) || 0) || (a.m ? yashikiN(a.m) : 0) - (b.m ? yashikiN(b.m) : 0));
+  return `<h2>${y}年 ${KEV.find(x => x[0] === k)[1]}（${L.length}件・${L.reduce((s, o) => s + o.r[k], 0).toLocaleString()}円）</h2><div class="card"><table class="ktab"><tr><th>地区</th><th>家</th><th>金額</th></tr>${L.map(o => `<tr ${o.m ? `data-h="${o.m.id}"` : ''}><td class="sm">${escA(o.r.bn ?? '')} ${esc(o.r.bname || '')}</td><td>${esc(o.m ? o.m.name : o.r.n)}</td><td class="yen">${Number(o.r[k]).toLocaleString()}円</td></tr>`).join('')}</table></div>`;
+}
+
+// ---------- 設定 ----------
+function viewSet() {
+  return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
+  <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${CACHE_DAYS}日まで置きます（電波がないときに見るため）。</p>
+  <button class="btn sub" id="rl">Dropboxから読み込み直す</button></div>
+  <div class="card pad"><h3>このiPhoneの登録を消す</h3><p class="note">iPhoneを替えるとき・なくしたときは、PCでDropboxの「設定 → 接続済みのアプリ」から monto-kanri-kousenji を外すと、このiPhoneからは開けなくなります。</p>
+  <button class="btn danger" id="wp">このiPhoneの鍵と控えを消す</button></div>`;
+}
+function bindSet() {
+  $('#sn').onclick = async () => { const n = prompt('このスマホの名前', S.me.name); if (!n) return; S.me.name = n.trim(); await kvPut('me', S.me); route(); };
+  $('#rl').onclick = async () => { try { await loadData(true); toast('読み込みました'); route(); } catch (e) { alert(e.message); } };
+  $('#wp').onclick = async () => { if (!confirm('このiPhoneの鍵とデータの控えを消します。もう一度使うときは、Dropboxへのサインインからやり直します。')) return; await release(false); await wipe(); location.reload(); };
+}
+
+// ---------- 画面の切り替え ----------
+function route() {
+  if (!DB) return;
+  const [v, a, b] = (location.hash.slice(1) || 'home').split('/').map(decodeURIComponent);
+  const tabK = { home: 'home', find: 'find', h: 'find', kako: 'kako', newk: 'kako', ek: 'kako', rec: 'rec', more: 'more', kev: 'more', set: 'home' }[v] || 'home';
+  drawTabs(tabK); chip();
+  $('#back').hidden = !['h', 'newk', 'ek', 'kev', 'set'].includes(v) && !(v === 'rec' && a);
+  $('#ttl').textContent = { find: '家', h: '家', kako: '過去帳', newk: '故人を登録', ek: '故人', rec: '法事の記録', more: '懇志・統計', kev: '懇志', set: '設定' }[v] || '光泉寺 門徒管理';
+  const M = $('#main');
+  if (v === 'find') { M.innerHTML = viewFind(); bindFind(); }
+  else if (v === 'h') M.innerHTML = viewHouse(Number(a));
+  else if (v === 'kako') { M.innerHTML = viewKako(); bindKako(); }
+  else if (v === 'newk') { M.innerHTML = viewKEdit(null, a ? Number(a) : null); bindKEdit(null, a ? Number(a) : null); }
+  else if (v === 'ek') { M.innerHTML = viewKEdit(Number(a)); if ($('#kf')) bindKEdit(Number(a)); }
+  else if (v === 'rec') { M.innerHTML = viewRec(a, b); bindRec(a, b); }
+  else if (v === 'more') { M.innerHTML = viewMore(); $$('[data-m]').forEach(x => x.onclick = () => { mSeg = x.dataset.m; route(); }); $$('tr[data-y]').forEach(tr => tr.onclick = () => location.hash = `#kev/${tr.dataset.y}/${tr.dataset.k}`); }
+  else if (v === 'kev') { M.innerHTML = viewKev(a, b); $$('tr[data-h]').forEach(tr => tr.onclick = () => location.hash = '#h/' + tr.dataset.h); }
+  else if (v === 'set') { M.innerHTML = viewSet(); bindSet(); }
+  else { M.innerHTML = viewHome(); $$('.seg button').forEach(x => x.onclick = () => { homeSeg = x.dataset.s; route(); }); }
+  if (S.ro) $$('#main form button[type=submit], #rdel').forEach(bt => { bt.disabled = true; bt.textContent = '見るだけのため保存できません'; });
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+const CREST = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAiXElEQVR4XuV7B5hU5dno951+5kzfXtnOLh2WpYkiSA2IqIREc3NN+S0pJDExf/yvKcbfxOtvmr9Gb0zRRFFRIioooIIBpHdYFnZZYHufPmdOP9993tkZMrusmvbkPnnuu8/ZnZ05853v7fXD6B8EhBCMEKIxxmZ6SUIIgxCqRQhNRAhNRwjNQAj5EEI1CCE3Qoik7oXvRhFCLQihEELoOELoBELoLELo/BhrWhjj9Hf/LoAH/12QQpzCGFuwECGERgjNQgitQQitSCHL/40P0VJE2YYQeh0hdHjUc+x/FCH+JkhxOAmEkDxCyLcJIafJ1WARQkxCkn/hsse4B95Lf56+dzTA2vCMvFFS9s8FQgiV4jy8ziWEPEgI6cvYLSBjfASyfymkiQJrZRINngXPzE0RH8Oe/ilUGMX1LxBCujOwSSP9kWDbNrFHycDwe2MJxggACYFnpAGe/YV/mjSkkSeE1BBCto9C/EN3n4mYZf35tvT7mZ+nCWFbH0mQtISlAfYChnUEg/5hAOKeFjFCyDpCyFDqyaNF8wqMwU0lzT1dNxXLtOD/9G1WLKZEY9FELMMOALeTBBtjrTRkEgL2tC5FhCsq+nHwsV4gpesYYwwP+zlC6BupRcHqg8W/AoQMeyaMryxrIISss2e6tLc2HzeLSn14XHmOvXN7o2ATYt9+x3w0vq5A2vP++cgbmw6zNEPh6xdP0kzDIhTGaOnKKRLHMWIKqcx1R0PmXn6BMb43xTDycV7iIwmQ6eIIIc8ghO4EhBBCYHBGfBeQTyMOr8MhWXnlxQOaLGuoqz0gyrLOY0Tgx+JYhlZUE1WPz5O/tH6Z9r3vvCxapi1iCiNN0wlGGOu6SebMqwmvuGm6nZXtdEiSINo2IJSMN8YiBlDfTjHl1xjju1Iu+SNdJQQqY0IG5zORB46yo7kOjKeSmzcSmmpabo8obtl8TN+/p9nrdAmIpikkiMOPwgjRQAaBZ1BC1rkTxy7GdN3y8jyNbJsgh4NPIihKPD59qt13/NhlraDQq3/z/lWK2+MQEUrGG/QY0pYMxBBK7vHOFEOACKAOQLAxA6cxCZAZ1WVwHiK8EcinOYExsgf6orEnf7YNRSMK/dkvXhemKMwKAoc4jkGWZSNip9SDwgh+LNtCHEdbimJytm1RsHcgIhBhGAhiGBrxPMu3tw1yly4ORIuKs4xtb55Qp9eXsZOnl3qBnpmSlwLYI+w1kwgMmJOxiPBhEpAMaVM6D2J/FedBHCkK4Y72QPzQvgtaS3MvNzAQdYEabN18lGqYVx0HnqQ5lQZZ1hHHDnM7K9tpebwOYltg7AjWNAMJwp9pDN81TRu5XKJt6Jb8i0e3unt7wrnHjlxK3LN+8WDV+HwPyzL8GEQAvNKSIKdsArx3JUxPw1XBA+hNCvm1KYMHC40gFDwQkDdNK/HLn23D27eeyOrtDrp4ngHRJoMDUZFhMMnJdauGYYOEpNlqLVkxOVo9Pl9WVYMUFPnMwmI/JgRZWdlO7ZrraiMUNRxSA9A0Jqqio5q6wkRne4AODMWdPr8DpMPx3z/d5v3xg5v1SDiRAKKPJnRqz7D3bxBC1qZwGmG0AUYQAPQFYm1CSCVCCIweGBVA/orBS1M7IWuJLZuPybGYKro9Imw2+ZmqGVhRTXyusUdadVN9UNcMC1SQoijEsIy67vZ56I47r7eJTTSX08H4fRJnWrZ+060Nyh3/tgA7nLyS3D1DoUTCwG6PQ589pyqx909NftO0TFUFJhKQFK7j8pBr+9aTkC9osMWUE0oD7Bn2Djg8AzilcBuB82gJSPv7X6WyNuBcBvLDIm3bSH/umd3K1s3HsziOppI6ThCINZk4qSQ6cWJx7PiRS1I4lGDvXr80aJq2LsdVFI0kpKcff4exLFvxZ7k0ikYsy9G2JPFmOCSrzzz5HtXXHXYCkuFwghSXZCl3r18ytHvXOUdxqd+474HVwcJinwxSBbGByy2iPTvPOTe9fDBGiG0S0MuRpg72Du9ABvqrlGsc4b2uiHZK9IH7dyCEbkjpy1U2AjgJi/Z0hzhBZMFdXwGWpdW71i82wXdv3Xw88MJzu7O/cNfC6MOP3ZbYtuWE3tE+SLU09zKPPbxFUhWdwxRtUDRlczzNvvbK4ezcfI/WMKcy7vVLelVNPs7L9xov/n6vv+VcL/3Qf30qXlyS5fJ5HVp3RwD2gcGbaIbJtjT1cBRFXaWqaU1K4QI4fRZj/Ps0rimvlOQqoAEXUKoRIZRMMjJVBIwW6Oe5xu6Iyy2gcDBhPvPUe15AhOWYlAogu6omPy45BdzfGyEMS5HAUBzPnFWBZs2r0vq6w3pC0YF5eMfWk54ZDeX4prUzre98bQN97aK6WF6BD4UCMUpTdaxpJn9of6uUle1KTJ8xLtF8vpfv7Qmz0WjCCd4hqSY0RSqq8yMLl0yKxyIJ0e114On14zwYY7Bjf+bMsBoADCCEJqVqDskgKXlXBvcfRAj9YDT3U8ijs2c6h372yFanKPL4uhvq4uWVueqZkx2Oy5cGxFhUYSzTYgzDIjm5nkTdxKI4xpR99HCre2ggJnq9jgT4eExjQlGYGhqMMbffMV9xuQTrlz/f7vH7nSaiKOLzO3TJwduJhEbFYqoQi6pA1MS1C2o107S59ssDjKpb4DENr0/SNNWgjh6+6B7oiwhgV777o7VKWXmOL73nDADjARL9Q4wxZJJAJAt0Pk2qHIRQE0LIn/pSijgQdSHS2R6Mb3huN+nqDLpZlkaxmIpcLsGsb6iIV1bn66KDtU3L5jiO1S+3DlB73m9yiw4OzWgoV8fXFZk0jS1VNZjuroC2dfOx7OUrZ8R9WRJ6/ne73WXluUZgMErNXzghzDKYNwwbZ2U7jawsl6UoOvPOtlPSpdYBevmNU/Wi4mwSHIqRYDBuXb44wPR0h1lEbF5yCkjXTVQyLit211eW0F6fA9xFZsSYtg5BhNAEhNBg8nNCCIsxhqTmPoTQY5ncT1t8Oa4mHnpgkxWJKC5BgMCGII5nzPwCbzwe15ngUJTjecby+CQzHlU4WdbwTbc0RPIKPHrT2S6htblPHBqI2yxPo0hIds5oqAjVTSpO/ObpnQXLV00LTppckmi90M+/9cbR3Nq6onA0qtFdHQOS2y2RmtqCxPLV05SutgDz/HN7PbZt0xOnlAZam3tdy1dNi666qZ7f9W6jvvmVQz5R4uhgII7WrG0YXLN2VhaxCQWB1xhS8G2M8U8Ad7BoYPg4hNDnUxbzqtgAUxiSWJrnGCAjZHOotq44+u0HVuNPfWaO4vVK2rxra4OD/WFHKBjnvnLvsrBNbOaXv9iR9+62M1nhsMx84Z6F1h1fvE52ecTElGnjlBef25u7+uaZ8tpPz6ae/Nn2XIbB9PT68nhOvtd6+LF16Lb/eW1cNwy68Uyn+9GH3vRX1uST2z57TYjYBPu8Durr314ZOHb4Mn+xtQ8JIgvGHwIqJEkCam7q4VTV0AD5UfEB4AaS8PkUzhb4fTAQ01JiAR9mECBJPWv71pNISeh8MrKzCeY4Gl1s7XU9/fgO+qmf7/AuuGFCtPVCn9eykFVWnhuLhBRz00sHfKLIMXBvZVWeMmV6KXX8aJs4cUqx1nS20+nzS/qtn5pF8zzrW75qqrLrnUbPzFkVyrFDF6ULzX2Wyy1AgGQ7JI5QGLFvvnYE7ItZWZUXbjzT4Tp84IK05tZ640c/eI17/re7swWBYQixEQRjTWe7PG+9cTwZMIxyi2kCgApMA9zTyN6SEpO0tUxCypCaJ45exopiXImiwMKGgwl275/OOxcsmhA4f7Zb7O8Nc7esmxUQJNHq7Bhkk+4SE3CN6PzZHtePvvdH69C+C+L42iK96UwXd8OyKSpFUyIESdcvnoQ1RbcikQRVVOyz/+vh150vPveByPMMbVs2smwbudwOMxpVmEAg7ly5un5g7/vnpGhMpX702G1ycWl2QtMsW9ctoqoGys31KNNnll3xcqMgjWMSZ8iUQPxXjXZ7GcDd9ZXFZkVFbhwNSwtYcWtcRY78799dM+DLdtLHj17y3PnlG4LHjlz0h4Mxvqa20GQY2iapRxFEqM6OoNef7bJomqIVRUdV4/OBw0lvlZXtZP1Zbqu/P0Ll5nkUhmZYhqVZ+AxyBJ/PoX9i9TTS2x3iVcWwW873istWTh3a8Oxe18njbdQtn5odXfPJWX0LF08KLF46uW/ZqumB7s6QEgrGFXAXY6gBwCrAHdxCVeoa4fcBDMPSt71xPBGJKGjG7PIEsZFqGAZxSiLFcjQ5e6ZDfP+9s9LN62YFms52cYMDMYNlGJKX52GKx/n1zvagACoAiNAMJh6vaDI0BsSJJPF0hqumaZayKExBLoEN00Q8YpLUsUwLZeW4DeDu5YsD9Lf+Y1X0D7/b46iozFNKyrKNt9845vJ4JY6iKV5y8Go4kmBURePDoQSaN78m/KVvLKMxwsDkNKSlPok3EAAaFlC3B34Nh3kp1sSjqrJt6ynONC0HxPqCwGm5+e54NKJKNI2NeEzl8vI9RnlFnvabp3c6H3r0U+pTj++gD+y/gHNyPFrLuT4BEQ6BKCgJA/t9kp5b4GUNzcChYNzKyXUniaOqhhEOytjvl4TxE4qUQwcuxFmGwYqqsapmoNlzq5S3Xj/OF5dkmdW1BTRFUaS9bUCae021/P47jdIn/8e88DNPvJd161fnyKLA4Gd+ucvt9UlCMChDwmYwDM2BLcggOOAKOE8HAkBklMR7lK6Q/v6IxQs0L1IsUhTdXHv7nMj0GeXokR9uNhYunhje+sax3MXLp4ALc4CBFB0scblEvHPHGe9nPnftIFSDKJq2s/wSCoZktPLmes7nl2jBwZPzTT1ofF1hsrhxobnXiMcVR9X4fLOqJt//0KPrYiAlfb1hjeVoBEHRS8/vc/n9TuuZX+6MDQ1ERHDHaz7ZYP1x4yGawhQzeVqp9samw74ZDRVRQmwGijAdbUPS6RPtsRkNFdKolDmN6yQgQH0K8QyHOWz99+w6h5WEIYgSB9SjT51oE/fvbWZohrJjcZUOBmTen+UMt5zr5RRZFx/45ktIN0zeNGxq964m9/3fXwMIOlOSBVSHZN9qmFspv7vtlLhgUZ3m9Ul44wv7uYqqPGt8XRELgZnXL0HbDEGgBJr44x9s1oHtQIgTRy4lAzWOZ22WZYhtWXTz+R5+6SemWA/e/wo70BfN5gUmKcUsRxGPVxqr7Jd+rx5EPh35ZcAwgVwe3k7m8rAYy+CmM92uMyc7xRn15dHOjoAIfre/N4xYjkmaO1UzRci4aIZCpmFZhmGB7rG2nczDWdtO3kavvnkmJgTrXe0B7dWXDhgdbUPsZz53nZ4Uy1TGCQhAlgnEq6jMsSDxgRTZ4eSIqhlk0tRSvbW5l4JE9MzJDra0LJvcevvcmG6YNsQpUIGSZZ1tvzw4nD+PDX4gQHWmBAzrSpJAxrkzXYxtIwwbMQwLqYqB5l03PlZdV4DaLg6KtZOKBi+19gsVVTmaaVpJQwfuD+73+p2YZWkmXS9MYjKcSSJ/ltP56OOfMTq7gvabm45I//blxXJFVa4bNp0smeE/X0CwGbMqIQ4xoJoUDik4v8Cn1TeUGe+8fVqYv2B8MDAUEx958HVh2owy7Yv3LBqsqS2MenySWlaemygrzwEmjMqNrkhANahAUtzSeT/gntIXbumqafq7b59SdM1inW5Bmzx1nOL3O8hvnt6ZTVMUmTy1RN/y2tHsGQ0V8pTp42KnT3S4wOobhqn5h8UXVhtRQE4nKR1tQ/RLz+11L/nEVHnu/GqKEESPCluTNUKAyqo8xz3rlyo9XUGtqytIrbxpRuLVFw9K7e2DbN3kYuLPcmq+LKf6k4ff9FZW5yrjynPNuknFkYJ8j1BWmeNKbmRkdphWATfkAiBnY5e4baRcuNAb6uoMWqFAnO1oG+I62odcJeOyowlZZ0vH+Y2Tx9sdPM+aS1dOibec62UFkWUX3DDRKi7xu2iaGlFETSM/0B+NfP/fN7ITpxSRVWtmKk/8dDt73wM34sIin3uMLC4TlNaW3ugrGw5KLrdog6vt7wnj7s4Qt2jZpNjeXefcM+dWKY2n2h2XWvshyCK1E4qiX7tvhUTT1GhPAHB1QzGpAgiDxdIf/+m2xM8ffTt704sH89suDzkravKt4lJ/fPLUUqjdksHBGFqyYor+2S9ep72y4aBfUQ08a26NMa4s25+JfDocTavWhmf30BDi3vXVJVAXdGAK0a9tPARMMNISCISAC6RxuAplG799epf8yINvZPX2huj131qu6KolUPSwkEGoMVxxJuyqNTOjFEXZDEPTlmnTNE196CzBVQ2OpKTgZEAAfScwXhxBNl59S31c5Bk+IWvJEhiFCfb5JdJ4ukPQdRMzNKLPnOjI2vj8Ps62kTpsxNKdIojoksVR1NMd0s6c7mBvXjdb5XnWKQisuGbtLO30yQ4mGIxDVSdJKBB/uNKia1lEv3xxgHc4OIZhKO6nP37TuXtXozBl6jioOSLJKfBV1Xn4xd/v9fzqiR05LEtBKRyeC5v4MAJgIABMZiTFIfkrxS5VNezgUIwFuwXG7ImfbfNv3HDAKYgc6/IIdjym0bPnVVmQeT318+1+TFOMQ2KJputQ0dFh41DVBeeAEFJomkqa9ObzPTa8njCpOGkgIeaC18DHlqYeqN0jqDY3N/UEWs73BgzDSlZ9TcOyaYq2U3aCPnWyUyopzTHKKnOoQDDGt5zvYZaunKZ5vJJhGiQZB0ADsaQ0K1nYHRUIpQkSBSN4IRULJK3VcIkZIY5jmZJxWXJgMEoYhgELzkGNfnxtkYkIZtrbBh1nT3cZt356zuAfXz6Uaxo2UBu73aLJsDREWeYHu5sje//UxBq6hetnVyZWrp7uCAfjIs+xmuiAMsQw5SUnT/Eia0RjCqck9OhPHtlCLpzvcWOKQhVVeYk7v3xDrLDI52yYVzn4yoZ9yZR3ytTS2K23zY5veHafEyPC7N/bbPn9TnzP15YFNjy7xxcOyUIsqmCHxIEbBIEeUd9N/XMBCAAVklGQrP/Rfp9kxOMadkHbS9XQxMnF8YrqXO23T+/yFhb5tDOn2tGUaWXMrbfNHjhx9JKzryfMzr6mhrAszf1x40H5tY2HPWUVObAB+qXffyDZNgm5XCJnWTYN4wDph0LGRyxCsyyjvvLiAXTxQr9n7e1zFcuw7S2bj7l++/RO5f4f3GwsWjrRoyjagCCwWHTwaMOzezy+LFeioDjLLi72qy+/sD9nxqwKZsWN08PhkExpukHPmT8e3BGkplejiVAQCHAMIbRkDD3BDXOr+P6BaMg0TFxYlKVkZTvtZ558Lze/0BeCwmTN+Hy04+2TWSUlOZGSspzYvGvrtGuuq8ke7I+ob71+TLx24QT5nvWLmWhYSfzn914VP/jTOdfKm6YPWTbJ7u4MqePrCpIqFwrJlmmYAsvS8qXWPl9WtlOdNLlUhdjAMu3wlteOeDrah2JyXIdOFINsROcVeHWaYaAuiFTFJBxPUctvnBq61NIvvvj7vXnFpdnywiUT1PwCDz9K/K+oO+AONgCqwFfigLQRgpB0XHmOa8myyWZ2tkfp7BxyvPdOo69+VmUsK9sFhQda0wyqqCgrtuLGqWo4JDuee+b9os0bDyfa2wIJm2D7E6umApelt7YcRwP9MRGaJLUTilivV0TvbTsFz07ailPH2y2KofHkKaVQU1QHeqOOJ366LdnKmji1hIWKyNBANLFzx2n7yP6L/srxedaipROJILDmQF+Yyy/0GKGAbFfXFFDLV8+QISjr7Ag4393WyEIPY9izjBCAtDg0wiZgHA26K1cqQRnRoPbqS4e49987W3D6RLt73W1zYrUTCtm2S/2O3DyPrqoG7fE60Nmz3VJOnsvAFKZbW/qEUEjWeY4hDEdj6FVUVeezldV5iZvXzdJz8zy+5TdOT+x5/5zjyMFWCH9j27aeEOobKjSPz+G+/Y5rqOtvmBBcd/tc2A8fj6sW9BKjYQUPDUYdOXlOcmhfi/Oh/7XJl5fvsXq6QwKFMJWd46Y3btgvbXvzuBM6y6Dz4+sKbIpC3HBgN4IAsDbgfAKo3Jq6YJYvmRLDzamAhJs5p0LuaBsgTpcDvfLiAU8knGDy8j0aw9Lk9Ml26a6vLg7/5wObfAhj1ukUUCSqMB6PiG3bZi4099mFRX7UMKfS1TCnElycaFs2XrRkkqO/LxKnadp8/LG3nZBTrL1tDmVbhC6vzHN+8ct56YEH9cDeFuR0CiQr12WHgzINLr+vJ8rNnFMZKyvPIYf2t9gD/REyb8F4Y+e7jWxC1qBAizQV2T6/NBzkjQpGU8xO4g01QeDC1hR9RpTE4MZxZTmYYWkD3IMcVwVNNZmiYr8CFjYhq9bZ053CvfevCpSV58i2bVsMTRkzZ1cJtRMKoS7o6OuNhFOEhagQU8NBCV64eCLZvvWk2Hi6k/vafStkt0ekKPpKYxQ4pGzbckI+tP+Ce+61NdqUaeOcNXVFkeJSf2zl6ul9c66pim1945hvzryaaGAwxp862iasvqV+EPoS0YiKCou8ytJPTIPS+OjKcBrHrYB7ujECg42HMosiACkpMJ//3R555zuNHqBs9fj8eGGxXz5xtM117fV10a2bj/pmzCxP1E0uNrs7g8jp4nF9Q6VI0ZT16ENvcLpuUIuXT9EgSIGSWn9fGJ0+2U41nuxks3Pd5J71S+Rjhy5Bc4OfM7+KZGe7STSqoMZTHbjxdJc4bUaZfN8DN1LvbjttdHUGNJdbtLraA67enrBFUUhcuHhi9MypLkpy8jRFIVJalq2fPNbmuv6GSdac+dVOsGVjdImAwLMxxofTzVBQBbAFdZml8XQRof3ykPzKi/uNsrIc0BvU1RlySE4OEh4cCilI4Fl13+7zudMbxkV1zaSPHbnk+Mq9y5Wa2iL8u1/tss+f7eaTbg8mSWiMi0r85rzraq0Fi2oFlmWY7VtPxg5+0MJ2dQY54CCmMMQT9jULxitrPz1PbGrsMP73D18XV986K5aX70Yf7D6PvR7JZHkabJF2vqmbvmf9Yvk7X3+hoKwiT/7S15fqPr/kT2eXGZDOe86lKmHmRzZG0pEhUDCR0IP/57934FMnOrzrv7licGggii+29gtZOU5jsD9GVVblah1tQ0xRqd/a+vrxXJ9Pkn/46DqK51k6FJCVSDSRjPJcToHxZztBHYQM/QS1UPr7Ino4JBtQe8jJdXEutwjFFOv739modHUE3dB/8PklbeqMMnnH2yfAI+nQcdq3u9mbV+iV5bgqBQfj5O6vLYnMuabal5mKpyDdHrvSGEm6mlR77A8IoftTBZJRbXGCdM3k+3siyONx4M2bDrkgTK6fVaFigoHD9Ky5lbzo4KjNmw67BJ5FhmnRiYSe4HnW78uSuFR15wqAeoGxBaJAs5SisCMv3wNXJsesvt6QXD+rwoZ+Y3a2ZE6aNk7bseWk45rraoN9vWFHdo7Lgk5xNJxw6rqFJk0tCc+eVyMMrz3C8gNOkNsEEEJ/SOFsghFMNkMwxtA5fTIVIl6Z0kiHxtBrW37j9Hg0nLCVhC5aJmHGlefKTU2dUv2sisS7285gVTWNtZ+eO3j94km9DbOrht7cdBTt290MkaY5PO+XDM+Tu8pMdIZL18nsC7I+iPvhJv2PLx+KPPajLYwc1w2v16EIAq9tfGG/s25ysQ4F2e6uoJCd4zahzpzMA21bvWZBHbg+YYyJEcAJSPJkCtck7mnfDzOA8PoJhFBfRg3vSmAEXJo7v9q74qbp4f7eiF1dWxBNUhhmKBGh62eVa2+/cUJsauyhDh9sBd1E0DX+9VPvuS5e6IdkCBMCE2tjhqTD0pAiBMPS+HxTt/ryC/t8BQVe4s92moGhhHFgfyuTm+tOzhEVFvnshjlVandnkJ2/oC6oqkbiy/cui8MeYa8fYvgAtydSuCa9Qcb0x3C7ODUg8dzoFnlGOGm8t+OMWl2Trz71+DvSipVTlUhUsRVZJ319Id62EKqsztUGB2L8wECE6WwPMKtvmSmvuHE66HNmff4qSD3Daj7XI7ddGjTaLg/QhmGyZeV5sb7eCBsNJ0hldS7u7g6JFIV1TTW4xlOdwhfuWTQ4YVKR6PE6oPozFoXTuv+50QMSV6K/FPKgI88jhHameukZqjCcKhObsIuXTXZdah0gfT0hx/s7m6T33z3rCQTioiQJBkVho7srLPj8bgVjOlQ7sairsy2oPfzd11SoBCUN65VRuKtsgr1vT3P4qV9sp+W4akAjJr8gK36+sVvKz/dYWTlO++KFfk4UOePQ/gveS639Dtu2cHdXkPF4HW7btsdCHnAAWwc4PZ85HZJUxVFsANkB0bg7NUWRFPL0PUmxShU36iYVCxVVedGerpCgJAyO4xljaCjOYkwhp0vQ9+1tchUUeiHD85SM89sXmnvcv3ka9oAgZM6YB7wSbyDLtNXXNx1hNNVyKIpBwaDE2dMdtGlbVH6hNzlil5PvUp1OThV41pbjqtUwtyZ0y7qGZIU6XXTNgLQxh1Mod6dwG5EVXEWxjGkRGJN7NTVvN+akWDAQlzc8+4HV0THEXH/DBLm7Y4grKc1RQ2GZGhyICPG4bpeMy9ISssbEIgluwuQSbeVNM0AN4Mo8RQItd13XTbv5XI/a1RGEAQwrGpaTBgbyjVBQZmkam5qms5Ik2jV1hYYgcHzDnAqepqlkOX0UNvBOerjzkxjjTaO5P8IGjCAbIUzGoCQMR48xKJmsGUARRDcMS3n91SPWwX0trrpJxXIkLFMer8OUY3pClDjB0EzG45f0SFCmQqE4x7KMveLGaWj6zHLweWTfnpbw1s1HeYIQU1qaHbVsm1IUnZ86oyzafmmQEQQah0IJ7uzpLg+U1qqq84P/8cM1EEckp0DGSHeTkpZqxKSHp5M4jTY8H3bKAowhfOFehNCvUwuN+HK66wrVVkFgPfOvr6MLi3zxPbuaJK/PaWRlu7SSsiy6qNinQ9Hz0oVe/sZb6nVB5OiWc33eHW+dhPUgDzEPHWix+nojkscrWJ/8zBwdhqEmTylRTx69LE2YUgzFROzxigbDUOrEKcXhu7++mCU2caTH88ZwLGnOw9A0TI6DBF+xZ5kwtk/KmBxLjcmnJ8WvkgSAdCnbhjJ6c4/KcQx5+hfbeYZjmGhYZT9/9/VDLz3/gRf6Ct2dAaavN+KgaUpd/63lRk6um3nkwddJLKY4XG7BkCTeUlUTz55XHX5t48F8jmdsUeS0+x+8Wcc2YnILPBBFfpQ3Se8xPTGeHIr4q4alk7oB0cVwSRrcI0xdw9tjjsunpYGisDi+rhDm++0162aHP9h93uI4Ti0tyxEqKvPUd7ed9rhcQpJjoaAmHtx3QXG6RL27K5gNo3ehgMx1tofQgkW14clTi4XWlrKAyy1Q1y2sY/PyPNDASSdvHzUuDwT6i8flP1QC0vDXHZgAfbShPZZeF1pmFsPQYtvlgehvn3ofuTwiLijwGZ0dg+iOOxdyclwlv3riXVxY7CMMQ5NYVCGfv3sRLir2gX1IF2qSDZYxkps0/M0HJv4i+FuOzIw8GzR8wkXXjQQYzNTRGfgLADOBcUKS/2uEEOgpfOg5o1Hwdx+Z+avgbzk0NfbBqBTmY5weG438h8A/99DUaBeZoR5/1bG5j0I4fWLuY07O/b89NpeB+P+/Byc/Qhr+JY/OfqwX+Dj4Vz88/XcTYJS7/Jc7Pv9/AdRDtPBB5qJnAAAAAElFTkSuQmCC" alt="">';
+// ===================== スマホ版：Dropbox・Face ID・使用中のルール =====================
+// ・Dropboxの「アプリ/monto-kanri-kousenji/データ」だけを読み書きする（App folder）
+// ・鍵（refresh token）とデータの控えは、Face ID（パスキーのPRF）で作った鍵で暗号化して、このiPhoneの中にだけ置く
+// ・書き込めるのは1台だけ（PC版と同じ「使用中.json」の10分ルール）。スマホを閉じると自動で「使い終わる」
+const APP_KEY = 'fpllirjr8wrkj7c';
+const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+const D_DIR = '/データ', D_DATA = D_DIR + '/門徒管理データ.json', D_LOCK = D_DIR + '/使用中.json';
+const IDLE = 10 * 60e3, BEAT = 60e3, POLL = 20e3, CACHE_DAYS = 30;
+const S = { at: null, atExp: 0, rt: null, key: null, rev: null, ro: true, why: '', lock: null, me: null, lastAct: Date.now(), lastBeat: 0, poll: null, offline: false, maxSeq: 0, busy: false };
+
+// ---------- このiPhoneの中の保管（IndexedDB） ----------
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('monto-mobile', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kvGet(k) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); }
+async function kvPut(k, v) { const d = await idb(); return new Promise((res, rej) => { const tx = d.transaction('kv', 'readwrite'); v === undefined ? tx.objectStore('kv').delete(k) : tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+
+// ---------- 小道具 ----------
+const te = new TextEncoder(), td = new TextDecoder();
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const ascii = o => JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'たった今' : m < 60 ? `${m}分前` : `${Math.floor(m / 60)}時間${m % 60}分前`; };
+async function gz(str) { const s = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip')); return new Uint8Array(await new Response(s).arrayBuffer()); }
+async function gunz(buf) { const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(s).text(); }
+
+// ---------- Face ID（パスキー）で鍵を作る ----------
+const PRF_SALT = te.encode('monto-kanri-kousenji/prf/v1').slice(0, 32);
+const pkOK = () => !!(window.PublicKeyCredential && navigator.credentials);
+async function pkRegister() {
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { name: '門徒管理', id: location.hostname }, user: { id: rnd(16), name: '住職', displayName: '住職（門徒管理）' }, challenge: rnd(32),
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+    extensions: { prf: { eval: { first: PRF_SALT } } } } });
+  const ex = cred.getClientExtensionResults() || {};
+  if (!(ex.prf && (ex.prf.enabled || ex.prf.results))) throw new Error('このiPhoneのFace IDでは、データを守る鍵を作れませんでした（iOSを最新にしてください）。');
+  await kvPut('pk', { id: b64u(cred.rawId), at: Date.now() });
+}
+async function pkUnlock() {
+  const pk = await kvGet('pk'); if (!pk) throw new Error('Face IDがまだ設定されていません。');
+  const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, userVerification: 'required',
+    allowCredentials: [{ type: 'public-key', id: unb64u(pk.id) }], extensions: { prf: { eval: { first: PRF_SALT } } } } });
+  const r = a.getClientExtensionResults()?.prf?.results?.first;
+  if (!r) throw new Error('Face IDから鍵を受け取れませんでした。');
+  const base = await crypto.subtle.importKey('raw', r, 'HKDF', false, ['deriveKey']);
+  S.key = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: te.encode('monto-mobile-v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(bytes) { const iv = rnd(12); return { iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, S.key, bytes)) }; }
+async function unseal(o) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.iv }, S.key, o.ct)); }
+
+// ---------- Dropboxにサインイン（PKCE。App secretは使わない） ----------
+async function dbxSignIn() {
+  const ver = b64u(rnd(48)), st = b64u(rnd(16));
+  const ch = b64u(await crypto.subtle.digest('SHA-256', te.encode(ver)));
+  sessionStorage.setItem('pkce', JSON.stringify({ ver, st }));
+  location.href = 'https://www.dropbox.com/oauth2/authorize?' + new URLSearchParams({ client_id: APP_KEY, response_type: 'code', code_challenge: ch, code_challenge_method: 'S256', redirect_uri: REDIRECT, token_access_type: 'offline', state: st });
+}
+async function dbxCallback() {   // ?code=… で戻ってきたとき
+  const q = new URLSearchParams(location.search); const code = q.get('code');
+  const p = JSON.parse(sessionStorage.getItem('pkce') || 'null'); sessionStorage.removeItem('pkce');
+  history.replaceState(null, '', REDIRECT);
+  if (q.get('error')) throw new Error('Dropboxへのサインインが取り消されました。');
+  if (!p || q.get('state') !== p.st) throw new Error('サインインの確認が合いませんでした。もう一度お試しください。');
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams({ code, grant_type: 'authorization_code', code_verifier: p.ver, client_id: APP_KEY, redirect_uri: REDIRECT }) });
+  const j = await r.json(); if (!r.ok) throw new Error('Dropboxの鍵を受け取れませんでした：' + (j.error_description || j.error || r.status));
+  S.rt = j.refresh_token; S.at = j.access_token; S.atExp = Date.now() + (j.expires_in - 60) * 1e3;
+}
+async function saveRT() { await kvPut('rt', await seal(te.encode(S.rt))); }
+async function loadRT() { const o = await kvGet('rt'); if (!o) return false; S.rt = td.decode(await unseal(o)); return true; }
+async function token() {
+  if (S.at && Date.now() < S.atExp) return S.at;
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: S.rt, client_id: APP_KEY }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error === 'invalid_grant' ? 'Dropboxとのつながりが切れています。設定からもう一度サインインしてください。' : 'Dropboxにつながりません'); e.auth = j.error === 'invalid_grant'; throw e; }
+  S.at = j.access_token; S.atExp = Date.now() + (j.expires_in - 60) * 1e3; return S.at;
+}
+async function rpc(ep, arg) {
+  const r = await fetch('https://api.dropboxapi.com/2/' + ep, { method: 'POST', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify(arg) });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { }
+  if (!r.ok) { const e = new Error((j && j.error_summary) || t || r.status); e.status = r.status; e.j = j; throw e; }
+  return j;
+}
+async function meta(path) { try { return await rpc('files/get_metadata', { path }); } catch (e) { if (e.status === 409 && /not_found/.test(e.message)) return null; throw e; } }
+async function down(path) {
+  const r = await fetch('https://content.dropboxapi.com/2/files/download', { method: 'POST', headers: { Authorization: 'Bearer ' + await token(), 'Dropbox-API-Arg': ascii({ path }) } });
+  if (r.status === 409) return null;
+  if (!r.ok) throw new Error('Dropboxから読めませんでした（' + r.status + '）');
+  let rev = null; try { rev = JSON.parse(r.headers.get('Dropbox-API-Result') || '{}').rev || null; } catch (e) { }
+  return { text: await r.text(), rev };
+}
+async function up(path, text, rev, keepalive) {
+  const mode = rev ? { '.tag': 'update', update: rev } : rev === false ? { '.tag': 'add' } : { '.tag': 'overwrite' };
+  const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method: 'POST', keepalive: !!keepalive,
+    headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': ascii({ path, mode, autorename: false, mute: true, strict_conflict: true }) },
+    body: te.encode(text) });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { }
+  if (!r.ok) { const e = new Error((j && j.error_summary) || t || r.status); e.status = r.status; e.conflict = r.status === 409; throw e; }
+  return j;
+}
+
+// ---------- データの読み込み ----------
+async function readLock() { const f = await down(D_LOCK).catch(() => null); if (!f) return null; try { return JSON.parse(f.text); } catch (e) { return null; } }
+async function loadData(force) {
+  const m = await meta(D_DATA);
+  if (!m) { const e = new Error('Dropboxの「アプリ / monto-kanri-kousenji / データ」に、まだデータがありません。PCでデータの置き場所を移してから開いてください。'); e.nodata = true; throw e; }
+  if (!force && DB && m.rev === S.rev) return false;
+  const f = await down(D_DATA); const j = JSON.parse(f.text);
+  if (!j || !j.db) throw new Error('データのファイルが読めません（同期の途中かもしれません）。');
+  DB = j.db; DB.meta ||= {}; DB.settings ||= {}; DB.meta.seq = j.seq || 0; S.rev = f.rev || m.rev; S.maxSeq = Math.max(S.maxSeq, j.seq || 0);
+  S.savedAt = j.savedAt; S.savedBy = j.savedBy;
+  await cachePut(f.text);
+  return true;
+}
+async function cachePut(text) { if (!S.key) return; await kvPut('cache', { ...(await seal(await gz(text))), at: Date.now(), rev: S.rev }); }
+async function cacheGet() {
+  const c = await kvGet('cache'); if (!c) return false;
+  if (Date.now() - c.at > CACHE_DAYS * 864e5) { await kvPut('cache', undefined); return false; }
+  const j = JSON.parse(await gunz(await unseal(c)));
+  DB = j.db; DB.meta ||= {}; DB.settings ||= {}; DB.meta.seq = j.seq || 0; S.rev = c.rev; S.savedAt = j.savedAt; S.savedBy = j.savedBy; S.cacheAt = c.at;
+  return true;
+}
+
+// ---------- 使用中（10分ルール。PC版と同じ使用中.json） ----------
+async function meInfo() { let m = await kvGet('me'); if (!m) { m = { id: 'ip' + Date.now().toString(36) + b64u(rnd(4)), name: '住職iPhone' }; await kvPut('me', m); } S.me = m; return m; }
+function goRO(why) { S.ro = true; S.why = why; chip(); }
+async function checkLock(auto) {
+  const L = await readLock(); S.lock = L;
+  const mine = L && L.by === S.me.id, other = L && L.by && !mine;
+  if (other && Date.now() - (L.act || 0) < IDLE) return goRO(`${L.name || 'PC'}で使用中（最終操作 ${ago(L.act)}）`);
+  if (mine) { S.ro = false; S.why = ''; chip(); return; }
+  if (auto && (!L || !L.by)) return take(false);
+  goRO(L && L.by ? `${L.name || 'PC'}の操作が${ago(L.act)}で止まっています` : 'だれも使っていません');
+}
+async function take(byButton) {
+  if (S.offline) return alert('電波がないため、今は見るだけです。');
+  const L = await readLock();
+  if (L && L.by && L.by !== S.me.id && Date.now() - (L.act || 0) < IDLE) { S.lock = L; goRO(`${L.name || 'PC'}で使用中（最終操作 ${ago(L.act)}）`); if (byButton) alert(`${L.name || 'PC'}で使用中です（最終操作 ${ago(L.act)}）。\nPCで「使い終わる」を押すか、10分たつと使えます。`); return; }
+  await loadData(false);
+  const need = L ? (L.seq || 0) : 0;
+  if ((DB.meta.seq || 0) < need) { goRO('同期待ち（PCの最後の保存がまだDropboxに届いていません）'); if (byButton) alert('PCの最後の保存が、まだDropboxに届いていません。少し待ってからもう一度押してください。'); return; }
+  S.lock = { by: S.me.id, name: S.me.name, act: Date.now(), seq: DB.meta.seq || 0 };
+  await up(D_LOCK, JSON.stringify(S.lock), null);
+  S.ro = false; S.why = ''; S.lastBeat = Date.now(); chip(); route();
+  if (byButton) toast('このスマホで編集できるようになりました');
+}
+async function release(keepalive) {
+  if (S.ro || !S.me) return;
+  S.lock = { by: null, name: '', act: 0, seq: DB.meta.seq || 0, left: S.me.name, at: Date.now() };
+  S.ro = true; S.why = '使い終わりました';
+  try { await up(D_LOCK, JSON.stringify(S.lock), null, keepalive); } catch (e) { console.warn(e); }
+  chip();
+}
+async function poll() {
+  if (S.offline || !S.rt || document.visibilityState !== 'visible' || S.busy) return;
+  try {
+    if (!S.ro) {
+      const L = await readLock();
+      if (L && L.by && L.by !== S.me.id) { S.lock = L; goRO(`${L.name || 'PC'}で使用中`); banner(`<b>${esc(L.name || 'PC')}</b>で使い始めたため、このスマホは見るだけになりました。`); return; }
+      if (S.lastAct > S.lastBeat && Date.now() - S.lastBeat >= BEAT) { S.lock = { by: S.me.id, name: S.me.name, act: S.lastAct, seq: DB.meta.seq || 0 }; await up(D_LOCK, JSON.stringify(S.lock), null); S.lastBeat = Date.now(); }
+      return;
+    }
+    if (await loadData(false) && !/^#(newk|ek|rec)/.test(location.hash)) route();
+    await checkLock(S.why === '使い終わりました' || S.why === 'だれも使っていません');
+  } catch (e) { console.warn('poll', e); }
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { S.lastAct = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => {
+  if (!S.rt) return;
+  if (document.visibilityState === 'hidden') { if (!S.ro) release(true); }
+  else { S.lastAct = Date.now(); if (S.why === '使い終わりました') checkLock(true).catch(() => { }); else poll(); }
+});
+
+// ---------- 保存（スマホからの変更） ----------
+async function save(msg, mutate) {
+  if (S.ro) { alert(`今は「見るだけ」です（${S.why}）。\n上の「このスマホで使い始める」を押してから保存してください。`); return false; }
+  S.busy = true;
+  try {
+    const L = await readLock();
+    if (L && L.by && L.by !== S.me.id) { S.lock = L; goRO(`${L.name || 'PC'}で使用中`); alert(`${L.name || 'PC'}で使い始めたため、保存できませんでした。`); return false; }
+    const before = JSON.stringify(DB);
+    mutate();
+    DB.meta.seq = Math.max(DB.meta.seq || 0, S.maxSeq) + 1; S.maxSeq = DB.meta.seq;
+    DB.meta.updated = new Date().toISOString(); DB.meta.changesSinceBackup = (DB.meta.changesSinceBackup || 0) + 1;
+    const text = JSON.stringify({ app: '光泉寺門徒管理', seq: DB.meta.seq, savedAt: new Date().toISOString(), savedBy: S.me.name, db: DB });
+    try { const r = await up(D_DATA, text, S.rev); S.rev = r.rev; }
+    catch (e) { DB = JSON.parse(before); if (e.conflict) { await loadData(true); route(); alert('Dropboxのデータが、ほかで先に変わっていました。最新のデータを読み込みましたので、もう一度入力してください。'); } else alert('保存できませんでした（電波を確かめてください）：' + e.message); return false; }
+    S.lock = { by: S.me.id, name: S.me.name, act: Date.now(), seq: DB.meta.seq }; await up(D_LOCK, JSON.stringify(S.lock), null); S.lastBeat = Date.now();
+    await cachePut(text);
+    toast(msg || '保存しました'); return true;
+  } finally { S.busy = false; }
+}
+
+// ---------- 起動 ----------
+async function boot() {
+  await meInfo();
+  const q = new URLSearchParams(location.search);
+  if (q.has('code') || q.has('error')) {
+    try { await dbxCallback(); } catch (e) { return screenWelcome(e.message); }
+    return screenSetPasskey();
+  }
+  if (!(await kvGet('pk')) || !(await kvGet('rt'))) return screenWelcome();
+  screenLock();
+}
+async function openWithFaceID() {
+  try { await pkUnlock(); await loadRT(); } catch (e) { return screenLock(e.name === 'NotAllowedError' ? 'Face IDが取り消されました。もう一度押してください。' : e.message); }
+  await startData();
+}
+async function startData() {
+  $('#main').innerHTML = '<p class="center note">Dropboxから読み込んでいます…</p>';
+  try { await loadData(true); S.offline = false; }
+  catch (e) {
+    if (e.auth) return screenWelcome(e.message);
+    if (e.nodata) return screenMsg(e.message);
+    if (await cacheGet().catch(() => false)) { S.offline = true; goRO(`電波がないため控えを表示（${new Date(S.cacheAt).toLocaleString('ja-JP')}の控え）`); }
+    else return screenLock('Dropboxにつながりません。電波を確かめて、もう一度開いてください。');
+  }
+  document.body.classList.add('ready');
+  if (!S.offline) { await checkLock(true).catch(e => goRO('使用中の確認ができません')); clearInterval(S.poll); S.poll = setInterval(poll, POLL); }
+  route();
+}
+
+boot().catch(e => screenMsg('起動できませんでした：' + e.message));
+</script></body></html>
