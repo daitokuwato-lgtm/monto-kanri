@@ -134,6 +134,8 @@ label.ck input{width:22px;height:22px}
 .bn button{border:0;border-radius:8px;padding:6px 10px;background:#fff}
 select{appearance:auto}
 body:not(.ready) nav.tab{display:none}
+.imi{background:#fbf7ef;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}.imi-t{font-size:12px;color:var(--sub);margin-bottom:4px}
+.imi-r{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:3px 0}.imi-r b{font-family:"Hiragino Mincho ProN",serif;font-size:22px;min-width:1.4em;white-space:nowrap}.imi-r i{color:#aaa}
 </style></head><body>
 <header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div></header>
 <div id="chip" class="chip"></div>
@@ -297,6 +299,449 @@ function suggestHomyo(o) {
   return res;
 }
 
+// ===================== 法名の字の意味（参考） =====================
+// 字書の一般的な意味に、仏教・浄土真宗でよく込められる意味を添えた短い説明。法名を付けるときの参考用。
+const KANJI_IMI_SRC = `
+院:院号。寺院・建物の意。本願寺派では仏法興隆・寺門護持の功労に対して贈られる
+釋:釈尊（お釈迦さま）の弟子となったしるし。浄土真宗の法名に必ず付く
+尼:女性の仏弟子を表す
+妙:たえなる、言葉で言い尽くせないほどすぐれた。妙法・妙好人。女性の法名に多い
+明:あきらか、光り輝く。仏の智慧の光。無礙光明
+浄:きよらか、けがれがない。浄土
+光:ひかり。阿弥陀仏の智慧のはたらき（光明）
+照:てらす、照らしだす。仏の光が衆生を照らす
+法:仏の教え、まことの道理（仏法）
+徳:すぐれた人柄、身にそなわる力。功徳
+正:ただしい、まっすぐ。正信・正定聚
+真:まこと、いつわりのないこと。真実・真宗
+願:ねがい。阿弥陀仏の本願
+念:おもう、心にとどめる。念仏
+智:さとりの智慧、物事を見通す力
+教:おしえ。仏の教え（教法）
+香:かおり。香をたいて仏を敬う。徳のかおり
+常:つね、いつも変わらない。常住
+大:おおきい、すぐれた。大悲・大慈
+清:きよい、すみきった
+信:まこと、疑いなく受けとる。信心
+心:こころ。まごころ
+晃:あきらか、光りかがやく
+善:よい、正しい行い。善人・善根
+堂:お堂、どっしりと立派なさま
+誓:ちかい。阿弥陀仏の誓願
+海:うみ。広く深い仏の徳を海にたとえる（本願海・智慧海）
+静:しずか、心がやすらか
+覚:さとる、目ざめる。仏のさとり（覚者）
+芳:かんばしい、よい香り、ほまれ
+勝:すぐれる、まさる。殊勝
+諦:あきらかに見る、真理（四諦）。物事のありのままを見る
+称:となえる、ほめたたえる。称名念仏
+秀:ひいでる、すぐれる
+道:みち、仏道。人の歩むべきみち
+如:ごとし、ありのまま（真如）。如来
+喜:よろこぶ。法を聞くよろこび（歓喜）
+證:あかし、さとり（証）。教行信証
+寿:いのち、ながいき。無量寿（阿弥陀仏）
+慈:いつくしむ、楽を与える心。慈悲
+華:はな、はなやか。蓮華。仏の徳のうるわしさ
+順:したがう、すなお。法に順ずる
+春:はる、いのちの芽ぶき、おだやかさ
+雲:くも、ゆったりと自在。法雲
+宝:たから。仏・法・僧の三宝
+恵:めぐむ、いつくしみ。恵み
+英:すぐれる、はなぶさ
+貞:ただしい、みさおがかたい、心がまっすぐ
+良:よい、すなお
+楽:たのしい、やすらか。極楽
+和:やわらぐ、なごやか、調和
+敬:うやまう、つつしむ
+誠:まこと、まごころ
+観:よく見る、心で見つめる。観経
+行:おこない、仏道の修行。大行（念仏）
+圓:まるい、欠けるところがない（円）。円満・円融
+安:やすらか、おだやか。安養（浄土）
+義:正しいすじみち、道理
+蓮:はす。泥に染まらず咲く清らかな花。浄土の象徴
+昭:あきらか、光り輝く
+弘:ひろめる、ひろい。弘願（本願）
+恩:めぐみ、ありがたさ。仏恩報謝
+栄:さかえる、ほまれ
+俊:すぐれる、さとい
+成:なる、なしとげる。成仏
+満:みちる、満ち足りる。願いが満たされる
+西:にし。西方浄土
+幸:しあわせ、さいわい
+淨:きよらか（浄の旧字）
+専:もっぱら、ひとすじ。専修念仏
+隆:さかん、高くもりあがる
+暁:あかつき、夜明け。さとる
+眞:まこと（真の旧字）
+淳:すなお、人情があつい
+定:さだまる、心がおちつく。正定聚
+生:いきる、うまれる。往生
+寛:ひろい、ゆったり、心が大きい
+証:あかし、さとり
+悦:よろこぶ。心からのよろこび
+顕:あらわす、あきらかにする
+泰:やすらか、ゆったりと落ち着く
+孝:親を大切にする、まごころ
+泉:いずみ。尽きることなくわき出る
+美:うつくしい、よい
+歓:よろこぶ。歓喜
+松:まつ。常緑で節操・長寿の象徴
+得:える、さとりを得る
+実:みのる、まこと（真実）
+澄:すむ、すみきる。心が澄む
+榮:さかえる（栄の旧字）
+讃:ほめたたえる。仏徳讃嘆
+亮:あきらか、まこと
+然:そのとおり、おのずから（自然）
+純:まじりけがない、ひたむき
+寶:たから（宝の旧字）
+達:とどく、すぐれた人。さとりに達する
+乗:のる、教え（大乗・一乗）。本願の船に乗る
+寂:しずか。さとりの静けさ（寂静・涅槃）
+重:おもい、かさねる、大切にする
+深:ふかい。深く仏法を信ずる
+好:よい、このむ。妙好人
+賢:かしこい、すぐれた人
+高:たかい、けだかい
+見:みる、見ぬく
+了:おわる、さとる（了解）
+慧:さとい。仏の智慧
+宣:のべる、ひろめる
+性:うまれつき、ほんとうのすがた（仏性）
+珠:たま、真珠。念珠
+惠:めぐみ（恵の旧字）
+永:ながい、とこしえ
+薫:かおる。徳のかおりがしみる（薫習）
+仁:いつくしみ、思いやり
+修:おさめる、身につける
+忍:たえしのぶ、こらえる
+豊:ゆたか
+祐:たすける、神仏のたすけ
+壽:いのち（寿の旧字）
+円:まるい、欠けるところがない
+玄:奥深い、くろ（幽玄）
+瑞:めでたいしるし
+德:すぐれた人柄（徳の旧字）
+祥:めでたい、さいわい
+普:あまねく、ひろく行き渡る
+世:よ、世の中
+峰:みね、高くそびえる
+樹:き、立ち木。宝樹
+久:ひさしい、ながく続く
+哲:さとい、道理に明るい
+龍:りゅう。仏法を守るもの、すぐれた人
+尚:たっとぶ、なお
+利:するどい、ためになる（利益）
+慶:よろこぶ、めでたい（慶喜）
+彩:いろどる、うつくしい
+超:こえる、すぐれる（超世の悲願）
+篤:あつい、まごころがある
+昌:さかん、さかえる
+聞:きく。仏の教えを聞く（聞法）
+至:いたる、きわめる。至心
+廣:ひろい（広の旧字）
+彰:あらわす、あきらかにする
+導:みちびく。導師・善導
+広:ひろい、ひろめる
+撰:えらぶ、えりすぐる
+邦:くに
+徹:とおる、つらぬく
+實:まこと、みのる（実の旧字）
+優:やさしい、すぐれる
+親:したしい、おや。親鸞
+早:はやい
+憲:のり、手本
+雅:みやびやか、上品
+敏:さとい、すばやい
+源:みなもと
+城:しろ
+唯:ただ、それだけ（唯信）
+愛:いつくしむ、たいせつに思う
+温:あたたかい、おだやか
+富:とむ、ゆたか
+護:まもる。仏の護念
+往:ゆく。往生
+玅:たえなる（妙の異体字）
+忠:まごころ、まこと
+園:その、庭
+治:おさめる、ととのえる
+勧:すすめる。念仏を勧める
+尊:とうとい、うやまう。本尊
+藤:ふじ。浄土真宗本願寺派の紋（下がり藤）
+秋:あき、みのり
+勇:いさましい、勇気
+興:おこす、さかんにする
+現:あらわれる、いま（現生）
+陽:ひなた、あたたかい日の光
+風:かぜ、ならわし
+還:かえる。還相（浄土からこの世に還って人々を導く）
+寳:たから（宝の異体字）
+福:さいわい
+音:おと、こえ。仏の声（名号）
+童:こども、わらべ。童子・童女
+済:すくう（救済）
+雄:おす、いさましい
+厳:おごそか、きびしい（荘厳）
+冨:とむ（富の異体字）
+苑:その、庭
+眼:まなこ、物事を見抜く目（法眼）
+仙:世俗を離れた人
+精:まじりけがない、こころ（精進）
+悟:さとる
+耀:かがやく
+功:いさお、てがら（功徳）
+暎:うつる、かがやく
+一:ひとつ、ひとすじ（一心・一念）
+康:やすらか、すこやか
+輝:かがやく
+受:うける。仏の恵みを受ける
+即:すなわち、すぐに（即得往生）
+悠:はるか、ゆったり
+佳:よい、うつくしい
+覺:さとる（覚の旧字）
+玉:たま、美しいもの
+厚:あつい、てあつい
+速:すみやか
+晴:はれる、心が晴れる
+直:なおい、まっすぐ
+相:すがた、たがいに
+仰:あおぐ、うやまう（信仰）
+等:ひとしい（平等）
+最:もっとも
+友:とも、なかま（同朋）
+思:おもう
+児:こども
+燈:ともしび。法の灯
+宗:むね、おおもと（宗祖・真宗）
+稱:となえる（称の旧字）
+繁:しげる、さかえる
+元:もと、はじめ
+師:師匠、手本となる人
+文:ふみ、もよう、教え
+宏:ひろい、大きい
+林:はやし
+恭:うやうやしい、つつしむ
+水:みず。清らかに流れる
+朗:ほがらか、あきらか
+昇:のぼる
+流:ながれる、ひろまる
+融:とける、とけあう（円融）
+恒:つね、いつまでも変わらない
+報:むくいる（報恩）。報土
+究:きわめる
+博:ひろい、ひろく通じる
+志:こころざし
+鏡:かがみ。ありのままを映す
+嘉:よい、ほめる、めでたい
+貴:とうとい
+觀:よく見る（観の旧字）
+長:ながい、すぐれる
+萬:よろず、すべて（万の旧字）
+山:やま、どっしり動かない
+堅:かたい、しっかりした（堅固な信心）
+顯:あらわす（顕の旧字）
+諒:まこと、あきらか、思いやる
+量:はかる（無量）
+顔:かお、すがた
+綾:あや、美しいもよう
+保:たもつ、まもる
+益:ます、ためになる（利益）
+名:な、なまえ（名号）
+映:うつる、はえる
+洋:ひろい海
+稔:みのる
+悉:ことごとく（悉皆）
+彌:いよいよ、あまねく（弥の旧字）。阿彌陀
+玲:玉のように美しい音
+玖:美しい黒い石
+皆:みな、すべて
+蔵:おさめる、くら（法蔵菩薩）
+勢:いきおい（勢至菩薩）
+住:すむ、とどまる
+晄:あきらか（晃の異体字）
+諄:ねんごろ、ていねい
+発:おこす、ひらく（発願）
+公:おおやけ、かたよらない
+応:こたえる、ふさわしい
+響:ひびく
+嶺:みね
+瑛:玉の光
+穏:おだやか
+就:つく、なしとげる（成就）
+摂:おさめとる（摂取不捨）
+授:さずける
+充:みちる
+荘:おごそか（荘厳）
+崇:あがめる、たっとぶ
+應:こたえる（応の旧字）
+養:やしなう（安養＝浄土）
+子:こ
+峯:みね（峰の異体字）
+麗:うるわしい
+本:もと（本願）
+望:のぞむ
+啓:ひらく、教えみちびく
+守:まもる
+絹:きぬ、やわらか
+克:よくする、打ち勝つ
+東:ひがし
+代:よ、かわる
+靖:やすらか
+殊:ことに、すぐれた
+詮:あきらかにする、そなわる
+空:そら、執われのないこと（空）
+鶴:つる。長寿・めでたさ
+雪:ゆき、きよらか
+輪:わ、めぐる（法輪）
+瑠:瑠璃（青い宝石）
+誼:よしみ、したしみ
+璃:瑠璃
+緑:みどり
+会:あう、あつまる（倶会一処）
+希:まれ、のぞむ
+勤:つとめる（勤行）
+積:つむ
+由:よる、わけ
+白:しろい、きよらか（白蓮）
+宮:みや
+嬰:あかご。嬰子・嬰女
+士:おとこ、りっぱな人
+染:そめる
+通:とおる、かよう
+聖:ひじり、とうとい（聖人）
+能:よくする、はたらき
+知:しる
+旬:とき、十日
+典:のり、教えの書（経典）
+縁:えにし、つながり（仏縁）
+政:まつりごと、ただす
+欣:よろこぶ（欣求浄土）
+吉:よい、めでたい
+司:つかさどる
+傳:つたえる（伝の旧字）
+壱:ひとつ
+初:はじめ
+壮:さかん、つよい
+救:すくう
+劫:きわめて長い時（五劫思惟）
+聽:きく（聴の旧字）
+帰:かえる、よりどころとする（帰命）
+岸:きし。彼岸（さとりの岸）
+要:かなめ
+曜:かがやく
+央:まんなか
+日:ひ、太陽
+節:ふし、みさお
+錦:にしき、美しいもの
+潤:うるおう
+想:おもう
+佑:たすける
+遊:あそぶ、自在に過ごす（遊戯）
+兼:かねる
+調:ととのえる
+章:あや、あきらか
+池:いけ（宝池＝浄土の池）
+琳:美しい玉
+紀:のり、しるす
+都:みやこ
+業:わざ、行い（業）
+進:すすむ
+衛:まもる
+芙:はす（芙蓉）
+憧:あこがれる
+嚴:おごそか（厳の旧字）
+浩:ひろい、ゆたか
+頓:すみやか（頓教）
+暢:のびやか
+淑:しとやか、よい
+女:おんな
+禮:うやまう（礼の旧字）
+武:たけし
+聲:こえ（声の旧字）。仏の声
+孩:おさなご。孩子・孩女
+房:へや、僧の住まい
+境:さかい、心のありよう（境地）
+皈:かえる、よりどころとする（帰の異体字）
+範:のり、手本
+郁:かぐわしい、文化の高いさま
+遠:とおい、ながい
+無:ない（無量・無碍）
+則:のり、手本
+金:きん、こがね
+健:すこやか
+締:むすぶ
+平:たいら、おだやか（平等）
+盛:さかん
+享:うける
+不:ず、ない（不退）
+發:おこす（発の旧字）
+攝:おさめとる（摂の旧字）
+頼:たのむ、たよる
+完:まっとうする
+史:ふみ、記録
+喬:たかい
+環:わ、めぐる
+辰:たつ、とき
+礼:うやまう
+紫:むらさき。高貴な色
+放:はなつ（放光）
+学:まなぶ
+殉:したがう
+三:みっつ（三宝）
+新:あたらしい
+力:ちから（他力）
+登:のぼる
+解:とく、さとる
+方:かた、方角（十方）
+勲:いさお
+伝:つたえる
+容:かたち、ゆるす
+嵩:たかい
+遵:したがう
+岳:たけ、高い山
+作:つくる
+歸:よりどころとする（帰の旧字）
+須:もちいる、すべからく
+万:よろず、すべて
+弥:いよいよ、あまねく。阿弥陀
+声:こえ。仏の声（名号）
+聴:きく（聴聞）
+悲:かなしむ、苦しみを除こうとする心（大悲）
+仏:ほとけ、さとった人
+陀:阿弥陀の陀
+阿:阿弥陀の阿
+涅:涅槃（さとりの境地）
+槃:涅槃
+禅:心を静める
+雲:くも、ゆったりと自在
+桜:さくら
+梅:うめ、寒さの中で咲く
+菊:きく、気高さ
+竹:たけ、まっすぐ
+蘭:らん、気高い香り
+桂:かつら、香りのよい木
+柳:やなぎ、しなやか
+`;
+const KANJI_IMI = Object.fromEntries(KANJI_IMI_SRC.trim().split('\n').map(l => { const i = l.indexOf(':'); return [l.slice(0, i), l.slice(i + 1)]; }));
+// 法名の字を、意味つきで並べる（院・釋・信士などは1つにまとめる）
+function homyoImi(h) {
+  const s = String(h || '').replace(/[\s　]/g, ''); if (!s) return [];
+  const out = []; const SUF = ['信士', '信女', '大姉', '居士', '童子', '童女', '孩子', '孩女', '嬰子', '嬰女'];
+  for (let i = 0; i < s.length; i++) {
+    const two = s.slice(i, i + 2);
+    if (SUF.includes(two) && i + 2 === s.length) { out.push([two, two === '信士' || two === '信女' ? '男性（信士）・女性（信女）の尊称。信心の人' : two === '居士' || two === '大姉' ? '男性（居士）・女性（大姉）の尊称' : '幼くして亡くなった方の尊称']); break; }
+    const c = s[i]; if (c === '釈') { out.push([c, KANJI_IMI['釋']]); continue; }
+    if (/\p{Script=Han}/u.test(c)) out.push([c, KANJI_IMI[c] || '']);
+  }
+  return out;
+}
+function homyoImiHTML(h) {
+  const L = homyoImi(h); if (!L.length) return '';
+  return `<div class="imi"><div class="imi-t">字の意味（参考）</div>${L.map(([c, m]) => `<div class="imi-r"><b>${escA(c)}</b><span>${m ? escA(m) : '<i>（説明はまだありません）</i>'}</span></div>`).join('')}</div>`;
+}
+
 // ===================== スマホ版：画面 =====================
 let DB = null;
 const $ = (s, el = document) => el.querySelector(s);
@@ -347,7 +792,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.23-1404</p>`);
+  <p class="note center">版 2026.12.23-1519</p>`);
   $('#si').onclick = () => dbxSignIn();
 }
 function screenSetPasskey(err) {
@@ -405,7 +850,7 @@ function viewHome() {
   <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
   <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
   <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.23-1404　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.23-1519　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -513,9 +958,9 @@ function viewKEdit(kid, caseId) {
   <label>俗名</label><input class="inp" name="zokumyo" value="${v('zokumyo')}" required>
   <label>ふりがな</label><input class="inp" name="kana" value="${v('kana')}">
   <div class="two"><div><label>命日</label><input class="inp" type="date" name="death" value="${k ? v('death') : isoOf(today())}"></div><div><label>享年</label><input class="inp" name="kyonen" inputmode="numeric" value="${v('kyonen')}"></div></div>
-  <label>続柄</label><input class="inp" name="zokugara" placeholder="例：母（○○の）" value="${v('zokugara')}">
+  <div class="two"><div><label>続柄</label><input class="inp" name="zokugara" placeholder="例：母（○○の）" value="${v('zokugara')}"></div><div><label>性別</label><select name="sex"><option value="">―</option>${['男', '女'].map(x => `<option ${k && k.sex === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
   <label>法名</label><input class="inp hmi" name="homyo" value="${v('homyo')}" placeholder="例：釋妙香">
-  <div id="ov"></div>
+  <div id="ov"></div><div id="imi"></div>
   <button type="button" class="btn sub" id="sug">法名の提案を見る</button><div id="hs"></div>
   <label>備考</label><textarea name="biko" rows="2">${v('biko')}</textarea>
   <button class="btn" type="submit">${k ? '保存する' : '登録する'}</button>
@@ -537,7 +982,8 @@ function bindKEdit(kid, caseId0) {
     const ov = homyoOverlaps($('[name=homyo]').value, curCase(), kid ?? -1);
     $('#ov').innerHTML = ov.length ? `<div class="ovl">同じ字があります：<br>${ov.map(o => `「${o.chars.join('・')}」… ${esc(o.who)}`).join('<br>')}</div>` : '<div class="ovl ok">ご家族・直近5件の法名と同じ字はありません。</div>';
   };
-  $('[name=homyo]').oninput = check;
+  const drawImi = () => { $('#imi').innerHTML = homyoImiHTML($('[name=homyo]').value); };
+  $('[name=homyo]').oninput = () => { check(); drawImi(); }; drawImi();
   if ($('#na')) { const fill = () => { const L = live().filter(m => String(m.bnum) === $('#na').value).sort((a, b) => yashikiN(a) - yashikiN(b)); $('#nhs').innerHTML = L.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join(''); draw(); }; $('#na').onchange = fill; $('#nhs').onchange = draw; fill(); } else draw();
   $('#sug').onclick = () => sugPanel(kid, curCase);
   $('#kf').onsubmit = async e => {
@@ -548,7 +994,7 @@ function bindKEdit(kid, caseId0) {
     let newKid = kid;
     const ok = await save(kid ? '保存しました' : '登録しました', () => {
       const k = kid ? DB.kako.find(x => x.kid === kid) : { kid: Math.max(0, ...DB.kako.map(x => x.kid)) + 1, case: cid, deathText: '', birth: null, hatsubon: '', check: '', schema: SCHEMA };
-      Object.assign(k, { case: cid, zokumyo: g('zokumyo'), kana: g('kana'), homyo: g('homyo'), death: g('death') || null, kyonen: g('kyonen'), zokugara: g('zokugara'), biko: g('biko'), bcode: String(m.bnum), buraku: m.bname || areaName(m.bnum) });
+      Object.assign(k, { case: cid, zokumyo: g('zokumyo'), kana: g('kana'), homyo: g('homyo'), death: g('death') || null, kyonen: g('kyonen'), zokugara: g('zokugara'), sex: g('sex'), biko: g('biko'), bcode: String(m.bnum), buraku: m.bname || areaName(m.bnum) });
       if (k.death) k.deathText = '';
       if (!kid) { DB.kako.push(k); newKid = k.kid; }
     });
@@ -558,7 +1004,7 @@ function bindKEdit(kid, caseId0) {
 function sugPanel(kid, curCase) {
   const box = $('#hs'); const val = n => String($(`[name=${n}]`)?.value || '').trim();
   const zg = val('zokugara'), age = Number(val('kyonen')) || null;
-  const guessF = /母|妻|娘|女|姉|妹|嫁|婆/.test(zg) ? true : /父|夫|息子|男|兄|弟|爺|婿/.test(zg) ? false : null;
+  const sx = val('sex'); const guessF = sx === '女' ? true : sx === '男' ? false : /母|妻|娘|女|姉|妹|嫁|婆/.test(zg) ? true : /父|夫|息子|男|兄|弟|爺|婿/.test(zg) ? false : null;
   box.innerHTML = `<div class="card pad"><p class="note">このお寺の過去帳（1985年以降）で使われてきた院号・法名の二字から組み合わせます。<b>ご家族の法名の字と、直近5件の法名の字は使いません。</b></p>
   <div class="two"><select id="hs-g"><option value="m">男性</option><option value="f">女性</option></select><select id="hs-s"><option>信士</option><option>信女</option><option>居士</option><option>大姉</option><option>童子</option><option>童女</option><option value="">（なし）</option></select></div>
   <label class="ck"><input type="checkbox" id="hs-in" checked> 院号をつける</label><label class="ck"><input type="checkbox" id="hs-ama"> 「尼」を入れる</label><label class="ck"><input type="checkbox" id="hs-nm"> 俗名から一字を入れる</label>
