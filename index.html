@@ -301,13 +301,14 @@ function suggestHomyo(o) {
 
 // ===================== 法名の字の意味（参考） =====================
 // 字書の一般的な意味に、仏教・浄土真宗でよく込められる意味を添えた短い説明。法名を付けるときの参考用。
+// 決まり：ご遺族にお渡しするものなので、前向きな意味だけを書く（さびしい・かなしい・おわる などの意味は書かない）。
 const KANJI_IMI_SRC = `
-院:院号。寺院・建物の意。本願寺派では仏法興隆・寺門護持の功労に対して贈られる
+院:院号。お寺とみ教えを大切にされた方へ贈られる、たたえの名
 釋:釈尊（お釈迦さま）の弟子となったしるし。浄土真宗の法名に必ず付く
 尼:女性の仏弟子を表す
 妙:たえなる、言葉で言い尽くせないほどすぐれた。妙法・妙好人。女性の法名に多い
 明:あきらか、光り輝く。仏の智慧の光。無礙光明
-浄:きよらか、けがれがない。浄土
+浄:きよらか、すみきった。浄土
 光:ひかり。阿弥陀仏の智慧のはたらき（光明）
 照:てらす、照らしだす。仏の光が衆生を照らす
 法:仏の教え、まことの道理（仏法）
@@ -360,7 +361,7 @@ const KANJI_IMI_SRC = `
 圓:まるい、欠けるところがない（円）。円満・円融
 安:やすらか、おだやか。安養（浄土）
 義:正しいすじみち、道理
-蓮:はす。泥に染まらず咲く清らかな花。浄土の象徴
+蓮:はす。清らかに咲く花。浄土の象徴
 昭:あきらか、光り輝く
 弘:ひろめる、ひろい。弘願（本願）
 恩:めぐみ、ありがたさ。仏恩報謝
@@ -377,7 +378,7 @@ const KANJI_IMI_SRC = `
 眞:まこと（真の旧字）
 淳:すなお、人情があつい
 定:さだまる、心がおちつく。正定聚
-生:いきる、うまれる。往生
+生:いきる、いのち。往生（浄土に生まれる）
 寛:ひろい、ゆったり、心が大きい
 証:あかし、さとり
 悦:よろこぶ。心からのよろこび
@@ -399,14 +400,14 @@ const KANJI_IMI_SRC = `
 寶:たから（宝の旧字）
 達:とどく、すぐれた人。さとりに達する
 乗:のる、教え（大乗・一乗）。本願の船に乗る
-寂:しずか。さとりの静けさ（寂静・涅槃）
-重:おもい、かさねる、大切にする
+寂:しずか。さとりの安らかな静けさ（寂静）
+重:おもんじる、大切にする、かさねる
 深:ふかい。深く仏法を信ずる
 好:よい、このむ。妙好人
 賢:かしこい、すぐれた人
 高:たかい、けだかい
 見:みる、見ぬく
-了:おわる、さとる（了解）
+了:さとる、あきらかに知る（了解）
 慧:さとい。仏の智慧
 宣:のべる、ひろめる
 性:うまれつき、ほんとうのすがた（仏性）
@@ -416,12 +417,12 @@ const KANJI_IMI_SRC = `
 薫:かおる。徳のかおりがしみる（薫習）
 仁:いつくしみ、思いやり
 修:おさめる、身につける
-忍:たえしのぶ、こらえる
+忍:忍辱（にんにく）。何ごともおだやかに受けとめる広い心
 豊:ゆたか
 祐:たすける、神仏のたすけ
 壽:いのち（寿の旧字）
 円:まるい、欠けるところがない
-玄:奥深い、くろ（幽玄）
+玄:奥深い、はかり知れないほど深い（幽玄）
 瑞:めでたいしるし
 德:すぐれた人柄（徳の旧字）
 祥:めでたい、さいわい
@@ -451,7 +452,7 @@ const KANJI_IMI_SRC = `
 實:まこと、みのる（実の旧字）
 優:やさしい、すぐれる
 親:したしい、おや。親鸞
-早:はやい
+早:はやい、すみやか
 憲:のり、手本
 雅:みやびやか、上品
 敏:さとい、すばやい
@@ -483,7 +484,7 @@ const KANJI_IMI_SRC = `
 童:こども、わらべ。童子・童女
 済:すくう（救済）
 雄:おす、いさましい
-厳:おごそか、きびしい（荘厳）
+厳:おごそか、気高くととのう（荘厳）
 冨:とむ（富の異体字）
 苑:その、庭
 眼:まなこ、物事を見抜く目（法眼）
@@ -503,7 +504,7 @@ const KANJI_IMI_SRC = `
 覺:さとる（覚の旧字）
 玉:たま、美しいもの
 厚:あつい、てあつい
-速:すみやか
+速:すみやか、さとりへすみやかに至る
 晴:はれる、心が晴れる
 直:なおい、まっすぐ
 相:すがた、たがいに
@@ -585,13 +586,13 @@ const KANJI_IMI_SRC = `
 啓:ひらく、教えみちびく
 守:まもる
 絹:きぬ、やわらか
-克:よくする、打ち勝つ
+克:よくする、乗りこえる
 東:ひがし
-代:よ、かわる
+代:よ、世代をつなぐ
 靖:やすらか
 殊:ことに、すぐれた
 詮:あきらかにする、そなわる
-空:そら、執われのないこと（空）
+空:こだわりのない広い心（空）
 鶴:つる。長寿・めでたさ
 雪:ゆき、きよらか
 輪:わ、めぐる（法輪）
@@ -600,15 +601,15 @@ const KANJI_IMI_SRC = `
 璃:瑠璃
 緑:みどり
 会:あう、あつまる（倶会一処）
-希:まれ、のぞむ
+希:のぞむ、ねがう、得がたい
 勤:つとめる（勤行）
 積:つむ
-由:よる、わけ
+由:よりどころ、いわれ
 白:しろい、きよらか（白蓮）
 宮:みや
 嬰:あかご。嬰子・嬰女
 士:おとこ、りっぱな人
-染:そめる
+染:そめる、しみこむ
 通:とおる、かよう
 聖:ひじり、とうとい（聖人）
 能:よくする、はたらき
@@ -616,7 +617,7 @@ const KANJI_IMI_SRC = `
 旬:とき、十日
 典:のり、教えの書（経典）
 縁:えにし、つながり（仏縁）
-政:まつりごと、ただす
+政:ただす、ととのえる
 欣:よろこぶ（欣求浄土）
 吉:よい、めでたい
 司:つかさどる
@@ -625,7 +626,7 @@ const KANJI_IMI_SRC = `
 初:はじめ
 壮:さかん、つよい
 救:すくう
-劫:きわめて長い時（五劫思惟）
+劫:はかり知れない長い時（五劫思惟）
 聽:きく（聴の旧字）
 帰:かえる、よりどころとする（帰命）
 岸:きし。彼岸（さとりの岸）
@@ -658,42 +659,42 @@ const KANJI_IMI_SRC = `
 淑:しとやか、よい
 女:おんな
 禮:うやまう（礼の旧字）
-武:たけし
+武:たけし、つよく正しい
 聲:こえ（声の旧字）。仏の声
 孩:おさなご。孩子・孩女
 房:へや、僧の住まい
-境:さかい、心のありよう（境地）
+境:心のありよう（境地）
 皈:かえる、よりどころとする（帰の異体字）
 範:のり、手本
 郁:かぐわしい、文化の高いさま
-遠:とおい、ながい
-無:ない（無量・無碍）
+遠:はるか、末ながく続く
+無:はかり知れない（無量）、さまたげのない（無碍）
 則:のり、手本
 金:きん、こがね
 健:すこやか
-締:むすぶ
+締:むすぶ、しめくくる
 平:たいら、おだやか（平等）
 盛:さかん
-享:うける
-不:ず、ない（不退）
+享:うける、さずかる
+不:不退（さとりへの道からしりぞかない）
 發:おこす（発の旧字）
 攝:おさめとる（摂の旧字）
 頼:たのむ、たよる
 完:まっとうする
-史:ふみ、記録
+史:ふみ、歩みのしるし
 喬:たかい
 環:わ、めぐる
 辰:たつ、とき
 礼:うやまう
 紫:むらさき。高貴な色
-放:はなつ（放光）
+放:はなつ（放光：光を放つ）
 学:まなぶ
-殉:したがう
+殉:ひとすじに道をつらぬき、まごころを尽くす
 三:みっつ（三宝）
 新:あたらしい
 力:ちから（他力）
 登:のぼる
-解:とく、さとる
+解:ときあかす、さとる
 方:かた、方角（十方）
 勲:いさお
 伝:つたえる
@@ -708,16 +709,16 @@ const KANJI_IMI_SRC = `
 弥:いよいよ、あまねく。阿弥陀
 声:こえ。仏の声（名号）
 聴:きく（聴聞）
-悲:かなしむ、苦しみを除こうとする心（大悲）
+悲:大悲（だいひ）。人の苦しみをわが事として救おうとする、仏の深いあわれみの心
 仏:ほとけ、さとった人
 陀:阿弥陀の陀
 阿:阿弥陀の阿
-涅:涅槃（さとりの境地）
-槃:涅槃
+涅:涅槃（ねはん）。さとりの安らかな境地
+槃:涅槃（ねはん）。さとりの安らかな境地
 禅:心を静める
 雲:くも、ゆったりと自在
 桜:さくら
-梅:うめ、寒さの中で咲く
+梅:うめ、春をつげる気品ある花
 菊:きく、気高さ
 竹:たけ、まっすぐ
 蘭:らん、気高い香り
@@ -731,15 +732,52 @@ function homyoImi(h) {
   const out = []; const SUF = ['信士', '信女', '大姉', '居士', '童子', '童女', '孩子', '孩女', '嬰子', '嬰女'];
   for (let i = 0; i < s.length; i++) {
     const two = s.slice(i, i + 2);
-    if (SUF.includes(two) && i + 2 === s.length) { out.push([two, two === '信士' || two === '信女' ? '男性（信士）・女性（信女）の尊称。信心の人' : two === '居士' || two === '大姉' ? '男性（居士）・女性（大姉）の尊称' : '幼くして亡くなった方の尊称']); break; }
+    if (SUF.includes(two) && i + 2 === s.length) { out.push([two, two === '信士' || two === '信女' ? '信心をいただいた人へのたたえの名（男性は信士、女性は信女）' : two === '居士' || two === '大姉' ? 'たたえの名（男性は居士、女性は大姉）' : '幼い仏の子へのたたえの名']); break; }
     const c = s[i]; if (c === '釈') { out.push([c, KANJI_IMI['釋']]); continue; }
     if (/\p{Script=Han}/u.test(c)) out.push([c, KANJI_IMI[c] || '']);
   }
   return out;
 }
+const imiYomi = c => toKata(SUF_YOMI[c] || KANJI_YOMI[c] || '');
 function homyoImiHTML(h) {
   const L = homyoImi(h); if (!L.length) return '';
-  return `<div class="imi"><div class="imi-t">字の意味（参考）</div>${L.map(([c, m]) => `<div class="imi-r"><b>${escA(c)}</b><span>${m ? escA(m) : '<i>（説明はまだありません）</i>'}</span></div>`).join('')}</div>`;
+  return `<div class="imi"><div class="imi-t">字の意味（参考）</div>${L.map(([c, m]) => `<div class="imi-r"><b>${escA(c)}</b><span>${imiYomi(c) ? `<em>${escA(imiYomi(c))}</em>　` : ''}${m ? escA(m) : '<i>（説明はまだありません）</i>'}</span></div>`).join('')}</div>`;
+}
+// ---------- 法名の読み（法名でよく使う読み。直せるように自動で入れるだけ） ----------
+const KANJI_YOMI = Object.fromEntries(`院いん 釋しゃく 釈しゃく 尼に 妙みょう 明みょう 浄じょう 光こう 照しょう 法ほう 徳とく 正しょう 真しん 願がん 念ねん 智ち 教きょう 香こう 常じょう 大だい 清せい 信しん 心しん 晃こう 善ぜん 堂どう 誓せい 海かい 静じょう 覚かく 芳ほう 勝しょう 諦たい 称しょう 秀しゅう 道どう 如にょ 喜き 證しょう 寿じゅ 慈じ 華け 順じゅん 春しゅん 雲うん 宝ほう 恵え 英えい 貞てい 良りょう 楽らく 和わ 敬きょう 誠せい 観かん 行ぎょう 圓えん 安あん 義ぎ 蓮れん 昭しょう 弘ぐ 恩おん 栄えい 俊しゅん 成じょう 満まん 西さい 幸こう 淨じょう 専せん 隆りゅう 暁ぎょう 眞しん 淳じゅん 定じょう 生しょう 寛かん 証しょう 悦えつ 顕けん 泰たい 孝こう 泉せん 美み 歓かん 松しょう 得とく 実じつ 澄ちょう 榮えい 讃さん 亮りょう 然ねん 純じゅん 寶ほう 達たつ 乗じょう 寂じゃく 重じゅう 深じん 好こう 賢けん 高こう 見けん 了りょう 慧え 宣せん 性しょう 珠じゅ 惠え 永えい 薫くん 仁にん 修しゅう 忍にん 豊ほう 祐ゆう 壽じゅ 円えん 玄げん 瑞ずい 德とく 祥しょう 普ふ 世せ 峰ほう 樹じゅ 久く 哲てつ 龍りゅう 尚しょう 利り 慶きょう 彩さい 超ちょう 篤とく 昌しょう 聞もん 至し 廣こう 彰しょう 導どう 広こう 撰せん 邦ほう 徹てつ 實じつ 優ゆう 親しん 早そう 憲けん 雅が 敏びん 源げん 城じょう 唯ゆい 愛あい 温おん 富ふ 護ご 往おう 玅みょう 忠ちゅう 園おん 治じ 勧かん 尊そん 藤とう 秋しゅう 勇ゆう 興こう 現げん 陽よう 風ふう 還げん 寳ほう 福ふく 音おん 童どう 済さい 雄ゆう 厳ごん 冨ふ 苑おん 眼げん 仙せん 精しょう 悟ご 耀よう 功く 暎えい 一いち 康こう 輝き 受じゅ 即そく 悠ゆう 佳か 覺かく 玉ぎょく 厚こう 速そく 晴せい 直じき 相そう 仰ごう 等とう 最さい 友ゆう 思し 児に 燈とう 宗しゅう 稱しょう 繁はん 元げん 師し 文もん 宏こう 林りん 恭きょう 水すい 朗ろう 昇しょう 流る 融ゆう 恒ごう 報ほう 究く 博はく 志し 鏡きょう 嘉か 貴き 觀かん 長ちょう 萬まん 山さん 堅けん 顯けん 諒りょう 量りょう 顔げん 綾りょう 保ほ 益えき 名みょう 映えい 洋よう 稔ねん 悉しつ 彌み 玲れい 玖きゅう 皆かい 蔵ぞう 勢せい 住じゅう 晄こう 諄じゅん 発ほつ 公こう 応おう 響きょう 嶺れい 瑛えい 穏おん 就じゅ 摂しょう 授じゅ 充じゅう 荘しょう 崇そう 應おう 養よう 子し 峯ほう 麗れい 本ほん 望もう 啓けい 守しゅ 絹けん 克こく 東とう 代だい 靖せい 殊しゅ 詮せん 空くう 鶴かく 雪せつ 輪りん 瑠る 誼ぎ 璃り 緑りょく 会え 希き 勤ごん 積しゃく 由ゆ 白びゃく 宮ぐう 嬰えい 士し 染せん 通つう 聖しょう 能のう 知ち 旬じゅん 典てん 縁えん 政せい 欣ごん 吉きち 司し 傳でん 壱いち 初しょ 壮そう 救ぐ 劫こう 聽ちょう 帰き 岸がん 要よう 曜よう 央おう 日にち 節せつ 錦きん 潤じゅん 想そう 佑ゆう 遊ゆ 兼けん 調ちょう 章しょう 池ち 琳りん 紀き 都と 業ごう 進しん 衛え 芙ふ 憧しょう 嚴ごん 浩こう 頓とん 暢ちょう 淑しゅく 女にょ 禮らい 武む 聲しょう 孩がい 房ぼう 境きょう 皈き 範はん 郁いく 遠おん 無む 則そく 金こん 健けん 締てい 平びょう 盛じょう 享きょう 不ふ 發ほつ 攝しょう 頼らい 完かん 史し 喬きょう 環かん 辰しん 礼らい 紫し 放ほう 学がく 殉じゅん 三さん 新しん 力りき 登とう 解げ 方ほう 勲くん 伝でん 容よう 嵩すう 遵じゅん 岳がく 作さ 歸き 須しゅ 万まん 弥み 声しょう 聴ちょう 悲ひ 仏ぶつ 陀だ 阿あ 涅ねつ 槃はん 禅ぜん 桜おう 梅ばい 菊きく 竹ちく 蘭らん 桂けい 柳りゅう`.split(/\s+/).map(x => [[...x][0], x.slice([...x][0].length)]));
+const toKata = s => String(s || '').replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const toHira = s => String(s || '').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const SUF_YOMI = { 信士: 'しんじ', 信女: 'しんにょ', 大姉: 'だいし', 居士: 'こじ', 童子: 'どうじ', 童女: 'どうにょ', 孩子: 'がいし', 孩女: 'がいにょ', 嬰子: 'えいし', 嬰女: 'えいにょ' };
+// 法名 → よみ。読みの分からない字は字のまま残す（あとで手で直す）
+function homyoYomi(h) {
+  const s = String(h || '').replace(/[\s　]/g, ''); let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const two = s.slice(i, i + 2);
+    if (SUF_YOMI[two] && i + 2 === s.length) { out += SUF_YOMI[two]; break; }
+    out += KANJI_YOMI[s[i]] || s[i];
+  }
+  return toKata(out);
+}
+
+// 法名を字ごとに分け、それぞれの読みを返す（直した読みとつながらないときは null）
+function homyoSegs(h, kana) {
+  const s = String(h || '').replace(/[\s　]/g, ''); const segs = [];
+  for (let i = 0; i < s.length; i++) {
+    const two = s.slice(i, i + 2);
+    if (SUF_YOMI[two] && i + 2 === s.length) { const y = SUF_YOMI[two], cut = { 居士: 1, 信士: 2, 信女: 2 }[two] ?? (y.length - (/にょ$/.test(y) ? 2 : 1)); segs.push([two[0], y.slice(0, cut)], [two[1], y.slice(cut)]); break; }
+    segs.push([s[i], KANJI_YOMI[s[i]] || '']);
+  }
+  const k = toHira(String(kana || '').replace(/[\s　]/g, ''));
+  if (!k) return { segs: segs.map(([c, y]) => [c, toKata(y)]), ok: true };
+  if (segs.map(x => x[1]).join('') === k && segs.every(x => x[1])) return { segs: segs.map(([c, y]) => [c, toKata(y)]), ok: true };
+  // 直した読み（にごり・つまる音など）を、字ごとに当てはめてみる
+  const DK = { か: 'が', き: 'ぎ', く: 'ぐ', け: 'げ', こ: 'ご', さ: 'ざ', し: 'じ', す: 'ず', せ: 'ぜ', そ: 'ぞ', た: 'だ', ち: 'ぢ', つ: 'づ', て: 'で', と: 'ど', は: 'ば', ひ: 'び', ふ: 'ぶ', へ: 'べ', ほ: 'ぼ' };
+  const HP = { は: 'ぱ', ひ: 'ぴ', ふ: 'ぷ', へ: 'ぺ', ほ: 'ぽ' };
+  const vars = y => { if (!y) return []; const v = new Set([y]); const f = y[0]; if (DK[f]) v.add(DK[f] + y.slice(1)); if (HP[f]) v.add(HP[f] + y.slice(1)); [...v].forEach(x => { if (/[つくち]$/.test(x)) v.add(x.slice(0, -1) + 'っ'); }); return [...v]; };
+  const out = [];
+  const go = (i, pos) => { if (i === segs.length) return pos === k.length; for (const y of vars(segs[i][1])) if (k.startsWith(y, pos)) { out[i] = [segs[i][0], y]; if (go(i + 1, pos + y.length)) return true; } return false; };
+  if (go(0, 0)) return { segs: out.map(([c, y]) => [c, toKata(y)]), ok: true };
+  return { segs, ok: false, kana: toKata(k) };
 }
 
 // ===================== スマホ版：画面 =====================
@@ -792,7 +830,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.23-1519</p>`);
+  <p class="note center">版 2026.12.23-1742</p>`);
   $('#si').onclick = () => dbxSignIn();
 }
 function screenSetPasskey(err) {
@@ -850,7 +888,7 @@ function viewHome() {
   <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
   <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
   <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.23-1519　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.23-1742　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -960,6 +998,7 @@ function viewKEdit(kid, caseId) {
   <div class="two"><div><label>命日</label><input class="inp" type="date" name="death" value="${k ? v('death') : isoOf(today())}"></div><div><label>享年</label><input class="inp" name="kyonen" inputmode="numeric" value="${v('kyonen')}"></div></div>
   <div class="two"><div><label>続柄</label><input class="inp" name="zokugara" placeholder="例：母（○○の）" value="${v('zokugara')}"></div><div><label>性別</label><select name="sex"><option value="">―</option>${['男', '女'].map(x => `<option ${k && k.sex === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
   <label>法名</label><input class="inp hmi" name="homyo" value="${v('homyo')}" placeholder="例：釋妙香">
+  <label>法名のよみ（カタカナ・自動で入ります。直せます）</label><input class="inp" name="homyoKana" value="${v('homyoKana')}">
   <div id="ov"></div><div id="imi"></div>
   <button type="button" class="btn sub" id="sug">法名の提案を見る</button><div id="hs"></div>
   <label>備考</label><textarea name="biko" rows="2">${v('biko')}</textarea>
@@ -982,7 +1021,8 @@ function bindKEdit(kid, caseId0) {
     const ov = homyoOverlaps($('[name=homyo]').value, curCase(), kid ?? -1);
     $('#ov').innerHTML = ov.length ? `<div class="ovl">同じ字があります：<br>${ov.map(o => `「${o.chars.join('・')}」… ${esc(o.who)}`).join('<br>')}</div>` : '<div class="ovl ok">ご家族・直近5件の法名と同じ字はありません。</div>';
   };
-  const drawImi = () => { $('#imi').innerHTML = homyoImiHTML($('[name=homyo]').value); };
+  const hk = $('[name=homyoKana]'); let lastAuto = homyoYomi(k0 ? k0.homyo : '');
+  const drawImi = () => { const h = $('[name=homyo]').value; $('#imi').innerHTML = homyoImiHTML(h); if (!hk.value.trim() || toKata(hk.value) === lastAuto) { lastAuto = homyoYomi(h); hk.value = lastAuto; } };
   $('[name=homyo]').oninput = () => { check(); drawImi(); }; drawImi();
   if ($('#na')) { const fill = () => { const L = live().filter(m => String(m.bnum) === $('#na').value).sort((a, b) => yashikiN(a) - yashikiN(b)); $('#nhs').innerHTML = L.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join(''); draw(); }; $('#na').onchange = fill; $('#nhs').onchange = draw; fill(); } else draw();
   $('#sug').onclick = () => sugPanel(kid, curCase);
@@ -994,7 +1034,7 @@ function bindKEdit(kid, caseId0) {
     let newKid = kid;
     const ok = await save(kid ? '保存しました' : '登録しました', () => {
       const k = kid ? DB.kako.find(x => x.kid === kid) : { kid: Math.max(0, ...DB.kako.map(x => x.kid)) + 1, case: cid, deathText: '', birth: null, hatsubon: '', check: '', schema: SCHEMA };
-      Object.assign(k, { case: cid, zokumyo: g('zokumyo'), kana: g('kana'), homyo: g('homyo'), death: g('death') || null, kyonen: g('kyonen'), zokugara: g('zokugara'), sex: g('sex'), biko: g('biko'), bcode: String(m.bnum), buraku: m.bname || areaName(m.bnum) });
+      Object.assign(k, { case: cid, zokumyo: g('zokumyo'), kana: g('kana'), homyo: g('homyo'), homyoKana: toKata(g('homyoKana')), death: g('death') || null, kyonen: g('kyonen'), zokugara: g('zokugara'), sex: g('sex'), biko: g('biko'), bcode: String(m.bnum), buraku: m.bname || areaName(m.bnum) });
       if (k.death) k.deathText = '';
       if (!kid) { DB.kako.push(k); newKid = k.kid; }
     });
