@@ -185,7 +185,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dcst{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}#dcf label.dcchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}#dcf .dcfree{margin-top:6px}
 .dcyg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}.dcyg button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:15px;min-height:44px;color:var(--ink)}.dcyg button.on{border:2px solid var(--ink);font-weight:700}.dcyg button em{display:block;font-style:normal;font-size:9px}.dcyg .su{color:#a81818}.dcyg .sa{color:#1c4f9c}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1308</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1453</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -884,7 +884,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.24-1308</p>`);
+  <p class="note center">版 2026.12.24-1453</p>`);
   $('#si').onclick = () => dbxSignIn();
 }
 function screenSetPasskey(err) {
@@ -949,7 +949,7 @@ function viewHome() {
   <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
   <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
   <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1308　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1453　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1313,7 +1313,7 @@ function viewDc(s) {
   const rowHTML = q => {
     const o = dcAt(s, q.s, q.r), g = dcGray(s, q.s, q.r), t = dcTm(s, o, q.s, q.r);
     const lab = `<div class="dct ${q.c}">${dcHm(t) ? esc(dcHm(t)) : esc(q.s).replace(' ', '<br>')}${q.n > 1 ? `<small>${q.r + 1}件目</small>` : ''}</div>`;
-    if (!o) return `<button class="dcrw ${g ? 'g' : ''}" data-s="${escA(q.s)}" data-r="${q.r}">${lab}<div class="dcb"><span class="note">${g ? '灰色（役僧の都合を確かめて）' : '空き'}</span></div></button>`;
+    if (!o) return `<button class="dcrw ${g ? 'g' : ''}" data-s="${escA(q.s)}" data-r="${q.r}">${lab}<div class="dcb"><span class="note">${g ? '灰色（出勤の都合を確かめて）' : '空き'}</span></div></button>`;
     const h = dcHInfo(o);
     return `<button class="dcrw" data-e="${o.id}">${lab}<div class="dcb"><b>${esc(h.name)}</b>${o.status === '伺った' ? ' <span class="tag">報告済み</span>' : o.hojiId ? '' : s < dcToday() ? ' <span class="tag red">報告まだ</span>' : ''}<br><small>${dcNenText(o).map(esc).join('・').replace(/\n/g, '')}　${esc(dcVenue(o).replace('\n', '　'))}</small></div><div class="dcw2">${o.who ? dcStaffMark(o.who) : '<span class="note">未定</span>'}</div></button>`;
   };
@@ -1594,7 +1594,7 @@ function dcOpenY(s, id, slot, row) {
   function chk() {
     const [a, r] = val('slot').split('|'), w = [];
     if (val('status') !== '取消' && used(a, +r)) w.push('この行はもう埋まっています。別の行を選んでください。');
-    if (dcGray(s, a, +r)) w.push('灰色の枠です。役僧の都合を確かめてから受けてください。');
+    if (dcGray(s, a, +r)) w.push('灰色の枠です。出勤の都合を確かめてから受けてください。');
     if (DC_ROWS.find(q => q.s === a).c === 'co') w.push('葬儀によって時間が変わることがあると、必ず伝えてください。');
     if (a === '夕方' && !val('time')) w.push('夕方は開始時刻を入れてください。');
     if (a === '10:30' && !val('time') && o.nen.includes('納骨')) w.push('納骨もあります。10:00開始にするか確かめてください。');
@@ -1675,7 +1675,7 @@ function dcMove(s, id) {
     if (!dcFullDate(n)) return;
     if (dcLive(n).some(x => x !== o && x.slot === a && x.row === +r)) return $('#dcwn').textContent = 'その行はもう埋まっています。別の枠を選んでください。';
     if (n === s && a === o.slot && +r === o.row && F.elements.time.value === (o.time || '')) return dcClose();
-    if (dcGray(n, a, +r) && !confirm('灰色の枠です。役僧の都合を確かめましたか？')) return;
+    if (dcGray(n, a, +r) && !confirm('灰色の枠です。出勤の都合を確かめましたか？')) return;
     (o.moved ||= []).push({ from: s, slot: o.slot + (o.time ? ' ' + o.time : ''), at: new Date().toISOString() });
     Object.assign(o, { slot: a, row: +r, time: F.elements.time.value, upd: new Date().toISOString() });
     if (n !== s) { const D = dcDayW(s); D.yotei = D.yotei.filter(x => x !== o); dcDayW(n).yotei.push(o);
