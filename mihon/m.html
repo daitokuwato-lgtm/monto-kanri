@@ -16,7 +16,7 @@
 
 :root{--ink:#2b2420;--sub:#7a6e64;--line:#e7ddd0;--bg:#f7f3ec;--card:#fff;--brown:#3a2e28;--red:#8b2b2b;--gold:#c9a24a;--green:#2e5e3a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;font-size:16px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;font-size:16px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:var(--brown);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
 header .t{font-family:"Hiragino Mincho ProN",serif;font-size:18px;letter-spacing:.08em;flex:1}
 header .back{color:#fff;font-size:22px;text-decoration:none;padding:0 4px}
@@ -59,8 +59,8 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 2px 4px}
 .chip.on{background:var(--brown);color:#fff;border-color:var(--brown)}
 .ovl{background:#fff6e5;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
 .hl{background:#f6d77a;border-radius:3px}
-nav.tab{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);display:flex;padding-bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:6}
-nav.tab a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:12px 0 8px;font-size:13px;line-height:1.2;color:var(--sub);text-decoration:none}
+nav.tab{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);display:flex;padding-bottom:max(4px, calc(env(safe-area-inset-bottom) - 8px));z-index:6}
+nav.tab a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:10px 0 4px;font-size:13px;line-height:1.2;color:var(--sub);text-decoration:none}
 nav.tab a span{display:block;font-size:22px;line-height:1.2}
 nav.tab a.on{color:var(--red);font-weight:600}
 .note{font-size:12px;color:var(--sub);padding:0 4px}
@@ -90,7 +90,7 @@ nav.tab a.on{color:var(--red);font-weight:600}
 .chip span{flex:1;min-width:0}
 .chip button{border:0;border-radius:16px;padding:7px 12px;font-size:13px;font-weight:600;background:#fff;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.15);white-space:nowrap}
 header{min-height:52px}
-nav.tab a svg{display:block;width:32px;height:32px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock .mihon{display:block;text-align:center;text-decoration:none;margin-top:44px;border-style:dashed}nav.tab a .tl{font-size:13px!important;height:2.4em;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.02em}nav.tab a svg{display:block;width:38px;height:38px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 a.search{display:block;text-decoration:none;margin:4px 0 12px;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--sub)}
 .dh{background:#faf6ef;padding:6px 14px;font-size:13px;font-weight:600;color:var(--sub)}
 .hmn{font-weight:400;font-family:"Hiragino Mincho ProN",serif}
@@ -939,7 +939,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>○○寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 見本）</button><button class="link" id="reset">はじめから設定し直す</button></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 見本）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon/?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -949,8 +949,8 @@ function screenMsg(msg) { shell('門徒管理', `<div class="card pad"><p>${escA
 async function wipe() { for (const k of ['rt', 'cache', 'pk']) await kvPut(k, undefined); S.rt = null; S.key = null; DB = null; }
 
 // ---------- タブ ----------
-const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['dc', '法事<br>台帳', '<path d="M4 3h16v18H4zM4 8h16M9 3v18"/>'], ['find', '家', '<path d="M3 21V9l5-4 5 4v12M13 21V11l4-3 4 3v10M3 21h18"/>'], ['kako', '過去帳', '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'], ['rec', '法事<br>報告', '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'], ['more', '懇志<br>統計', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
-function drawTabs(cur) { $('#tab').innerHTML = TABS.map(([k, t, p]) => [k, k === 'more' && YK() ? '統計' : t, p]).map(([k, t, p]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${p}</svg>${t}</a>`).join(''); }
+const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['dc', '法事<br>台帳', '<path d="M4 3h16v18H4zM4 8h16M9 3v18"/>'], ['find', '門徒<br>台帳', '<path d="M3 21V9l5-4 5 4v12M13 21V11l4-3 4 3v10M3 21h18"/>'], ['kako', '過去<br>帳簿', '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'], ['rec', '法事<br>報告', '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'], ['more', '懇志<br>統計', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+function drawTabs(cur) { $('#tab').innerHTML = TABS.map(([k, t, p]) => [k, k === 'more' && YK() ? '統計' : t, p]).map(([k, t, p]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${p}</svg><span class="tl">${t}</span></a>`).join(''); }
 
 // ---------- ホーム ----------
 let homeSeg = 0, homeMore = false;   // 年忌の月：-1=先月 0=今月 1=来月
@@ -1289,7 +1289,7 @@ function route() {
   const tabK = { home: 'home', find: 'find', h: 'find', kako: 'kako', newk: 'kako', ek: 'kako', rec: 'rec', more: 'more', kev: 'more', set: 'home', dc: 'dc' }[v] || 'home';
   SW.cb = null; drawTabs(tabK); chip(); fitChip(); const lastView = route.last; route.last = tabK === 'home' && v !== 'set' ? 'home' : v;
   $('#back').hidden = !['h', 'newk', 'ek', 'kev', 'set'].includes(v) && !(v === 'rec' && a);
-  $('#ttl').textContent = { find: '家', h: '家', kako: '過去帳', newk: '故人を登録', ek: '故人', rec: '法事の記録', more: '懇志・統計', kev: '懇志', set: '設定', dc: '法事台帳' }[v] || '○○寺 門徒管理';
+  $('#ttl').textContent = { find: '門徒台帳', h: '門徒台帳', kako: '過去帳簿', newk: '故人を登録', ek: '故人', rec: '法事の記録', more: '懇志・統計', kev: '懇志', set: '設定', dc: '法事台帳' }[v] || '○○寺 門徒管理';
   const M = $('#main');
   if (v === 'find') { M.innerHTML = viewFind(); bindFind(); }
   else if (v === 'h') M.innerHTML = viewHouse(Number(a));
