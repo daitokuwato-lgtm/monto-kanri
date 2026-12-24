@@ -90,7 +90,7 @@ nav.tab a.on{color:var(--red);font-weight:600}
 .chip span{flex:1;min-width:0}
 .chip button{border:0;border-radius:16px;padding:7px 12px;font-size:13px;font-weight:600;background:#fff;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.15);white-space:nowrap}
 header{min-height:52px}
-nav.tab a .tl{font-size:13px!important;height:2.4em;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.02em}nav.tab a svg{display:block;width:38px;height:38px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock .mihon{display:block;text-align:center;text-decoration:none;margin-top:44px;border-style:dashed}nav.tab a .tl{font-size:13px!important;height:2.4em;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.02em}nav.tab a svg{display:block;width:38px;height:38px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 a.search{display:block;text-decoration:none;margin:4px 0 12px;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--sub)}
 .dh{background:#faf6ef;padding:6px 14px;font-size:13px;font-weight:600;color:var(--sub)}
 .hmn{font-weight:400;font-family:"Hiragino Mincho ProN",serif}
@@ -939,7 +939,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>○○寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 見本）</button><button class="link" id="reset">はじめから設定し直す</button></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 見本）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon/?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
