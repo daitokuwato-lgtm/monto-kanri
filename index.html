@@ -159,7 +159,7 @@ header .ver{font-size:11px;opacity:.75;white-space:nowrap;align-self:flex-end;pa
 .dct.cb{background:#8fc4bd}.dct.co{background:#f6b26b}.dct.cg{background:#b9c95a}.dcb{flex:1;min-width:0}.dcb small{color:var(--sub)}.dcw2{flex:none;text-align:right}
 .dcmk{color:#000;font-weight:700;padding:1px 6px;border-radius:5px;font-size:13px;white-space:nowrap}.dcwd{color:#000;padding:1px 6px;border-radius:5px}
 .dccal .dcgr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
-.dccal .dcgr a{position:relative;display:block;border:2px solid transparent;border-radius:8px;padding:6px 0;font-size:15px;color:var(--ink);text-decoration:none}
+.dccal .dcgr a{touch-action:manipulation;position:relative;display:block;border:2px solid transparent;border-radius:8px;padding:6px 0;font-size:15px;color:var(--ink);text-decoration:none}
 .dccal .dcgr a.sel{border-color:var(--ink)}.dccal .dcgr a.td{border-color:var(--gold)}.dccal .dcgr a i{position:absolute;right:-3px;top:-5px;font:600 11px/16px sans-serif;min-width:16px;border-radius:8px;background:var(--red);color:#fff;font-style:normal}
 .dccal .dcgr a u{position:absolute;left:25%;right:25%;bottom:2px;height:3px;border-radius:2px;background:#5d544c}
 .dccal .su,.dccal a.su{color:#a81818}.dccal .sa,.dccal a.sa{color:#1c4f9c}.dccalh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dccalh b{flex:1;text-align:center}
@@ -185,7 +185,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dcst{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}#dcf label.dcchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}#dcf .dcfree{margin-top:6px}
 .dcyg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}.dcyg button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:15px;min-height:44px;color:var(--ink)}.dcyg button.on{border:2px solid var(--ink);font-weight:700}.dcyg button em{display:block;font-style:normal;font-size:9px}.dcyg .su{color:#a81818}.dcyg .sa{color:#1c4f9c}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1245</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1259</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -869,7 +869,7 @@ function chip() {
   const el = $('#chip'); if (!el) return;
   const ykb = YK() ? '<span class="ykb">役僧モード</span>' : '';
   if (!S.ro) { el.className = 'chip w'; el.innerHTML = `${ykb}<span>● 編集できます</span><button id="rel">使い終わる</button>`; $('#rel').onclick = async () => { busy(true, '使い終わりの手続き中…'); try { await release(false); } finally { busy(false); } toast('使い終わりました。PCですぐに使えます'); route(); }; return; }
-  const canTake = !S.offline && !/使用中|同期待ち/.test(S.why);
+  const canTake = !S.offline && !/使用中|同期待ち/.test(S.why) && !(YK() && S.lock && S.lock.by && S.lock.by !== S.me.id);
   el.className = 'chip r'; el.innerHTML = `${ykb}<span>見るだけ：${escA(S.why)}</span>${canTake ? '<button id="tk">このスマホで使い始める</button>' : ''}`;
   if ($('#tk')) $('#tk').onclick = async () => { busy(true, '使い始める手続き中…'); try { await take(true); } catch (e) { alert(e.message); } finally { busy(false); } };
 }
@@ -884,7 +884,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.24-1245</p>`);
+  <p class="note center">版 2026.12.24-1259</p>`);
   $('#si').onclick = () => dbxSignIn();
 }
 function screenSetPasskey(err) {
@@ -949,7 +949,7 @@ function viewHome() {
   <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
   <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
   <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1245　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1259　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1309,7 +1309,7 @@ function viewDc(s) {
   <div class="dcgr">${[...WD].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({ length: n }, (_, i) => {
     const x = `${y}-${dcP2(mo)}-${dcP2(i + 1)}`, c = dcLive(x).length, ys = dcGet(x).yasumi || [];
     return `<a href="#dc/${x}" class="p${dcPat(x)} ${dcCol(x)} ${x === s ? 'sel' : x === dcToday() ? 'td' : ''}">${i + 1}${c ? `<i>${c}</i>` : ''}${ys.length ? '<u></u>' : ''}</a>`; }).join('')}</div>
-  <p class="note">数字は受付の件数、下の線は休みの方がいる日です。</p></div>`;
+  <p class="note">数字は受付の件数、下の線は休みの方がいる日です。同じ日をもう一度押すと、カレンダーを閉じて台帳を表示します。</p></div>`;
   const rowHTML = q => {
     const o = dcAt(s, q.s, q.r), g = dcGray(s, q.s, q.r), t = dcTm(s, o, q.s, q.r);
     const lab = `<div class="dct ${q.c}">${dcHm(t) ? esc(dcHm(t)) : esc(q.s).replace(' ', '<br>')}${q.n > 1 ? `<small>${q.r + 1}件目</small>` : ''}</div>`;
@@ -1335,6 +1335,9 @@ function bindDc(s) {
   if (!dcFullDate(s)) s = dcToday();
   dcBindHome();
   $('#dcmon').onclick = e => { e.preventDefault(); dcMonOpen = !dcMonOpen; route(); };
+  // 日を押すとその日へ（カレンダーは開いたまま）。同じ日をもう一度押す（ダブルタップ）と、カレンダーを閉じて台帳へ
+  $$('.dccal .dcgr a').forEach(x => x.onclick = e => { e.preventDefault(); const d = x.getAttribute('href').slice(4);
+    if (d === s) { dcMonOpen = false; route(); scrollTo(0, 0); } else location.hash = '#dc/' + d; });
   $$('.dccal [data-mv]').forEach(b => b.onclick = () => { const d = dcDt(s); d.setDate(1); d.setMonth(d.getMonth() + Number(b.dataset.mv)); location.hash = '#dc/' + dcIso(d); });
   $('#dcad').onclick = () => dcOpenY(s);
   $('#dcag').onclick = () => dcOpenG(s);
@@ -1975,11 +1978,11 @@ const CREST = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAC
 // ===================== スマホ版：Dropbox・Face ID・使用中のルール =====================
 // ・Dropboxの「アプリ/monto-kanri-kousenji/データ」だけを読み書きする（App folder）
 // ・鍵（refresh token）とデータの控えは、Face ID（パスキーのPRF）で作った鍵で暗号化して、このiPhoneの中にだけ置く
-// ・書き込めるのは1台だけ（PC版と同じ「使用中.json」の10分ルール）。スマホを閉じると自動で「使い終わる」
+// ・書き込めるのは1台だけ（PC版と同じ「使用中.json」の3分ルール）。スマホを閉じると自動で「使い終わる」
 const APP_KEY = 'fpllirjr8wrkj7c';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
 const D_DIR = '/データ', D_DATA = D_DIR + '/門徒管理データ.json', D_LOCK = D_DIR + '/使用中.json';
-const IDLE = 10 * 60e3, BEAT = 60e3, POLL = 20e3, CACHE_DAYS = 30;
+const IDLE = 3 * 60e3, BEAT = 60e3, POLL = 20e3, CACHE_DAYS = 30;
 const S = { at: null, atExp: 0, rt: null, key: null, rev: null, ro: true, why: '', lock: null, me: null, lastAct: Date.now(), lastBeat: 0, poll: null, offline: false, maxSeq: 0, busy: false };
 
 // ---------- このiPhoneの中の保管（IndexedDB） ----------
@@ -2094,7 +2097,7 @@ async function cacheGet() {
   return true;
 }
 
-// ---------- 使用中（10分ルール。PC版と同じ使用中.json） ----------
+// ---------- 使用中（3分ルール。PC版と同じ使用中.json） ----------
 async function meInfo() { let m = await kvGet('me'); if (!m) { m = { id: 'ip' + Date.now().toString(36) + b64u(rnd(4)), name: '住職iPhone' }; await kvPut('me', m); } S.me = m; return m; }
 function goRO(why) { S.ro = true; S.why = why; chip(); }
 async function checkLock(auto) {
@@ -2108,7 +2111,9 @@ async function checkLock(auto) {
 async function take(byButton) {
   if (S.offline) return alert('電波がないため、今は見るだけです。');
   const L = await readLock();
-  if (L && L.by && L.by !== S.me.id && Date.now() - (L.act || 0) < IDLE) { S.lock = L; goRO(`${L.name || 'PC'}で使用中（最終操作 ${ago(L.act)}）`); if (byButton) alert(`${L.name || 'PC'}で使用中です（最終操作 ${ago(L.act)}）。\nPCで「使い終わる」を押すか、10分たつと使えます。`); return; }
+  if (L && L.by && L.by !== S.me.id && Date.now() - (L.act || 0) < IDLE) { S.lock = L; goRO(`${L.name || 'PC'}で使用中（最終操作 ${ago(L.act)}）`); if (byButton) alert(`${L.name || 'PC'}で使用中です（最終操作 ${ago(L.act)}）。\nPCで「使い終わる」を押すか、3分たつと使えます。`); return; }
+  if (typeof YK === 'function' && YK() && L && L.by && L.by !== S.me.id) {   // 住職のスマホの役僧モードは、ほかの機械から使用中を移さない
+    S.lock = L; goRO(`${L.name || 'PC'}が使用中のまま（役僧モード）`); if (byButton) alert('役僧モードでは、ほかの機械の「使用中」を移しません。\n見るだけで確かめるか、住職モードで開き直してください。'); return; }
   await loadData(false);
   const need = L ? (L.seq || 0) : 0;
   if ((DB.meta.seq || 0) < need) { goRO('同期待ち（PCの最後の保存がまだDropboxに届いていません）'); if (byButton) alert('PCの最後の保存が、まだDropboxに届いていません。少し待ってからもう一度押してください。'); return; }
