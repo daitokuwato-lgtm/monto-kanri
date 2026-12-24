@@ -149,8 +149,9 @@ body:not(.ready) nav.tab{display:none}
 header .ver{font-size:11px;opacity:.75;white-space:nowrap;align-self:flex-end;padding-bottom:3px}
 .imi{background:#fbf7ef;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}.imi-t{font-size:12px;color:var(--sub);margin-bottom:4px}
 .imi-r{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:3px 0}.imi-r b{font-family:"Hiragino Mincho ProN",serif;font-size:22px;min-width:1.4em;white-space:nowrap}.imi-r i{color:#aaa}
+.ykb{background:#1f5fbf;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;margin-right:6px;white-space:nowrap}.lock .btn.sub{margin-top:10px}.center{text-align:center}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.23-1945</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1107</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -824,7 +825,7 @@ function hRow(m, sub, href) {
 }
 function kRow(k, href) {
   const m = house(k.case);
-  return `<a class="row" href="${href || (m ? '#h/' + m.id : '#ek/' + k.kid)}"><div class="m"><div class="a">${esc(k.zokumyo)}　<span class="hmn">${esc(k.homyo)}</span></div><div class="b">${kDeath(k)}　${m ? esc(m.name) + '家' : '<span class="tag red">家未登録</span>'}</div></div><span class="chev">›</span></a>`;
+  return `<a class="row" href="${href || (m ? '#h/' + m.id : YK() ? '#kako' : '#ek/' + k.kid)}"><div class="m"><div class="a">${esc(k.zokumyo)}　<span class="hmn">${esc(k.homyo)}</span></div><div class="b">${kDeath(k)}　${m ? esc(m.name) + '家' : '<span class="tag red">家未登録</span>'}</div></div><span class="chev">›</span></a>`;
 }
 
 // ---------- 上の帯 ----------
@@ -832,9 +833,10 @@ function fitChip() { const h = document.querySelector('header'), c = $('#chip');
 addEventListener('resize', fitChip);
 function chip() {
   const el = $('#chip'); if (!el) return;
-  if (!S.ro) { el.className = 'chip w'; el.innerHTML = `<span>● 編集できます</span><button id="rel">使い終わる</button>`; $('#rel').onclick = async () => { busy(true, '使い終わりの手続き中…'); try { await release(false); } finally { busy(false); } toast('使い終わりました。PCですぐに使えます'); route(); }; return; }
+  const ykb = YK() ? '<span class="ykb">役僧モード</span>' : '';
+  if (!S.ro) { el.className = 'chip w'; el.innerHTML = `${ykb}<span>● 編集できます</span><button id="rel">使い終わる</button>`; $('#rel').onclick = async () => { busy(true, '使い終わりの手続き中…'); try { await release(false); } finally { busy(false); } toast('使い終わりました。PCですぐに使えます'); route(); }; return; }
   const canTake = !S.offline && !/使用中|同期待ち/.test(S.why);
-  el.className = 'chip r'; el.innerHTML = `<span>見るだけ：${escA(S.why)}</span>${canTake ? '<button id="tk">このスマホで使い始める</button>' : ''}`;
+  el.className = 'chip r'; el.innerHTML = `${ykb}<span>見るだけ：${escA(S.why)}</span>${canTake ? '<button id="tk">このスマホで使い始める</button>' : ''}`;
   if ($('#tk')) $('#tk').onclick = async () => { busy(true, '使い始める手続き中…'); try { await take(true); } catch (e) { alert(e.message); } finally { busy(false); } };
 }
 
@@ -848,7 +850,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.23-1945</p>`);
+  <p class="note center">版 2026.12.24-1107</p>`);
   $('#si').onclick = () => dbxSignIn();
 }
 function screenSetPasskey(err) {
@@ -863,12 +865,15 @@ function screenSetPasskey(err) {
     toast('設定できました'); await startData();
   };
 }
+let MODE = 'j';   // j=住職モード y=役僧モード（住職のiPhoneで、役僧さんの見え方を確かめるため）
+const YK = () => MODE === 'y';
 function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
-  <button class="btn" id="fid">Face IDで開く</button>
+  <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
   <button class="link" id="reset">はじめから設定し直す</button></div>`);
-  $('#fid').onclick = openWithFaceID;
+  $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
+  $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
   $('#reset').onclick = async () => { if (!confirm('このiPhoneに保存した鍵とデータの控えを消して、Dropboxへのサインインからやり直します。よろしいですか？')) return; await wipe(); screenWelcome(); };
 }
 function screenMsg(msg) { shell('門徒管理', `<div class="card pad"><p>${escA(msg)}</p><button class="btn" onclick="location.reload()">開き直す</button></div>`); }
@@ -876,7 +881,7 @@ async function wipe() { for (const k of ['rt', 'cache', 'pk']) await kvPut(k, un
 
 // ---------- タブ ----------
 const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['find', '家', '<path d="M3 21V9l5-4 5 4v12M13 21V11l4-3 4 3v10M3 21h18"/>'], ['kako', '過去帳', '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'], ['rec', '法事', '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'], ['more', '懇志・統計', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
-function drawTabs(cur) { $('#tab').innerHTML = TABS.map(([k, t, p]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${p}</svg>${t}</a>`).join(''); }
+function drawTabs(cur) { $('#tab').innerHTML = TABS.map(([k, t, p]) => [k, k === 'more' && YK() ? '統計' : t, p]).map(([k, t, p]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${p}</svg>${t}</a>`).join(''); }
 
 // ---------- ホーム ----------
 let homeSeg = 0, homeMore = false;   // 年忌の月：-1=先月 0=今月 1=来月
@@ -899,7 +904,8 @@ function viewHome() {
   const recent = DB.kako.filter(k => k.death).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 5);
   const hj = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 4);
   return `<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
-  <h2>${homeMore ? '直近1週間' : '直近3日間'}の法事予定（${E.length}件）</h2>
+  <h2>法事予定の目安（${homeMore ? '直近1週間' : '直近3日間'}・${E.length}件）</h2>
+  <p class="note">過去帳の命日から計算した目安です。実際に受けた法事は法事台帳で確かめてください。</p>
   <div class="card">${days.length ? days.map(dv => `<div class="dh">${lab(new Date(dv))}</div>${E.filter(e => +e.x === dv).map(e => `<a class="row" href="#h/${e.m.id}"><div class="m"><div class="a">${esc(e.m.name)} ${e.m.sodai ? '<span class="tag">総代</span>' : ''}</div><div class="b"><span class="tag ${e.chu ? 'red' : ''}">${e.n}</span>${esc(e.k.zokumyo)}　${escA(e.m.bnum)} ${esc(e.m.bname)}</div></div><span class="chev">›</span></a>`).join('')}`).join('') : `<div class="mini">${homeMore ? 'この1週間' : 'この3日間'}の中陰・年忌はありません。</div>`}</div>
   <button class="btn sub" id="hmore">${homeMore ? '3日分に戻す' : `もっと見る（1週間分・あと${E0.length - E.length}件）`}</button>
   <p class="note">中陰（赤）は亡くなった日から、年忌は祥月命日から数えています。</p>
@@ -909,7 +915,7 @@ function viewHome() {
   <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
   <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
   <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.23-1945　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1107　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -968,13 +974,13 @@ function viewHouse(id) {
   <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>
   ${hoji ? `<div class="mini" style="color:var(--ink)"><b>ご法事先</b>：${esc(m.hname || '')} ${esc(m.haddr || '')}<div class="acts" style="padding:8px 0 0">${telA(m.htel, '法事先')}${m.haddr ? `<a class="act" href="${mapHref(m, m.haddr)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>法事先の地図</a>` : ''}</div></div>` : ''}</div>
   <h2>過去帳（${ks.length}名）</h2>
-  <div class="card">${ks.map(k => `<a class="kk" href="#ek/${k.kid}"><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>
-  <a class="btn sub" href="#newk/${id}">＋ この家に故人を登録（法名を付ける）</a>
+  <div class="card">${ks.map(k => `<a class="kk" ${YK() ? '' : `href="#ek/${k.kid}"`}><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>
+  ${YK() ? '' : `<a class="btn sub" href="#newk/${id}">＋ この家に故人を登録（法名を付ける）</a>`}
   <h2>法事の記録</h2>
   <div class="card">${hj.length ? hj.map(r => `<a class="row" ${editable(r) ? `href="#rec/e/${encodeURIComponent(r.id)}"` : ''}><div class="m"><div class="a">${r.date.replace(/-/g, '/')} ${escA(r.time || '')}　${esc(whoName(r))}</div><div class="b" style="white-space:normal">${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}${esc(r.memo || '')}</div></div></a>`).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
   <a class="btn" href="#rec/n/${id}">この家の法事を記録</a>
-  ${m.biko ? `<h2>備考</h2><div class="card"><div class="mini" style="color:var(--ink);white-space:pre-wrap">${esc(m.biko)}</div></div>` : ''}
-  ${konshiOfHouse(id)}`;
+  ${m.biko && !YK() ? `<h2>備考</h2><div class="card"><div class="mini" style="color:var(--ink);white-space:pre-wrap">${esc(m.biko)}</div></div>` : ''}
+  ${YK() ? '' : konshiOfHouse(id)}`;
 }
 // ---------- 懇志 ----------
 const KEV = [['g', '御正忌'], ['h', '春彼岸'], ['e', '永代経'], ['a', '秋彼岸']];
@@ -1000,7 +1006,7 @@ let kY = null, kQ = '';
 function viewKako() {
   const ys = [...new Set(DB.kako.filter(k => k.death).map(k => parseISO(k.death).y))].sort((a, b) => b - a);
   if (kY == null) kY = ys[0] || 0;
-  return `<a class="btn" href="#newk">＋ 新しく故人を登録（法名を付ける）</a>
+  return `${YK() ? '' : '<a class="btn" href="#newk">＋ 新しく故人を登録（法名を付ける）</a>'}
   <select id="ky">${ys.map(y => `<option value="${y}" ${y === kY ? 'selected' : ''}>${y}年（${warekiYear(y)}）${DB.kako.filter(k => k.death && parseISO(k.death).y === y).length}名</option>`).join('')}<option value="0" ${kY === 0 ? 'selected' : ''}>すべての年</option></select>
   <input class="inp" id="kq" style="margin-top:8px" placeholder="法名の字・俗名で絞り込む（例：妙 香）" value="${escA(kQ)}">
   <p class="note swh">左右にスワイプすると、となりの年に移ります</p>
@@ -1013,7 +1019,7 @@ function drawKako() {
   const hi = t => q.length ? esc(t).replace(new RegExp(`[${q.join('').replace(/[\]\\^-]/g, '')}]`, 'g'), c => `<span class="hl">${c}</span>`) : esc(t);
   $('#kt').innerHTML = `<table class="ktab"><tr><th>命日</th><th>法名・俗名</th><th>家</th></tr>${L.slice(0, 300).map(k => { const m = house(k.case); const p = parseISO(k.death);
     return `<tr data-k="${k.kid}"><td class="sm nw">${p ? (kY ? '' : p.y + '<br>') + p.m + '/' + p.d : '不明'}</td><td><div class="hm">${hi(k.homyo)}</div><div class="sm">${hi(k.zokumyo)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}</div></td><td class="sm">${m ? esc(m.name) + '<br>' + escA(m.bnum) + ' ' + esc(m.bname) : '<span class="tag red">未</span>'}</td></tr>`; }).join('') || '<tr><td colspan=3 class="sm">該当なし</td></tr>'}</table>${L.length > 300 ? `<p class="note">ほか${L.length - 300}件（年を選ぶか、字で絞ってください）</p>` : ''}`;
-  $$('#kt tr[data-k]').forEach(tr => tr.onclick = () => location.hash = '#ek/' + tr.dataset.k);
+  $$('#kt tr[data-k]').forEach(tr => tr.onclick = () => { if (!YK()) return location.hash = '#ek/' + tr.dataset.k; const k = DB.kako.find(x => x.kid == tr.dataset.k); if (k && house(k.case)) location.hash = '#h/' + k.case; });
   const cnt = new Map(); DB.kako.filter(k => k.death && parseISO(k.death).y >= TY() - 10).forEach(k => homyoChars(k.homyo).forEach(c => cnt.set(c, (cnt.get(c) || 0) + 1)));
   $('#freq').innerHTML = [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([c, n]) => `<button class="chip2" data-c="${c}">${c} ${n}</button>`).join(' ');
   $$('#freq .chip2').forEach(b => b.onclick = () => { kQ = b.dataset.c; kY = 0; route(); });
@@ -1116,7 +1122,7 @@ function viewRec(mode, arg) {
   <label>日時（いまの日時が入っています）</label><input class="inp" type="datetime-local" name="dt" value="${r ? escA(r.date + 'T' + (r.time || '00:00')) : nowL}" required>
   <label>伺った人</label><select name="who" required><option value="">選んでください</option>${staff().map(s => `<option value="${escA(s.id)}" ${r && r.who === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
   <label>年忌（最大5つ・同じものを2つでも可）</label><div class="chips" id="rsel"></div><div class="chips" id="rn">${HOJI_NEN.map(n => `<button type="button" class="chip2" data-n="${n}">${n}</button>`).join('')}</div>
-  <label>法事メモ（任意）</label><textarea id="rmemo" name="memo" rows="4" placeholder="駐車場所、ご家族の様子など">${escA(r ? r.memo || '' : '')}</textarea>
+  <label>法事メモ（任意）</label><textarea id="rmemo" name="memo" rows="4" placeholder="駐車場所、ご家族の様子など。お斎の有無と参加、不参加は記録に残してください。">${escA(r ? r.memo || '' : '')}</textarea>
   <button class="btn" type="submit">${r ? '保存する' : '記録する'}</button>${r ? '<button type="button" class="btn danger" id="rdel">この記録を削除</button>' : ''}</form>
   ${r ? '' : `<h2>最近の記録（7日以内はここから直せます）</h2><div class="card">${recent.map(x => { const hm = house(x.mid); return `<a class="row" ${editable(x) ? `href="#rec/e/${encodeURIComponent(x.id)}"` : ''}><div class="m"><div class="a">${esc(hm ? hm.name : x.name || '')}</div><div class="b">${dShort(x.date)}　${esc(whoName(x))}　${(x.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div>${editable(x) ? '<span class="chev">›</span>' : ''}</a>`; }).join('') || '<div class="mini">まだありません。</div>'}</div>`}`;
 }
@@ -1152,7 +1158,8 @@ function askOther() {
 // ---------- 懇志・統計 ----------
 let mSeg = 'death', dOff = 0, dSel = null, kOff = 0;
 function viewMore() {
-  const seg = `<div class="seg">${[['death', '年間の物故者'], ['konshi', '懇志']].map(([k, t]) => `<button data-m="${k}" class="${mSeg === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  if (YK()) mSeg = 'death';
+  const seg = `<div class="seg">${(YK() ? [['death', '年間の物故者']] : [['death', '年間の物故者'], ['konshi', '懇志']]).map(([k, t]) => `<button data-m="${k}" class="${mSeg === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   if (mSeg === 'death') {
     const y0 = TY(); if (dSel == null) dSel = y0;
     const minY = Math.min(...DB.kako.filter(k => k.death).map(k => parseISO(k.death).y), y0);
@@ -1202,7 +1209,8 @@ function bindSet() {
 // ---------- 画面の切り替え ----------
 function route() {
   if (!DB) return;
-  const [v, a, b] = (location.hash.slice(1) || 'home').split('/').map(decodeURIComponent);
+  let [v, a, b] = (location.hash.slice(1) || 'home').split('/').map(decodeURIComponent);
+  if (YK() && ['newk', 'ek', 'kev'].includes(v)) { v = 'home'; history.replaceState(null, '', '#home'); }
   const tabK = { home: 'home', find: 'find', h: 'find', kako: 'kako', newk: 'kako', ek: 'kako', rec: 'rec', more: 'more', kev: 'more', set: 'home' }[v] || 'home';
   SW.cb = null; drawTabs(tabK); chip(); fitChip(); const lastView = route.last; route.last = tabK === 'home' && v !== 'set' ? 'home' : v;
   $('#back').hidden = !['h', 'newk', 'ek', 'kev', 'set'].includes(v) && !(v === 'rec' && a);
