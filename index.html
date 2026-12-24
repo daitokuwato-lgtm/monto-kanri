@@ -185,7 +185,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dcst{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}#dcf label.dcchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}#dcf .dcfree{margin-top:6px}
 .dcyg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}.dcyg button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:15px;min-height:44px;color:var(--ink)}.dcyg button.on{border:2px solid var(--ink);font-weight:700}.dcyg button em{display:block;font-style:normal;font-size:9px}.dcyg .su{color:#a81818}.dcyg .sa{color:#1c4f9c}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1259</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.24-1308</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -884,7 +884,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.24-1259</p>`);
+  <p class="note center">版 2026.12.24-1308</p>`);
   $('#si').onclick = () => dbxSignIn();
 }
 function screenSetPasskey(err) {
@@ -949,7 +949,7 @@ function viewHome() {
   <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
   <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
   <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1259　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.24-1308　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1002,10 +1002,10 @@ function viewHouse(id) {
   const mobs = [[m.mob1, m.mob1n], [m.mob2, m.mob2n], [m.mob3, m.mob3n]].filter(x => x[0]);
   const hoji = !m.hojiSame && (m.haddr || m.htel);
   const t0 = today();
-  const chuin = k => {   // まだ来ていない中陰（四十九日まで）
+  const chuin = k => {   // まだ来ていない中陰（百ヶ日まで。名前は中陰表と同じ）
     if (!/^\d{4}-\d\d-\d\d$/.test(k.death || '')) return '';
     const p = parseISO(k.death);
-    return CHUIN.filter(c => c[1] > 0 && c[1] <= 48).map(([n, off]) => { const x = new Date(p.y, p.m - 1, p.d + off); return x >= t0 ? `<span class="tag red">${String(n).replace(/（.+）/, '').replace('五七日', '三十五日').replace('七七日', '四十九日')} ${x.getFullYear()}年${x.getMonth() + 1}月頃</span>` : ''; }).join('');
+    return CHUIN.filter(c => c[1] > 0).map(([n, off]) => { const x = new Date(p.y, p.m - 1, p.d + off); return x >= t0 ? `<span class="tag red">${n} ${x.getFullYear()}年${x.getMonth() + 1}月頃</span>` : ''; }).join('');
   };
   const near = k => chuin(k) + [y - 1, y, y + 1].map(yy => nenkiOf(k, yy) ? `<span class="tag ${yy === y ? '' : 'g'}">${nenkiOf(k, yy)} ${yy}年${parseISO(k.death).m}月頃</span>` : '').join('');
   return `<div class="card"><div class="hero"><div class="n">${esc(m.name)}</div>
@@ -1374,7 +1374,7 @@ const dcYK = () => typeof YK === 'function' && YK();   // スマホの役僧モ�
 const dcMe = () => (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S && S.me && S.me.name) || 'PC';
 const dcJd = s => { const x = dcDt(s); return `${x.getMonth() + 1}月${x.getDate()}日（${DC_DOW[x.getDay()]}）`; };
 const dcHm = t => t ? String(t).replace(/^0/, '') : '';
-const dcShort = n => (String(n).match(/（(.+)）/) || [, n])[1];
+const dcShort = n => String(n);   // 中陰・年忌の名前は、中陰表と同じ（五七日（三十五日）など）
 const dcFullDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
 const DC_HC = {};
 function dcHolidays(y) {
@@ -1472,7 +1472,7 @@ function dcSheet(s) {
   const g = Array.from({ length: n }, (_, r) => { const o = T[r] || {};
     return `<tr class="r" data-g="${escA(o.id || '')}">${r ? '' : `<td class="v" rowspan="${n}" style="font-size:8pt">葬儀・通夜・法座記入欄</td>`}${dcTd(esc(dcHm(o.time)))}${dcTd(dcFit(o.kind, 23), 'k')}${dcTd(dcFit(o.place, 23), 'k')}${dcTd(o.sodai ? '✓' : '')}${dcTd(esc(o.name), 'n')}${dcTd(dcFit(o.area, 28), 'k')}${dcTd(esc(o.biko), 'm')}${dcTd(esc(o.daihyo))}${dcTd((o.whos || []).map(id => dcStaffMark(id, (o.whos || []).length > 1 ? 11 : 13, [12.5, 12.5, 10, 7.5][(o.whos || []).length])).join('<br>'), (o.whos || []).length > 1 ? 'k' : 'n', (o.whos || []).length === 1 ? dcFill(o.whos[0]) : '')}</tr>`; }).join('');
   const y = DC_ROWS.map((q, i) => { const o = dcAt(s, q.s, q.r), h = o && dcHInfo(o), k = dcGray(s, q.s, q.r) ? ' g' : '';
-    return `<tr class="r" data-s="${q.s}" data-r="${q.r}">${i ? '' : '<td class="v" rowspan="11">法事予定記入欄</td>'}${dcTcell(s, q)}${o ? dcTd(dcNenText(o).map(dcBr).join('<br>'), 'k') + dcTd(dcVenue(o).split('\n').map(x => dcFit(x, 23)).join('<br>'), 'k') + dcTd(h.sodai ? '✓' : '') + dcTd(esc(h.name), 'n') + dcTd(esc(h.tel), 'k') + dcTd(esc(o.biko), 'm') + dcTd(esc(o.otoki), 'n') + dcTd(dcStaffMark(o.who, 13), 'n', o.who ? dcFill(o.who) : '') : Array(8).fill(dcTd('', k)).join('')}</tr>`; }).join('');
+    return `<tr class="r" data-s="${q.s}" data-r="${q.r}">${i ? '' : '<td class="v" rowspan="11">法事予定記入欄</td>'}${dcTcell(s, q)}${o ? dcTd(dcNenText(o).flatMap(x => x.split('\n')).map(x => dcFit(x, 23)).join('<br>'), 'k') + dcTd(dcVenue(o).split('\n').map(x => dcFit(x, 23)).join('<br>'), 'k') + dcTd(h.sodai ? '✓' : '') + dcTd(esc(h.name), 'n') + dcTd(esc(h.tel), 'k') + dcTd(esc(o.biko), 'm') + dcTd(esc(o.otoki), 'n') + dcTd(dcStaffMark(o.who, 13), 'n', o.who ? dcFill(o.who) : '') : Array(8).fill(dcTd('', k)).join('')}</tr>`; }).join('');
   return `<div class="sheet" style="--h:${ht}mm"><div class="ti ${dcCol(s)}">令和${x.getFullYear() - 2018}年${dcP2(x.getMonth() + 1)}月${dcP2(x.getDate())}日　${DC_DOW[x.getDay()]}曜日</div><table><colgroup>${[7, 13, 23, 23, 10, 31, 28, 24, 12, 13].map(w => `<col style="width:${w}mm">`).join('')}</colgroup>
   <tr><th class="v" style="border-bottom:0"></th><th>開始<br>時刻</th><th>種別<small>(葬・通・法座名)</small></th><th>場所<small>(葬場 or 寺号)</small></th><th>総代<small style="font-size:4.8pt;white-space:nowrap">チェック</small></th><th>氏名<small>(登録代表者 or 講師名)</small></th><th>地区</th><th>備考</th><th>代表<br>変更</th><th>担当</th></tr>${g}
   <tr><th class="v" style="border-bottom:0"></th><th>時間</th><th>年忌等</th><th>会場(地区)</th><th>総代</th><th>登録門徒者氏名</th><th>電話番号</th><th>備考</th><th>お斎<br>有無</th><th>担当</th></tr>${y}
