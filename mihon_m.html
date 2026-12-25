@@ -1300,6 +1300,7 @@ function viewSet() {
   return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
   <div class="card pad"><h3>連携先</h3><p>Dropbox：${S.acct && S.acct.email ? `<b>${esc(S.acct.name)}</b><br><small>${esc(S.acct.email)}</small>` : S.acct && S.acct.err === 'scope' ? '<small>アカウント名を見る許可がまだありません。Dropboxの開発者の画面（App Console）で「account_info.read」にチェックを入れ、ロック画面の「はじめから設定し直す」でつなぎ直すと出ます。</small>' : '<small>確かめています（電波があるときに出ます）</small>'}</p>
   <p>Googleドライブ：${DB.settings.gbAcct ? `<b>${esc(DB.settings.gbAcct)}</b><small>（PCで入れたメモ）</small>` : '<small>未入力（PCの「データ」→「Googleドライブへの毎日の控え」で入力します）</small>'}</p></div>
+  ${YK() ? '' : `<div class="card pad"><h3>受付タブレットを切り離す</h3><p>タブレットを盗まれたり、なくしたりしたときは、Dropboxの「接続済みアプリ」で <b>kousenji-uketsuke</b> を外してください。すぐにタブレットが使えなくなります。このスマホとPCはそのまま使えます。</p><a class="btn sub" href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropboxの接続済みアプリを開く</a><p class="note">○○寺PCの「データ」の画面の「受付タブレットを切り離す」でも切り離せます。</p></div>`}
   <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${CACHE_DAYS}日まで置きます（電波がないときに見るため）。</p>
   <button class="btn sub" id="rl">Dropboxから読み込み直す</button></div>
   <div class="card pad"><h3>このiPhoneの登録を消す</h3><p class="note">iPhoneを替えるとき・なくしたときは、PCでDropboxの「設定 → 接続済みのアプリ」から monto-kanri-kousenji を外すと、このiPhoneからは開けなくなります。</p>
