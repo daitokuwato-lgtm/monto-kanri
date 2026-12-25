@@ -1274,6 +1274,8 @@ function viewKev(y, k) {
 // ---------- 設定 ----------
 function viewSet() {
   return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
+  <div class="card pad"><h3>連携先</h3><p>Dropbox：${S.acct && S.acct.email ? `<b>${esc(S.acct.name)}</b><br><small>${esc(S.acct.email)}</small>` : S.acct && S.acct.err === 'scope' ? '<small>アカウント名を見る許可がまだありません。Dropboxの開発者の画面（App Console）で「account_info.read」にチェックを入れ、ロック画面の「はじめから設定し直す」でつなぎ直すと出ます。</small>' : '<small>確かめています（電波があるときに出ます）</small>'}</p>
+  <p>Googleドライブ：${DB.settings.gbAcct ? `<b>${esc(DB.settings.gbAcct)}</b><small>（PCで入れたメモ）</small>` : '<small>未入力（PCの「データ」→「Googleドライブへの毎日の控え」で入力します）</small>'}</p></div>
   <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${CACHE_DAYS}日まで置きます（電波がないときに見るため）。</p>
   <button class="btn sub" id="rl">Dropboxから読み込み直す</button></div>
   <div class="card pad"><h3>このiPhoneの登録を消す</h3><p class="note">iPhoneを替えるとき・なくしたときは、PCでDropboxの「設定 → 接続済みのアプリ」から monto-kanri-kousenji を外すと、このiPhoneからは開けなくなります。</p>
@@ -1408,7 +1410,11 @@ const dcToday = () => dcIso(new Date());
 const dcHouseHref = id => (typeof DC_MOBILE !== 'undefined' ? '#h/' : '#m/') + id;   // スマホは家の画面へ
 const dcYK = () => typeof YK === 'function' && YK();   // スマホの役僧モード
 const dcDev = () => (typeof SY !== 'undefined' && SY.me) || (typeof S !== 'undefined' && S && S.me) || null;   // いま開いている端末
-const staffByDev = id => id ? (DB.settings.staff || []).find(t => t.name && (t.devs || []).includes(id)) : null;   // 名簿で、この端末とひも付けた人
+// 名簿で、この端末とひも付けた人。名前が「住職」で始まる端末（住職PC・住職iPhone）は、だれにも登録していなければ、名簿の「住職」に自動でひも付ける
+const dcDevName = id => (DB.meta.devs || {})[id]?.name || (dcDev()?.id === id ? dcDev().name : '') || '';
+const staffJ = () => (DB.settings.staff || []).find(t => t.name === '住職') || (DB.settings.staff || []).find(t => /住職/.test(t.name || ''));
+const staffByDev = id => { if (!id) return null; const S = DB.settings.staff || [];
+  return S.find(t => t.name && (t.devs || []).includes(id)) || (/^住職/.test(dcDevName(id)) ? staffJ() : null) || null; };
 const meStaff = () => staffByDev(dcDev()?.id);
 const dcMe = () => meStaff()?.name || dcDev()?.name || 'PC';   // 「消した人」などに出す名前（ひも付けた人がいれば、その人の名前）
 const dcJd = s => { const x = dcDt(s); return `${x.getMonth() + 1}月${x.getDate()}日（${DC_DOW[x.getDay()]}）`; };
