@@ -1882,7 +1882,10 @@ function dcOpenR(id) {
 // ---- お知らせ：2日前に「入力」（もう何か入っていれば出さない）、当日に「最終確認」。明日の分は出さない ----
 const dcNoAsk = s => /-01-0[123]$/.test(s);
 const dcHasInput = s => { const d = dcGet(s); return !!d.none || dcLive(s).length > 0 || (d.gyoji || []).length > 0 || !!String(d.memo || '').trim(); };   // 何か仮入力があれば、2日前のお知らせは出さない
+// 2日前の入力確認・当日の最終確認のお知らせ：いったん停止中（true にすると、また出るようになる）
+const DC_ASK_ON = false;
 function dcAskList() {
+  if (!DC_ASK_ON) return [];
   const t = dcToday(), a = dcAdd(t, 2), L = [];
   if (!dcNoAsk(a) && !dcGet(a).ask2 && !dcHasInput(a)) L.push({ s: a, k: 'ask2', h: `あさって ${dcJd(a)}の法事台帳を、入力・確認してください` });
   if (!dcNoAsk(t) && !dcGet(t).confirm) L.push({ s: t, k: 'confirm', h: `本日 ${dcJd(t)}の法事台帳を、最終確認してください` });
@@ -2024,7 +2027,7 @@ function viewDcDay(s) {
   ${dcAskBar(s)}
   <div class="dcbar"><input type="date" id="dcdd" value="${s}" aria-label="日付を選ぶ"><label>用紙のパターン <select id="dcpp">${dcOpt([['', `自動（${au[0]} ${DC_PAT[au[0]][0]}）`], ...Object.entries(DC_PAT).map(([k, v]) => [k, `${k} ${v[0]}`])], D.pats[s] || '')}</select></label>
   <button id="dcad">法事を受け付ける</button><button class="sub" id="dcag">葬儀・通夜・法座を入れる</button><button class="sub" id="dcgx">上の欄に1行足す</button>${d.gx ? `<button class="sub" id="dcgy">足した行を減らす（今 ${4 + d.gx}行）</button>` : ''}<button class="sub ${d.none ? 'on' : ''}" id="dcnone">${d.none ? '「今のところなし」を取り消す' : '今のところなし'}</button><button class="sub" id="dcprd">この日を印刷</button></div>
-  ${d.none ? `<p class="note"><span class="tag">今のところなし</span>　${dcOkText(d.none)}が押しました。2日前のお知らせは出ません（当日の最終確認は出ます）。</p>` : ''}
+  ${d.none ? `<p class="note"><span class="tag">今のところなし</span>　${dcOkText(d.none)}が押しました。${DC_ASK_ON ? '2日前のお知らせは出ません（当日の最終確認は出ます）。' : ''}</p>` : ''}
   ${d.ask2 || d.confirm ? `<p class="note">${d.ask2 ? '2日前の確認：' + dcOkText(d.ask2) + '　' : ''}${d.confirm ? '当日の最終確認：' + dcOkText(d.confirm) + '　' : ''}<button class="sub small" id="dcunok">確認を取り消す</button></p>` : ''}
   <div class="dcwrap"><div class="dcframe">${dcSheet(s)}</div>
   <div class="dcside"><h3>この日の受付</h3><div id="dcls">${dcTops(s).map(o => `<div class="dcit"><b>${esc(dcHm(o.time))}　${esc(o.kind)}${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}</b><div class="note">${esc([o.place, o.name, o.biko].filter(Boolean).join('　'))}　担当 ${(o.whos || []).map(dcWhoDot).join('・') || '未定'}</div><p class="dcbt2"><button class="sub small" data-g="${escA(o.id)}">直す</button></p></div>`).join('')}

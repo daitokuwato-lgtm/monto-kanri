@@ -20,12 +20,13 @@
 #pcwrap iframe{border:0;transform-origin:0 0;background:#fff}
 .phone{width:400px;height:820px;max-height:calc(100vh - 130px);border:12px solid #222;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .phone iframe{border:0;width:100%;height:100%}
+#tbwrap{width:100%;display:flex;justify-content:center;overflow:hidden}#tbwrap .bz{border:14px solid #222;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#fff}#tbwrap iframe{border:0;transform-origin:0 0;display:block}
 @media (max-width:520px){.top{gap:6px;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top))}.top h1{font-size:14px;width:100%}.seg{gap:4px}.seg button{padding:7px 10px;font-size:13px}.rs{padding:6px 8px;font-size:11px}#stage{padding:0}.phone{width:100%;height:calc(100vh - 110px);max-height:none;border:0;border-radius:0;box-shadow:none}}
 </style></head><body>
 <div class="top"><a id="back" href="./" style="display:none;color:#eadfd2;font-size:13px;text-decoration:none;border:1px solid #8a776a;border-radius:10px;padding:6px 10px">‹ 門徒管理に戻る</a><h1>○○寺 門徒管理<small>営業見本</small></h1>
-<div class="seg" id="seg"><button data-v="pc">PC</button><button data-v="j">住職モード</button><button data-v="y">役僧モード</button><button data-v="qr">QRで渡す</button></div>
+<div class="seg" id="seg"><button data-v="pc">PC</button><button data-v="j">住職モード</button><button data-v="y">役僧モード</button><button data-v="tb">タブレット</button><button data-v="qr">QRで渡す</button></div>
 <button class="rs" id="rs">見本を最初の状態に戻す</button></div>
-<p class="note">見本 版 2026.12.24-1815　名前・住所・電話・法名はすべて架空です。触ったところはこの端末の中だけに残り、どこにも送られません。</p>
+<p class="note">見本 版 2026.12.25-1054　名前・住所・電話・法名はすべて架空です。触ったところはこの端末の中だけに残り、どこにも送られません。</p>
 <div id="stage"></div>
 <script>
 const $ = q => document.querySelector(q);
@@ -38,9 +39,12 @@ function show(v) {
   if (v === 'pc') {
     st.innerHTML = (innerWidth < 900 ? '<p class="note">PCの画面を縮めて表示しています。2本の指で広げると大きく見られます。</p>' : '') + '<div id="pcwrap"></div>';
     const f = document.createElement('iframe'); f.id = 'f'; f.title = 'PC版'; f.name = 'pc' + Date.now(); f.src = 'mihon_pc.html?t=' + Date.now(); $('#pcwrap').append(f); fitPC();
+  } else if (v === 'tb') {
+    st.innerHTML = '<p class="note">法事受付のタブレット（横向き・12.7インチ）の試作です。2日分を横に並べて表示します。</p><div id="tbwrap"><div class="bz"></div></div>';
+    const f = document.createElement('iframe'); f.id = 'ft'; f.title = 'タブレット'; f.name = 'tb' + Date.now(); f.src = 'mihon_tab.html?t=' + Date.now(); $('#tbwrap .bz').append(f); fitTb();
   } else if (v === 'qr') {
     const same = location.origin + location.pathname === QR_URL;
-    st.innerHTML = `<div class="qr"><h2>相手の端末で開いてもらう</h2><p>スマホやタブレットのカメラで読み取ると、この見本が開きます。<br>相手の端末でも、PC・住職モード・役僧モードを切り替えて触れます。</p>${QR_SVG}<code>${QR_URL}</code>
+    st.innerHTML = `<div class="qr"><h2>相手の端末で開いてもらう</h2><p>スマホやタブレットのカメラで読み取ると、この見本が開きます。<br>相手の端末でも、PC・住職モード・役僧モード・タブレットを切り替えて触れます。</p>${QR_SVG}<code>${QR_URL}</code>
       <p>見本の中身は架空のデータです。相手が触ったところは<b>相手の端末の中だけ</b>に残り、こちらには届きません。</p>${same ? '' : '<p class="w">※ いま開いているアドレスと、QRのアドレスが違います（試しに開いている場合）。</p>'}</div>`;
   } else { st.innerHTML = '<div class="phone"></div>'; const f = document.createElement('iframe'); f.id = 'f'; f.title = v === 'y' ? '役僧モード' : '住職モード'; f.name = 'm' + Date.now(); f.src = `mihon_m.html?mode=${v}&t=${Date.now()}`; $('.phone').append(f); fitPh(); }
 }
@@ -49,8 +53,13 @@ function fitPC() {
   const W = Math.max(1280, w.clientWidth), s = Math.min(1, w.clientWidth / W), H = (innerHeight - w.getBoundingClientRect().top - 6) / s;
   f.style.width = W + 'px'; f.style.height = H + 'px'; f.style.transform = `scale(${s})`; w.style.height = H * s + 'px';
 }
+function fitTb() {
+  const w = document.getElementById('tbwrap'), f = document.getElementById('ft'); if (!w || !f) return;
+  const W = 1472, H = 920, s = Math.min(1, (w.clientWidth - 28) / W, (innerHeight - w.getBoundingClientRect().top - 40) / H);
+  f.style.width = W + 'px'; f.style.height = H + 'px'; f.style.transform = `scale(${s})`; const b = f.parentNode; b.style.width = (W * s + 28) + 'px'; b.style.height = (H * s + 28) + 'px';
+}
 function fitPh() { const p = document.querySelector('.phone'); if (p && innerWidth <= 520) p.style.height = (innerHeight - p.getBoundingClientRect().top) + 'px'; }
-addEventListener('resize', () => { fitPC(); fitPh(); });
+addEventListener('resize', () => { fitPC(); fitPh(); fitTb(); });
 document.getElementById('seg').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
 document.getElementById('rs').onclick = () => {
   if (!confirm('触ったところを消して、見本を最初の状態に戻します。よろしいですか？')) return;
