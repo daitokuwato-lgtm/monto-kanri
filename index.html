@@ -185,7 +185,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dcst{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}#dcf label.dcchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}#dcf .dcfree{margin-top:6px}
 .dcyg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}.dcyg button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:15px;min-height:44px;color:var(--ink)}.dcyg button.on{border:2px solid var(--ink);font-weight:700}.dcyg button em{display:block;font-style:normal;font-size:9px}.dcyg .su{color:#a81818}.dcyg .sa{color:#1c4f9c}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-1152</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-1203</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -837,7 +837,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.25-1152';
+const M_BUILD = '2026.12.25-1203';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -897,7 +897,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.25-1152　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.25-1203　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -918,7 +918,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-1152）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-1203）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -932,7 +932,7 @@ const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-
 function drawTabs(cur) { $('#tab').innerHTML = TABS.map(([k, t, p]) => [k, k === 'more' && YK() ? '統計' : t, p]).map(([k, t, p]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${p}</svg><span class="tl">${t}</span></a>`).join(''); }
 
 // ---------- ホーム ----------
-let homeSeg = 0, homeMore = false;   // 年忌の月：-1=先月 0=今月 1=来月
+let homeSeg = 0, homeMore = false, homeN = { nk: 5, rc: 5, hj: 5 };   // homeN：年忌・物故者・法事の記録を何件まで出すか（最初は5件）   // 年忌の月：-1=先月 0=今月 1=来月
 function weekEvents() {
   const t0 = today(), t1 = new Date(+t0 + 7 * 864e5), ev = [];
   for (const k of DB.kako) {
@@ -949,8 +949,9 @@ function viewHome() {
   const md = new Date(t0.getFullYear(), t0.getMonth() + homeSeg, 1), NY = md.getFullYear(), NM = md.getMonth() + 1;
   const mlab = o => { const d = new Date(t0.getFullYear(), t0.getMonth() + o, 1); return `${o === -1 ? '先月' : o === 0 ? '今月' : '来月'}（${d.getMonth() + 1}月）`; };
   const L = DB.kako.filter(k => k.death && parseISO(k.death).m === NM && nenkiOf(k, NY)).map(k => ({ k, m: house(k.case) })).filter(o => o.m && o.m.valid && !o.m.old).sort((a, b) => parseISO(a.k.death).d - parseISO(b.k.death).d);
-  const recent = DB.kako.filter(k => k.death).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 5);
-  const hj = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 4);
+  const RC = DB.kako.filter(k => k.death).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 50);
+  const HJ = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 50);
+  const more = (k, all) => all > homeN[k] ? `<button class="btn sub hmx" data-k="${k}">さらに表示（あと${all - homeN[k]}件）</button>` : '';
   return `${typeof dcHomeHTML === 'function' ? dcHomeHTML() : ''}<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
   <h2>法事予定の目安（${homeMore ? '直近1週間' : '直近3日間'}・${E.length}件）</h2>
   <p class="note">過去帳の命日から計算した目安です。実際に受けた法事は法事台帳で確かめてください。</p>
@@ -960,10 +961,10 @@ function viewHome() {
   <h2>年忌（${NY}年${NM}月）</h2>
   <div class="seg">${[-1, 0, 1].map(o => `<button data-s="${o}" class="${homeSeg === o ? 'on' : ''}">${mlab(o)}</button>`).join('')}</div>
   <p class="note swh">左右にスワイプしても、先月・今月・来月を切り替えられます</p>
-  <div class="card">${L.length ? L.map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>
-  <h2>最近の物故者</h2><div class="card">${recent.map(k => kRow(k)).join('')}</div>
-  <h2>最近の法事の記録</h2><div class="card">${hj.length ? hj.map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-1152　<a href="#set">設定</a></p>`;
+  <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
+  <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
+  <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-1203　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1280,11 +1281,12 @@ function route() {
   else if (v === 'kev') { M.innerHTML = viewKev(a, b); $$('tr[data-h]').forEach(tr => tr.onclick = () => location.hash = '#h/' + tr.dataset.h); }
   else if (v === 'set') { M.innerHTML = viewSet(); bindSet(); }
   else if (v === 'dc') { M.innerHTML = viewDc(a); bindDc(a); }
-  else { if (lastView !== 'home') { homeSeg = 0; homeMore = false; }   // ホームに来たときは、いつも今月・3日分から
+  else { if (lastView !== 'home') { homeSeg = 0; homeMore = false; homeN = { nk: 5, rc: 5, hj: 5 }; }   // ホームに来たときは、いつも今月・3日分から
     M.innerHTML = viewHome(); const keep = () => { const y = scrollY; route(); scrollTo(0, y); };
-    $$('.seg button').forEach(x => x.onclick = () => { homeSeg = Number(x.dataset.s); keep(); });
+    $$('.seg button').forEach(x => x.onclick = () => { homeSeg = Number(x.dataset.s); homeN.nk = 5; keep(); });
+    $$(".hmx").forEach(x => x.onclick = () => { homeN[x.dataset.k] += 10; keep(); });   // 押すたびに10件ずつ増やす
     $('#hmore').onclick = () => { homeMore = !homeMore; keep(); };
-    onSwipe($('#main'), d => { const n = homeSeg + d; if (n >= -1 && n <= 1) { homeSeg = n; keep(); } }); }
+    onSwipe($('#main'), d => { const n = homeSeg + d; if (n >= -1 && n <= 1) { homeSeg = n; homeN.nk = 5; keep(); } }); }
   if (typeof dcClose === 'function') dcClose();
   if (tabK === 'home' && v !== 'set' && typeof dcBindHome === 'function') dcBindHome();
   if (S.ro) $$('#main form button[type=submit], #rdel').forEach(bt => { bt.disabled = true; bt.textContent = '見るだけのため保存できません'; });
