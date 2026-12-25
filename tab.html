@@ -428,7 +428,7 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tr.tc.f .c4 i{display:block;width:4.4em;white-space:normal;line-height:1.15;text-align:center;padding:2px 3px!important}
 .tr.tc.f .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-2228</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-2248</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1080,7 +1080,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.25-2228';
+const M_BUILD = '2026.12.25-2248';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1140,7 +1140,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.25-2228　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.25-2248　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -1161,14 +1161,14 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-2228）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-2248）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
   $('#reset').onclick = async () => { if (!confirm('このiPhoneに保存した鍵とデータの控えを消して、Dropboxへのサインインからやり直します。よろしいですか？')) return; await wipe(); screenWelcome(); };
 }
 function screenMsg(msg) { shell('門徒管理', `<div class="card pad"><p>${escA(msg)}</p><button class="btn" onclick="location.reload()">開き直す</button></div>`); }
-async function wipe() { for (const k of ['rt', 'cache', 'pk']) await kvPut(k, undefined); S.rt = null; S.key = null; DB = null; }
+async function wipe() { for (const k of ['rt', 'cache', 'pk', 'trt']) await kvPut(k, undefined); S.rt = null; S.key = null; DB = null; }
 
 // ---------- タブ ----------
 const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['dc', '法事<br>台帳', '<path d="M4 3h16v18H4zM4 8h16M9 3v18"/>'], ['find', '門徒<br>台帳', '<path d="M3 21V9l5-4 5 4v12M13 21V11l4-3 4 3v10M3 21h18"/>'], ['kako', '過去<br>帳簿', '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'], ['rec', '法事<br>報告', '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'], ['more', '懇志<br>統計', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
@@ -1195,7 +1195,7 @@ function viewHome() {
   const RC = DB.kako.filter(k => k.death).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 50);
   const HJ = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 50);
   const more = (k, all) => all > homeN[k] ? `<button class="btn sub hmx" data-k="${k}">さらに表示（あと${all - homeN[k]}件）</button>` : '';
-  return `${typeof dcHomeHTML === 'function' ? dcHomeHTML() : ''}<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
+  return `${typeof dcHomeHTML === 'function' ? dcHomeHTML() : ''}${typeof tbxHomeHTML === 'function' && !YK() ? tbxHomeHTML() : ''}<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
   <h2>法事予定の目安（${homeMore ? '直近1週間' : '直近3日間'}・${E.length}件）</h2>
   <p class="note">過去帳の命日から計算した目安です。実際に受けた法事は法事台帳で確かめてください。</p>
   <div class="card">${days.length ? days.map(dv => `<div class="dh">${lab(new Date(dv))}</div>${E.filter(e => +e.x === dv).map(e => `<a class="row" href="#h/${e.m.id}"><div class="m"><div class="a">${esc(e.m.name)} ${e.m.sodai ? '<span class="tag">総代</span>' : ''}</div><div class="b"><span class="tag ${e.chu ? 'red' : ''}">${e.n}</span>${esc(e.k.zokumyo)}　${escA(e.m.bnum)} ${esc(e.m.bname)}</div></div><span class="chev">›</span></a>`).join('')}`).join('') : `<div class="mini">${homeMore ? 'この1週間' : 'この3日間'}の中陰・年忌はありません。</div>`}</div>
@@ -1207,7 +1207,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-2228　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-2248　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1498,14 +1498,16 @@ function viewSet() {
   return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
   <div class="card pad"><h3>連携先</h3><p>Dropbox：${S.acct && S.acct.email ? `<b>${esc(S.acct.name)}</b><br><small>${esc(S.acct.email)}</small>` : S.acct && S.acct.err === 'scope' ? '<small>アカウント名を見る許可がまだありません。Dropboxの開発者の画面（App Console）で「account_info.read」にチェックを入れ、ロック画面の「はじめから設定し直す」でつなぎ直すと出ます。</small>' : '<small>確かめています（電波があるときに出ます）</small>'}</p>
   <p>Googleドライブ：${DB.settings.gbAcct ? `<b>${esc(DB.settings.gbAcct)}</b><small>（PCで入れたメモ）</small>` : '<small>未入力（PCの「データ」→「Googleドライブへの毎日の控え」で入力します）</small>'}</p></div>
-  ${YK() ? '' : `<div class="card pad"><h3>受付タブレットを切り離す</h3><p>タブレットを盗まれたり、なくしたりしたときは、Dropboxの「接続済みアプリ」で <b>kousenji-uketsuke</b> を外してください。すぐにタブレットが使えなくなります。このスマホとPCはそのまま使えます。</p><a class="btn sub" href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropboxの接続済みアプリを開く</a><p class="note">光泉寺PCの「データ」の画面の「受付タブレットを切り離す」でも切り離せます。</p></div>`}
-  <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${CACHE_DAYS}日まで置きます（電波がないときに見るため）。</p>
+  ${YK() ? '' : `<div class="card pad"><h3>受付タブレットを切り離す</h3><p>タブレットを盗まれたり、なくしたりしたときは、Dropboxの「接続済みアプリ」で <b>kousenji-uketsuke</b> を外してください。すぐにタブレットが使えなくなります。このスマホとPCはそのまま使えます（このスマホも受付タブレットの箱につないでいるときは、そのつなぎだけ外れます。あとで「このスマホもつなぐ」でつなぎ直せます）。</p><a class="btn sub" href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropboxの接続済みアプリを開く</a><p class="note">光泉寺PCの「データ」の画面の「受付タブレットを切り離す」でも切り離せます。</p></div>`}
+  ${typeof mtCardHTML === 'function' ? mtCardHTML() : (window.MIHON ? '<div class="card pad"><h3>受付タブレットとのやりとり</h3><p>本番では、住職のスマホもつなぐと、PCが開いていないときも、タブレットで受け付けた法事を取り込み、タブレットの予定を新しくします。</p><p class="note">見本ではつながりません。</p></div>' : '')}
+  <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${typeof CACHE_DAYS !== "undefined" ? CACHE_DAYS : 30}日まで置きます（電波がないときに見るため）。</p>
   <button class="btn sub" id="rl">Dropboxから読み込み直す</button></div>
   <div class="card pad"><h3>このiPhoneの登録を消す</h3><p class="note">iPhoneを替えるとき・なくしたときは、PCでDropboxの「設定 → 接続済みのアプリ」から monto-kanri-kousenji を外すと、このiPhoneからは開けなくなります。</p>
   <button class="btn danger" id="wp">このiPhoneの鍵と控えを消す</button></div>`;
 }
 function bindSet() {
   $('#sn').onclick = async () => { const n = prompt('このスマホの名前', S.me.name); if (!n) return; S.me.name = n.trim(); await kvPut('me', S.me); route(); };
+  if (typeof mtBind === 'function') mtBind();
   $('#rl').onclick = async () => { try { await loadData(true); toast('読み込みました'); route(); } catch (e) { alert(e.message); } };
   $('#wp').onclick = async () => { if (!confirm('このiPhoneの鍵とデータの控えを消します。もう一度使うときは、Dropboxへのサインインからやり直します。')) return; await release(false); await wipe(); location.reload(); };
 }

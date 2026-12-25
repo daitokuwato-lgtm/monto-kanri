@@ -209,7 +209,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dcpbt{display:flex;gap:8px}.dcpbt .btn{flex:1;width:auto;margin:0;white-space:nowrap;display:flex;align-items:center;justify-content:center}.dcpbt a.btn{flex:0 0 34%}.dcpb .dcpbt .btn{width:auto}
 .hjm .b{white-space:normal;font-size:13px}.hjm .hjt{white-space:pre-wrap;font-size:16px;line-height:1.5;color:var(--ink);margin-top:3px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-2007</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-2248</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -861,7 +861,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.25-2007';
+const M_BUILD = '2026.12.25-2248';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -921,7 +921,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.25-2007　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.25-2248　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -942,14 +942,14 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-2007）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-2248）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
   $('#reset').onclick = async () => { if (!confirm('このiPhoneに保存した鍵とデータの控えを消して、Dropboxへのサインインからやり直します。よろしいですか？')) return; await wipe(); screenWelcome(); };
 }
 function screenMsg(msg) { shell('門徒管理', `<div class="card pad"><p>${escA(msg)}</p><button class="btn" onclick="location.reload()">開き直す</button></div>`); }
-async function wipe() { for (const k of ['rt', 'cache', 'pk']) await kvPut(k, undefined); S.rt = null; S.key = null; DB = null; }
+async function wipe() { for (const k of ['rt', 'cache', 'pk', 'trt']) await kvPut(k, undefined); S.rt = null; S.key = null; DB = null; }
 
 // ---------- タブ ----------
 const TABS = [['home', 'ホーム', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['dc', '法事<br>台帳', '<path d="M4 3h16v18H4zM4 8h16M9 3v18"/>'], ['find', '門徒<br>台帳', '<path d="M3 21V9l5-4 5 4v12M13 21V11l4-3 4 3v10M3 21h18"/>'], ['kako', '過去<br>帳簿', '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'], ['rec', '法事<br>報告', '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'], ['more', '懇志<br>統計', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
@@ -976,7 +976,7 @@ function viewHome() {
   const RC = DB.kako.filter(k => k.death).sort((a, b) => a.death < b.death ? 1 : -1).slice(0, 50);
   const HJ = [...(DB.hoji || [])].sort((a, b) => (b.date + b.time) < (a.date + a.time) ? -1 : 1).slice(0, 50);
   const more = (k, all) => all > homeN[k] ? `<button class="btn sub hmx" data-k="${k}">さらに表示（あと${all - homeN[k]}件）</button>` : '';
-  return `${typeof dcHomeHTML === 'function' ? dcHomeHTML() : ''}<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
+  return `${typeof dcHomeHTML === 'function' ? dcHomeHTML() : ''}${typeof tbxHomeHTML === 'function' && !YK() ? tbxHomeHTML() : ''}<a class="search" href="#find"><span>家・故人・法名・電話で探す</span></a>
   <h2>法事予定の目安（${homeMore ? '直近1週間' : '直近3日間'}・${E.length}件）</h2>
   <p class="note">過去帳の命日から計算した目安です。実際に受けた法事は法事台帳で確かめてください。</p>
   <div class="card">${days.length ? days.map(dv => `<div class="dh">${lab(new Date(dv))}</div>${E.filter(e => +e.x === dv).map(e => `<a class="row" href="#h/${e.m.id}"><div class="m"><div class="a">${esc(e.m.name)} ${e.m.sodai ? '<span class="tag">総代</span>' : ''}</div><div class="b"><span class="tag ${e.chu ? 'red' : ''}">${e.n}</span>${esc(e.k.zokumyo)}　${escA(e.m.bnum)} ${esc(e.m.bname)}</div></div><span class="chev">›</span></a>`).join('')}`).join('') : `<div class="mini">${homeMore ? 'この1週間' : 'この3日間'}の中陰・年忌はありません。</div>`}</div>
@@ -988,7 +988,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-2007　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-2248　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1279,14 +1279,16 @@ function viewSet() {
   return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
   <div class="card pad"><h3>連携先</h3><p>Dropbox：${S.acct && S.acct.email ? `<b>${esc(S.acct.name)}</b><br><small>${esc(S.acct.email)}</small>` : S.acct && S.acct.err === 'scope' ? '<small>アカウント名を見る許可がまだありません。Dropboxの開発者の画面（App Console）で「account_info.read」にチェックを入れ、ロック画面の「はじめから設定し直す」でつなぎ直すと出ます。</small>' : '<small>確かめています（電波があるときに出ます）</small>'}</p>
   <p>Googleドライブ：${DB.settings.gbAcct ? `<b>${esc(DB.settings.gbAcct)}</b><small>（PCで入れたメモ）</small>` : '<small>未入力（PCの「データ」→「Googleドライブへの毎日の控え」で入力します）</small>'}</p></div>
-  ${YK() ? '' : `<div class="card pad"><h3>受付タブレットを切り離す</h3><p>タブレットを盗まれたり、なくしたりしたときは、Dropboxの「接続済みアプリ」で <b>kousenji-uketsuke</b> を外してください。すぐにタブレットが使えなくなります。このスマホとPCはそのまま使えます。</p><a class="btn sub" href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropboxの接続済みアプリを開く</a><p class="note">光泉寺PCの「データ」の画面の「受付タブレットを切り離す」でも切り離せます。</p></div>`}
-  <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${CACHE_DAYS}日まで置きます（電波がないときに見るため）。</p>
+  ${YK() ? '' : `<div class="card pad"><h3>受付タブレットを切り離す</h3><p>タブレットを盗まれたり、なくしたりしたときは、Dropboxの「接続済みアプリ」で <b>kousenji-uketsuke</b> を外してください。すぐにタブレットが使えなくなります。このスマホとPCはそのまま使えます（このスマホも受付タブレットの箱につないでいるときは、そのつなぎだけ外れます。あとで「このスマホもつなぐ」でつなぎ直せます）。</p><a class="btn sub" href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropboxの接続済みアプリを開く</a><p class="note">光泉寺PCの「データ」の画面の「受付タブレットを切り離す」でも切り離せます。</p></div>`}
+  ${typeof mtCardHTML === 'function' ? mtCardHTML() : (window.MIHON ? '<div class="card pad"><h3>受付タブレットとのやりとり</h3><p>本番では、住職のスマホもつなぐと、PCが開いていないときも、タブレットで受け付けた法事を取り込み、タブレットの予定を新しくします。</p><p class="note">見本ではつながりません。</p></div>' : '')}
+  <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${typeof CACHE_DAYS !== "undefined" ? CACHE_DAYS : 30}日まで置きます（電波がないときに見るため）。</p>
   <button class="btn sub" id="rl">Dropboxから読み込み直す</button></div>
   <div class="card pad"><h3>このiPhoneの登録を消す</h3><p class="note">iPhoneを替えるとき・なくしたときは、PCでDropboxの「設定 → 接続済みのアプリ」から monto-kanri-kousenji を外すと、このiPhoneからは開けなくなります。</p>
   <button class="btn danger" id="wp">このiPhoneの鍵と控えを消す</button></div>`;
 }
 function bindSet() {
   $('#sn').onclick = async () => { const n = prompt('このスマホの名前', S.me.name); if (!n) return; S.me.name = n.trim(); await kvPut('me', S.me); route(); };
+  if (typeof mtBind === 'function') mtBind();
   $('#rl').onclick = async () => { try { await loadData(true); toast('読み込みました'); route(); } catch (e) { alert(e.message); } };
   $('#wp').onclick = async () => { if (!confirm('このiPhoneの鍵とデータの控えを消します。もう一度使うときは、Dropboxへのサインインからやり直します。')) return; await release(false); await wipe(); location.reload(); };
 }
@@ -1762,7 +1764,7 @@ function dcMove(s, id) {
     (o.moved ||= []).push({ from: s, slot: o.slot + (o.time ? ' ' + o.time : ''), at: new Date().toISOString(), by: dcMe() });
     Object.assign(o, { slot: a, row: +r, time: F.elements.time.value, upd: new Date().toISOString(), updBy: dcMe() });
     if (n !== s) { const D = dcDayW(s); D.yotei = D.yotei.filter(x => x !== o); dcDayW(n).yotei.push(o);
-      if (o.hojiId) { const h = hojiList().find(x => x.id === o.hojiId); if (h) h.date = n; } }
+      if (o.hojiId && typeof hojiList === 'function') { const h = hojiList().find(x => x.id === o.hojiId); if (h) h.date = n; } }
     if (!(await dcSave('日時を変更しました'))) return; location.hash === '#dc/' + n ? route() : (location.hash = '#dc/' + n);
   };
 }
@@ -2195,6 +2197,74 @@ function dcImportBook(wb) {   // 復元：法事台帳のExcelから DB.daicho �
   DB.daicho = D; return true;
 }
 
+// ===================== 受付タブレットとのやりとり：PCとスマホで共通の部分 =====================
+// 写しを作る・届いた受付を台帳に入れる・ホームのお知らせ。ファイルの読み書きは、PC（tablet.js）とスマホ（m_tbx.js）がそれぞれ行う
+const TX_BY = '受付タブレット';
+// ---- 写し（タブレットに渡すもの） ----
+function tbxEvents() {   // 家ごとに「年忌の名前と、その日」。故人の名前・法名は入れない
+  const ev = {}, t0 = new Date(), Y = t0.getFullYear(), add = (id, n, d) => (ev[id] ||= []).push([n, d]);
+  const live = new Set(DB.monto.filter(x => x.valid && !x.old && x.mergedInto == null).map(x => x.id));
+  for (const k of DB.kako) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(k.death || '') || noCase(k.case) || !live.has(k.case)) continue;
+    const p = parseISO(k.death), md = k.death.slice(5), days = (t0 - new Date(p.y, p.m - 1, p.d)) / 864e5;
+    for (const [n, off] of CHUIN) if (off > 0) { const x = addDays(k.death, off); if (Math.abs((t0 - new Date(x)) / 864e5) < 150) add(k.case, n, x); }
+    for (let yy = Y - 1; yy <= Y + 2; yy++) { const n = nenkiOf(k, yy); if (n) add(k.case, n, `${yy}-${md}`); }
+    if (days > 300) for (let yy = Y - 1; yy <= Y + 1; yy++) add(k.case, '祥月', `${yy}-${md}`);
+    if (days > -30 && days < 500) add(k.case, 'hb', k.death);
+  }
+  return ev;
+}
+function tbxCopy() {
+  const D = dcData(), t0 = dcToday(), a = dcAdd(t0, -14), b = dcAdd(t0, 400), days = {}, need = new Set();
+  const Y = o => ({ id: o.id, slot: o.slot, row: o.row, time: o.time || '', nen: o.nen || [], etc: o.etc || '', mid: o.mid ?? null, name: o.name || '', tel: o.mid ? '' : (o.tel || ''), bcode: o.bcode || '',
+    venue: o.venue || '', place: o.place || '', otoki: o.otoki || '', who: o.who || '', biko: o.biko || '', status: o.status || '受付', hojiId: o.hojiId ? '1' : '', at: o.at || '', addBy: o.addBy || '', upd: o.upd || '', updBy: o.updBy || '' });
+  for (const [s, d] of Object.entries(D.days)) if (s >= a && s <= b) {
+    days[s] = { memo: d.memo || '', yasumi: d.yasumi || [], yotei: (d.yotei || []).map(Y), gyoji: (d.gyoji || []).map(g => ({ id: g.id, time: g.time || '', kind: g.kind || '', place: g.place || '', name: g.name || '', area: g.area || '', whos: g.whos || [] })) };
+    if (d.times) days[s].times = d.times; if (d.own) days[s].own = d.own;
+    for (const o of d.yotei || []) if (o.mid) need.add(o.mid);
+  }
+  const houses = DB.monto.filter(x => (x.valid && !x.old && x.mergedInto == null) || need.has(x.id)).map(x => ({ id: x.id, name: x.name, kana: x.kana || '', tel: firstPhone(x), sd: isSodai(x) ? 1 : 0, bnum: String(x.bnum ?? ''), bname: x.bname || '', yashiki: x.yashiki || '',
+    pv: [...new Set((x.repHist || []).map(h => h.from).filter(v => v && v !== x.name))] }));
+  return { v: 1, at: new Date().toISOString(), by: (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S.me && S.me.name) || '', seq: DB.meta.seq || 0, houses, ev: tbxEvents(),
+    daicho: { v: 1, days, pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b })) })), seq: D.seq || 0 },
+    staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })), areas: DB.areas };
+}
+// ---- 受付の取り込み ----
+function tbxLogBy() { const L = dcData().log; const e = L && L[L.length - 1]; if (e) { e.by = TX_BY; e.dev = 'tablet'; e.dn = TX_BY; } }
+function tbxApply(rec, conf) {
+  let n = 0;
+  const addIds = new Set((rec.ops || []).filter(p => p.k === 'add').map(p => p.o.id)), keep = {};   // 同じ記録の「消す＋足す」は日を移しただけ
+  for (const p of [...(rec.ops || [])].sort((a, b) => (a.k === 'del' ? 0 : 1) - (b.k === 'del' ? 0 : 1))) {
+    const o = { ...p.o }; delete o._pend; const day = dcDayW(p.s);
+    const i = day.yotei.findIndex(x => x.id === o.id);
+    if (p.k === 'del') { if (i >= 0) { if (addIds.has(o.id)) keep[o.id] = day.yotei[i]; else { dcTrash('y', p.s, day.yotei[i]); tbxLogBy(); n++; } day.yotei.splice(i, 1); } continue; }
+    if (i >= 0) {
+      const x = day.yotei[i];
+      if ((x.who || '') !== (o.who || '')) { dcLogAdd('who', p.s, dcWhat('y', { ...x, ...o }), { from: dcWhos([x.who]), to: dcWhos([o.who]) }); tbxLogBy(); }
+      Object.assign(x, o, { hojiId: x.hojiId, updBy: TX_BY }); if (!x.hojiId) delete x.hojiId; n++; continue;
+    }
+    // 新しい受付：同じ枠がPC・スマホで埋まっていたら、同じ時間の空いた枠へ。なければ重なりとして知らせる
+    const mv = keep[o.id];
+    if (mv) { o.hojiId = mv.hojiId; if (!o.hojiId) delete o.hojiId; else { const hj = hojiList().find(x => x.id === o.hojiId); if (hj) hj.date = p.s; } n++; }
+    else delete o.hojiId;
+    const busy = (sl, r) => day.yotei.some(x => x.status !== '取消' && x.slot === sl && x.row === r);
+    if (busy(o.slot, o.row)) { const q = DC_ROWS.find(r => r.s === o.slot && !busy(r.s, r.r)); if (q) o.row = q.r; else conf.push({ s: p.s, id: o.id, slot: o.slot }); }
+    day.yotei.push(mv ? { ...o, updBy: TX_BY } : { ...o, addBy: TX_BY }); if (!mv) n++;
+  }
+  return n;
+}
+function tbxRecord(n, days, conf) {   // 取り込んだ記録（ホームのお知らせ用・7日分）
+  const im = DB.meta.tabImp = (DB.meta.tabImp || []).filter(x => Date.now() - Date.parse(x.at) < 7 * 864e5);
+  im.push({ at: new Date().toISOString(), n, days: [...days].sort(), conf });
+}
+// ---- ホームのお知らせ（押すとその日の台帳へ） ----
+function tbxHomeHTML() {
+  const L = (DB?.meta?.tabImp || []).filter(x => Date.now() - Date.parse(x.at) < 3 * 864e5); if (!L.length) return '';
+  const conf = L.flatMap(x => x.conf || []), last = L[L.length - 1], n = L.reduce((a, x) => a + x.n, 0), d0 = last.days[0];
+  return `${conf.length ? `<a class="alert" href="#dc/${conf[0].s}" style="display:block;color:inherit;text-decoration:none"><b>受付タブレットの受付が、ほかの受付と同じ枠に重なっています（${conf.length}件）。</b>押すと、その日の法事台帳が開きます。時間を直してください。</a>` : ''}
+  <a class="dcduty" href="#dc/${d0 || dcToday()}" style="display:block;color:inherit;text-decoration:none">受付タブレットの受付を、この3日で <b>${n}件</b> 取り込みました（最後：${esc(new Date(last.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}）。押すと、その日の法事台帳が開きます。</a>`;
+}
+
 const CREST = '<img src="data:image/png;base64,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" alt="">';
 // ===================== スマホ版：Dropbox・Face ID・使用中のルール =====================
 // ・Dropboxの「アプリ/monto-kanri-kousenji/データ」だけを読み書きする（App folder）
@@ -2367,7 +2437,7 @@ async function poll() {
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { S.lastAct = Date.now(); }, { passive: true, capture: true }));
 function relock(msg) {   // 鍵とデータを、この画面の記憶から消してロック画面に戻す
-  clearInterval(S.poll); S.poll = null; DB = null; S.key = null; S.at = null; S.atExp = 0; S.rt = null; S.rev = null; S.ro = true; S.why = ''; S.lock = null;
+  clearInterval(S.poll); S.poll = null; if (typeof MT !== 'undefined') { clearInterval(MT.iv); MT.iv = null; MT.rt = null; MT.at = null; } DB = null; S.key = null; S.at = null; S.atExp = 0; S.rt = null; S.rev = null; S.ro = true; S.why = ''; S.lock = null;
   document.body.classList.remove('ready'); if (typeof dcClose === 'function') dcClose(); history.replaceState(null, '', location.pathname); screenLock(msg);
 }
 document.addEventListener('visibilitychange', () => {
@@ -2395,7 +2465,7 @@ async function save(msg, mutate) {
     catch (e) { DB = JSON.parse(before); if (e.conflict) { await loadData(true); route(); alert('Dropboxのデータが、ほかで先に変わっていました。最新のデータを読み込みましたので、もう一度入力してください。'); } else alert('保存できませんでした（電波を確かめてください）：' + e.message); return false; }
     S.lock = { by: S.me.id, name: S.me.name, act: Date.now(), seq: DB.meta.seq }; await up(D_LOCK, JSON.stringify(S.lock), null); S.lastBeat = Date.now();
     await cachePut(text);
-    busy(false); toast(msg || '保存しました'); return true;
+    busy(false); toast(msg || '保存しました'); if (typeof mtTick === 'function') setTimeout(() => mtTick(), 3000); return true;
   } finally { S.busy = false; busy(false); }
 }
 
@@ -2405,6 +2475,10 @@ async function boot() {
   setTimeout(() => checkUpdate(false), 1500);
   if (new URLSearchParams(location.search).has('v')) history.replaceState(null, '', location.pathname);
   const q = new URLSearchParams(location.search);
+  if (typeof mtIsCallback === 'function' && mtIsCallback()) {   // 受付タブレットの箱への許可から戻ってきた
+    try { await mtCallback(); } catch (e) { history.replaceState(null, '', REDIRECT); return screenLock(e.message); }
+    return screenLock('受付タブレットの箱への許可を受け取りました。Face IDで開くと、つなぎが終わります。');
+  }
   if (q.has('code') || q.has('error')) {
     try { await dbxCallback(); } catch (e) { return screenWelcome(e.message); }
     return screenSetPasskey();
@@ -2434,8 +2508,119 @@ async function startData() {
   document.body.classList.add('ready');
   if (!S.offline) { await checkLock(true).catch(e => goRO('使用中の確認ができません')); clearInterval(S.poll); S.poll = setInterval(poll, POLL); }
   if (!S.offline) acctCheck();
+  if (typeof mtInit === 'function') await mtInit().catch(e => console.warn(e));
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // 開いたら、必ずホームから（お知らせはホームにだけ出す）
   route();
+}
+
+// ===================== スマホ版：受付タブレットとのやりとり（住職のスマホだけ） =====================
+// ・PCが開いていないときも、住職のスマホが「受付タブレットの箱」（Dropboxの アプリ/kousenji-uketsuke）を読み書きする
+//   1) タブレットで受け付けた分（受付/*.json）を台帳に取り込み、ファイルを消す（書き込める側のときだけ）
+//   2) タブレット用の「予定の写し.json」を書き直す（変わったとき、または30分ごと）
+// ・タブレットと同じDropboxアプリ（kousenji-uketsuke）の鍵を、Face IDの鍵で暗号化してこのスマホにだけ置く
+// ・役僧モードでは動かない。切り離し中（PCで「受付タブレットを切り離す」）は動かない
+const MT_KEY = 'b84es376g7k7eie';
+const MT = { rt: null, at: null, atExp: 0, newRT: null, busy: false, iv: null, lastSeq: -1, lastAt: 0, err: '' };
+async function mtSignIn() {
+  const ver = b64u(rnd(48)), st = 'tb' + b64u(rnd(16));
+  const ch = b64u(await crypto.subtle.digest('SHA-256', te.encode(ver)));
+  sessionStorage.setItem('pkceT', JSON.stringify({ ver, st }));
+  location.href = 'https://www.dropbox.com/oauth2/authorize?' + new URLSearchParams({ client_id: MT_KEY, response_type: 'code', code_challenge: ch, code_challenge_method: 'S256', redirect_uri: REDIRECT, token_access_type: 'offline', state: st });
+}
+function mtIsCallback() { const q = new URLSearchParams(location.search); return (q.get('state') || '').startsWith('tb') && !!sessionStorage.getItem('pkceT'); }
+async function mtCallback() {   // 鍵を受け取り、Face IDで開いたあとに保存する（それまでは画面の記憶の中だけ）
+  const q = new URLSearchParams(location.search), code = q.get('code');
+  const p = JSON.parse(sessionStorage.getItem('pkceT') || 'null'); sessionStorage.removeItem('pkceT');
+  history.replaceState(null, '', REDIRECT);
+  if (q.get('error')) throw new Error('受付タブレットの箱への許可が取り消されました。');
+  if (!p || q.get('state') !== p.st) throw new Error('許可の確認が合いませんでした。もう一度お試しください。');
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams({ code, grant_type: 'authorization_code', code_verifier: p.ver, client_id: MT_KEY, redirect_uri: REDIRECT }) });
+  const j = await r.json(); if (!r.ok) throw new Error('鍵を受け取れませんでした：' + (j.error_description || j.error || r.status));
+  MT.newRT = j.refresh_token;
+}
+async function mtToken() {
+  if (MT.at && Date.now() < MT.atExp) return MT.at;
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: MT.rt, client_id: MT_KEY }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error === 'invalid_grant' ? '受付タブレットの箱とのつながりが切れています' : 'つながりません'); e.auth = j.error === 'invalid_grant'; throw e; }
+  MT.at = j.access_token; MT.atExp = Date.now() + (j.expires_in - 60) * 1e3; return MT.at;
+}
+async function mtRpc(ep, arg) {
+  const r = await fetch('https://api.dropboxapi.com/2/' + ep, { method: 'POST', headers: { Authorization: 'Bearer ' + await mtToken(), 'Content-Type': 'application/json' }, body: JSON.stringify(arg) });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { }
+  if (!r.ok) { const e = new Error((j && j.error_summary) || t || r.status); e.status = r.status; if (r.status === 401) e.auth = true; throw e; }
+  return j;
+}
+async function mtDown(path) {
+  const r = await fetch('https://content.dropboxapi.com/2/files/download', { method: 'POST', headers: { Authorization: 'Bearer ' + await mtToken(), 'Dropbox-API-Arg': ascii({ path }) } });
+  if (r.status === 409) return null; if (r.status === 401) { const e = new Error('401'); e.auth = true; throw e; }
+  if (!r.ok) throw new Error('読めませんでした（' + r.status + '）'); return await r.text();
+}
+async function mtUp(path, text) {
+  const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method: 'POST',
+    headers: { Authorization: 'Bearer ' + await mtToken(), 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': ascii({ path, mode: { '.tag': 'overwrite' }, autorename: false, mute: true }) }, body: te.encode(text) });
+  if (r.status === 401) { const e = new Error('401'); e.auth = true; throw e; }
+  if (!r.ok) throw new Error('書けませんでした（' + r.status + '）');
+}
+// Face IDで開いたあとに呼ぶ
+async function mtInit() {
+  clearInterval(MT.iv); MT.iv = null; MT.rt = null; MT.at = null;
+  if (typeof YK === 'function' && YK()) return;
+  if (MT.newRT && S.key) { await kvPut('trt', await seal(te.encode(MT.newRT))); MT.newRT = null; toast('受付タブレットの箱につなぎました'); }
+  const o = await kvGet('trt').catch(() => null); if (!o || !S.key) return;
+  try { MT.rt = td.decode(await unseal(o)); } catch (e) { return; }
+  MT.iv = setInterval(() => mtTick(), 60e3); setTimeout(() => mtTick(), 4000);
+}
+async function mtOff(msg) {   // このスマホの鍵を消す（Dropboxの許可も取り消す）
+  if (MT.rt) { try { await mtRpc('auth/token/revoke', null); } catch (e) { } }
+  clearInterval(MT.iv); MT.iv = null; MT.rt = null; MT.at = null; await kvPut('trt', undefined); if (msg) toast(msg);
+}
+async function mtTick(force) {
+  if (!MT.rt || !DB || MT.busy || S.offline || S.busy || document.visibilityState !== 'visible') return;
+  if (typeof YK === 'function' && YK()) return;
+  if (DB.settings.tabStop) return;   // PCで切り離し中
+  MT.busy = true;
+  try {
+    if (await mtDown('/停止.json')) return;
+    if (!S.ro) await mtImport();
+    if (force || DB.meta.seq !== MT.lastSeq || Date.now() - MT.lastAt > 30 * 60e3) {
+      await mtUp('/写し.json', JSON.stringify(tbxCopy())); MT.lastSeq = DB.meta.seq; MT.lastAt = Date.now();
+    }
+    MT.err = '';
+  } catch (e) {
+    if (e.auth) { await mtOff(); MT.err = '受付タブレットの箱とのつながりが切れました（Dropboxで許可が外されました）。設定からもう一度つないでください。'; banner(MT.err); }
+    else { MT.err = e.message; console.warn('tbx', e); }
+  } finally { MT.busy = false; }
+}
+async function mtImport() {
+  let L = []; try { L = (await mtRpc('files/list_folder', { path: '/受付' })).entries.filter(e => e['.tag'] === 'file' && /\.json$/.test(e.name)); } catch (e) { if (e.status === 409) return; throw e; }
+  if (!L.length) return;
+  L.sort((a, b) => a.name < b.name ? -1 : 1);
+  const recs = [];
+  for (const e of L) { const t = await mtDown(e.path_lower).catch(() => null); if (!t) continue; try { recs.push([e.path_lower, JSON.parse(t)]); } catch (x) { } }   // 書きかけは次の回に
+  if (!recs.length) return;
+  let n = 0; const conf = [], days = new Set();
+  const ok = await save(`受付タブレットの受付を取り込みました`, () => { for (const [, rec] of recs) { n += tbxApply(rec, conf); (rec.ops || []).forEach(p => days.add(p.s)); } tbxRecord(n, days, conf); });
+  if (!ok) return;
+  for (const [p] of recs) await mtRpc('files/delete_v2', { path: p }).catch(() => { });
+  MT.lastSeq = -1;   // すぐ写しを書き直す
+  if (location.hash === '#home' || !location.hash || /^#dc/.test(location.hash)) route();
+}
+// 設定の画面のカード
+function mtCardHTML() {
+  if (typeof YK === 'function' && YK()) return '';
+  const on = !!MT.rt;
+  return `<div class="card pad"><h3>受付タブレットとのやりとり<small class="note">（${on ? 'このスマホもつないでいます' : 'このスマホはつないでいません'}）</small></h3>
+  <p>つなぐと、PCが開いていないときも、このスマホを開いている間は、タブレットで受け付けた法事を取り込み、タブレットの予定を新しくします。</p>
+  ${MT.err ? `<p class="note" style="color:var(--red)">${esc(MT.err)}</p>` : ''}
+  ${DB && DB.settings.tabStop ? '<p class="note">受付タブレットは切り離し中です（PCで「切り離しをやめる」を押すまで動きません）。</p>' : ''}
+  ${on ? '<button class="btn" id="mtnow">今すぐ取り込む・写しを書く</button> <button class="btn sub" id="mtoff">このスマホのつなぎを外す</button>' : '<button class="btn" id="mton">このスマホもつなぐ</button>'}
+  <p class="note">つなぐときはDropboxの画面が開きます。「許可」を押してください（タブレットと同じ kousenji-uketsuke です）。</p></div>`;
+}
+function mtBind() {
+  if ($('#mton')) $('#mton').onclick = () => mtSignIn();
+  if ($('#mtnow')) $('#mtnow').onclick = async () => { await mtTick(true); toast(MT.err ? '取り込めませんでした：' + MT.err : '受付タブレットとやりとりしました'); route(); };
+  if ($('#mtoff')) $('#mtoff').onclick = async () => { if (!confirm('このスマホと受付タブレットの箱とのつなぎを外します。\n（タブレットとPCはそのまま使えます）')) return; await mtOff('このスマホのつなぎを外しました'); route(); };
 }
 
 boot().catch(e => screenMsg('起動できませんでした：' + e.message));
