@@ -1154,6 +1154,7 @@ function viewHouse(id) {
   <h2>法事の記録</h2>
   <div class="card">${hj.length ? hj.map(r => `<a class="row" ${editable(r) ? `href="#rec/e/${encodeURIComponent(r.id)}"` : ''}><div class="m"><div class="a">${r.date.replace(/-/g, '/')} ${escA(r.time || '')}　${esc(whoName(r))}</div><div class="b" style="white-space:normal">${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}${esc(r.memo || '')}</div></div></a>`).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
   <a class="btn" href="#rec/n/${id}">この家の法事を記録</a>
+  ${m.joinDate || m.quitDate ? `<p class="note">${m.joinDate ? '入会日：' + esc(wareki(m.joinDate)) + '　' : ''}${m.quitDate ? '退会日：' + esc(wareki(m.quitDate)) : ''}</p>` : ''}
   ${m.biko && !YK() ? `<h2>備考</h2><div class="card"><div class="mini" style="color:var(--ink);white-space:pre-wrap">${esc(m.biko)}</div></div>` : ''}
   ${YK() ? '' : konshiOfHouse(id)}`;
 }
