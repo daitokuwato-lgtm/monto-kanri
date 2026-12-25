@@ -207,6 +207,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .hg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hc{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--ink);text-decoration:none;min-width:0}
 .hc b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc .tag{align-self:flex-start;margin:2px 0}.hc small{color:var(--sub);font-size:13px}
 .dcpbt{display:flex;gap:8px}.dcpbt .btn{flex:1;width:auto;margin:0;white-space:nowrap;display:flex;align-items:center;justify-content:center}.dcpbt a.btn{flex:0 0 34%}.dcpb .dcpbt .btn{width:auto}
+.hjm .b{white-space:normal;font-size:13px}.hjm .hjt{white-space:pre-wrap;font-size:16px;line-height:1.5;color:var(--ink);margin-top:3px}
 /* ===== タブレット（横向き）：法事受付 ===== */
 body{padding:0!important;font-size:17px;overflow:hidden;height:100dvh}
 body>header,nav.tab,body>.chip{display:none!important}
@@ -1174,8 +1175,8 @@ function viewHouse(id) {
   <h2>過去帳（${ks.length}名）</h2>
   <div class="card">${ks.map((k, i) => `<a class="kk"${i >= 5 ? ' hidden data-mg="kk"' : ''} ${YK() ? '' : `href="#ek/${k.kid}"`}><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>${ks.length > 5 ? `<button class="btn sub" data-mm="kk" data-st="5" data-u="名">さらに表示（あと${ks.length - 5}名）</button>` : ''}
   ${YK() ? '' : `<a class="btn sub" href="#newk/${id}">＋ この家に故人を登録（法名を付ける）</a>`}
-  <h2>法事の記録</h2>
-  <div class="card">${hj.length ? hj.map(r => `<a class="row" ${editable(r) ? `href="#rec/e/${encodeURIComponent(r.id)}"` : ''}><div class="m"><div class="a">${r.date.replace(/-/g, '/')} ${escA(r.time || '')}　${esc(whoName(r))}</div><div class="b" style="white-space:normal">${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}${esc(r.memo || '')}</div></div></a>`).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>
+  <h2>法事の記録・メモ（${hj.length}件・新しい順）</h2>
+  <div class="card">${hj.length ? hj.map((r, i) => `<a class="row hjm"${i >= 5 ? ' hidden data-mg="hj"' : ''} ${editable(r) ? `href="#rec/e/${encodeURIComponent(r.id)}"` : ''}><div class="m"><div class="b">${r.date.replace(/-/g, '/')} ${escA(r.time || '')}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}　${esc(whoName(r))}</div>${r.memo ? `<div class="hjt">${esc(r.memo)}</div>` : '<div class="note">（メモなし）</div>'}</div></a>`).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${hj.length > 5 ? `<button class="btn sub" data-mm="hj" data-u="件">さらに表示（あと${hj.length - 5}件）</button>` : ''}
   <a class="btn" href="#rec/n/${id}">この家の法事を記録</a>
   ${m.joinDate || m.quitDate ? `<p class="note">${m.joinDate ? '入会日：' + esc(wareki(m.joinDate)) + '　' : ''}${m.quitDate ? '退会日：' + esc(wareki(m.quitDate)) : ''}</p>` : ''}
   ${m.biko && !YK() ? `<h2>備考</h2><div class="card"><div class="mini" style="color:var(--ink);white-space:pre-wrap">${esc(m.biko)}</div></div>` : ''}
