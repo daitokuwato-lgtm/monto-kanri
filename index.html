@@ -202,14 +202,14 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dcpn{font-size:22px;font-weight:700;margin:8px 0 2px}.dcpm{font-size:22px;margin-bottom:10px}.dcpm a{color:var(--red);font-weight:700}
 .dcpb table{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:12px}.dcpb th{width:6em;text-align:left;color:var(--sub);font-weight:400;padding:6px 0;vertical-align:top}.dcpb td{padding:6px 0;border-bottom:1px solid var(--line)}.dcpb .btn{width:100%}
 /* カレンダー：休み・不在の人の色の線（人数分） */
-.dccal .dcgr a{padding-bottom:9px}.dccal .dcgr a u{display:flex;flex-direction:column;gap:1px;height:auto;background:none;bottom:2px;left:18%;right:18%}.dccal .dcgr a u b{display:block;height:4px;border-radius:2px;filter:saturate(1.8) brightness(.85);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
+.dccal .dcgr a{padding-bottom:9px}.dccal .dcgr a u{display:grid;grid-template-columns:1fr;gap:1px 2px;height:auto;background:none;bottom:2px;left:18%;right:18%}.dccal .dcgr a u.n3,.dccal .dcgr a u.n4{grid-template-columns:1fr 1fr;left:12%;right:12%}.dccal .dcgr a u.mx{left:6%;right:34%}.dccal .dcgr a .ysx{position:absolute;right:3px;bottom:1px;font:600 9px/1 sans-serif;font-style:normal;color:var(--ink)}.dccal .dcgr a u b{display:block;height:4px;border-radius:2px;filter:saturate(1.8) brightness(.85);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
 /* 門徒台帳：地区の家を2列で */
 .hg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hc{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--ink);text-decoration:none;min-width:0}
 .hc b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc .tag{align-self:flex-start;margin:2px 0}.hc small{color:var(--sub);font-size:13px}
 .dcpbt{display:flex;gap:8px}.dcpbt .btn{flex:1;width:auto;margin:0;white-space:nowrap;display:flex;align-items:center;justify-content:center}.dcpbt a.btn{flex:0 0 34%}.dcpb .dcpbt .btn{width:auto}
 .hjm .b{white-space:normal;font-size:13px}.hjm .hjt{white-space:pre-wrap;font-size:16px;line-height:1.5;color:var(--ink);margin-top:3px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-1836</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-1849</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -861,7 +861,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.25-1836';
+const M_BUILD = '2026.12.25-1849';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -921,7 +921,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.25-1836　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.25-1849　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -942,7 +942,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-1836）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-1849）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -988,7 +988,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-1836　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-1849　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1363,8 +1363,8 @@ function viewDc(s) {
   const cal = `<div class="card pad dccal"><div class="dccalh"><button class="pg" data-mv="-1">‹</button><b>${y}年${mo}月</b><button class="pg" data-mv="1">›</button></div>
   <div class="dcgr">${[...WD].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({ length: n }, (_, i) => {
     const x = `${y}-${dcP2(mo)}-${dcP2(i + 1)}`, c = dcLive(x).length, ys = dcGet(x).yasumi || [];
-    return `<a href="#dc/${x}" class="p${dcPat(x)} ${dcCol(x)} ${x === s ? 'sel' : x === dcToday() ? 'td' : ''}">${i + 1}${c ? `<i>${c}</i>` : ''}${ys.length ? `<u>${ys.slice(0, 4).map(id => `<b style="background:${dcFill(id) || '#5d544c'}"></b>`).join('')}</u>` : ''}</a>`; }).join('')}</div>
-  <p class="note">数字は受付の件数、下の線は休み・不在の方です（その方の色で、人数分の線）。同じ日をもう一度押すと、カレンダーを閉じて台帳を表示します。</p></div>`;
+    return `<a href="#dc/${x}" class="p${dcPat(x)} ${dcCol(x)} ${x === s ? 'sel' : x === dcToday() ? 'td' : ''}">${i + 1}${c ? `<i>${c}</i>` : ''}${ys.length ? `<u class="n${Math.min(ys.length, 4)}${ys.length > 4 ? ' mx' : ''}">${ys.slice(0, 4).map(id => `<b style="background:${dcFill(id) || '#5d544c'}"></b>`).join('')}</u>${ys.length > 4 ? `<em class="ysx">+${ys.length - 4}</em>` : ''}` : ''}</a>`; }).join('')}</div>
+  <p class="note">数字は受付の件数、下の線は休み・不在の方です（その方の色で、2×2の4人まで。5人からは「+人数」）。同じ日をもう一度押すと、カレンダーを閉じて台帳を表示します。</p></div>`;
   // 法事の枠：同じ時間の枠を横に並べる。中は地区・年忌・代表者だけ（押すと吹き出しで全部）
   const cell = (slot, c, r, span) => {
     const o = dcAt(s, slot, r), g = dcGray(s, slot, r), base = dcHm(dcTm(s, null, slot, 0)) || slot;
