@@ -1783,7 +1783,7 @@ function dcMove(s, id) {
     (o.moved ||= []).push({ from: s, slot: o.slot + (o.time ? ' ' + o.time : ''), at: new Date().toISOString(), by: dcMe() });
     Object.assign(o, { slot: a, row: +r, time: F.elements.time.value, upd: new Date().toISOString(), updBy: dcMe() });
     if (n !== s) { const D = dcDayW(s); D.yotei = D.yotei.filter(x => x !== o); dcDayW(n).yotei.push(o);
-      if (o.hojiId) { const h = hojiList().find(x => x.id === o.hojiId); if (h) h.date = n; } }
+      if (o.hojiId && typeof hojiList === 'function') { const h = hojiList().find(x => x.id === o.hojiId); if (h) h.date = n; } }
     if (!(await dcSave('日時を変更しました'))) return; location.hash === '#dc/' + n ? route() : (location.hash = '#dc/' + n);
   };
 }
