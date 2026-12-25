@@ -353,6 +353,35 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tr.tc i.ok,.tr.tc i.ng,.tr.tc i.pd,.tr.tc i.sd{font-style:normal;font-size:12px;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:middle}
 .tr.tc i.ok{background:#e3efe4;color:#1f4a2a}.tr.tc i.ng{background:#f6dada;color:#8b1d1d}.tr.tc i.sd{background:#f3e3b9;color:#6e5413}
 .tr.tc.e{align-items:center}.tr.tc.e .pl{font-size:17px}
+/* 月の高さは中身に合わせる（端末によって重ならないように） */
+.tmo{height:auto;min-height:0}.tmo .tcg{flex:none;grid-auto-rows:minmax(32px,auto)}.tmo .tcg button{min-height:32px;padding:2px 0}
+
+.tbar .tver{font-size:12px;color:#cdbfa8;white-space:nowrap}
+
+.tars{width:100%;box-sizing:border-box;font:inherit;font-size:22px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#tar.bg{display:block}
+
+/* 受付の画面：1枚に収める */
+.tic2 .tic{overflow:hidden;padding:6px 18px 8px;display:flex;flex-direction:column}
+.tic2 .stp{margin:8px 0 5px;flex:none}
+.tic2 .trow{display:flex;align-items:center;gap:12px;margin:6px 0}.tic2 .trow .stp{margin:0;width:6.4em;flex:none}.tic2 .trow>:last-child{flex:1;min-width:0}
+.tic2 .tmr{display:flex;align-items:center;gap:10px}.tic2 .tmr small{color:var(--sub);font-size:13px}.tic2 .tmr select{font-size:20px;padding:6px 10px}
+.tic2 .bg.nn{grid-template-columns:repeat(6,1fr);gap:5px}.tic2 .bg.nn button{min-height:40px;padding:5px 2px;font-size:15px}
+.tic2 .chs{min-height:36px;margin-bottom:5px}.tic2 .chs button{padding:5px 12px;font-size:15px}
+.tic2 #dcetc{margin-top:5px}
+.tic2 .bg.ar{max-height:none;display:block;padding:0}.tic2 .tars{font-size:20px;padding:10px 14px}
+.tic2 .stp .tbq{flex:1;margin:0 0 0 8px;font-size:16px;padding:8px 10px;font-weight:400}
+.tic2 #dccand{flex:1;min-height:150px;display:flex;flex-direction:column}.tic2 #dccand .cl{flex:1;min-height:0;overflow:auto}
+.tic2 .bg.vn,.tic2 .bg.ot{grid-template-columns:1fr 1fr;margin:0}.tic2 .bg.vn button,.tic2 .bg.ot button{min-height:44px;font-size:17px}
+.tic2 input[name=place],.tic2 input[name=biko]{font-size:16px;padding:9px 12px}
+.tic2 #dcfr{margin-top:6px}
+
+.tic2 .bg.nn button{min-height:52px;font-size:16px}.tic2 .bg.nn{gap:7px}
+
+.tic2 #dccand.one{flex:none;min-height:0;background:#fbf3e4;border-color:var(--brown)}
+.one1{display:flex;align-items:center;gap:12px;padding:14px 16px}.one1>div{flex:1;min-width:0}.one1 b{font-size:26px}.one1 small{display:block;font-size:15px;color:var(--sub);margin-top:2px}
+.one1 .sd{font-style:normal;font-size:12px;background:#f3e3b9;color:#6e5413;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.one1 button{flex:none;font:inherit;font-size:16px;padding:12px 18px;border-radius:12px;border:1px solid var(--red);background:#fff;color:var(--red)}
 </style></head><body>
 <header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 見本</span></header>
 <div id="chip" class="chip"></div>
@@ -2412,7 +2441,7 @@ function tbCalHTML() {
 }
 function tbView() {
   const t = dcToday(), isT = TB.s === t;
-  return `<div class="tbar"><div class="tn">法事受付</div><div class="nav"></div><div id="chip" class="chip"></div></div>
+  return `<div class="tbar"><div class="tn">法事受付</div><span class="tver">${esc(document.querySelector('header .ver')?.textContent || '')}</span><div class="nav"></div><div id="chip" class="chip"></div></div>
   <div class="tlay">${tbCalHTML()}<div class="tdy">
     <div class="tdn"><button class="nb" data-mv="-1">‹ 前の日</button><button class="nb tback${isT ? ' on' : ''}" id="tbt">${isT ? '今日の帳簿です' : '今日の帳簿へ戻る'}</button><button class="nb" data-mv="1">次の日 ›</button></div>
     ${tbDay(TB.s)}</div></div>`;
@@ -2461,22 +2490,23 @@ function dcOpenY(s, id, slot, row) {
   const o = o0 ? JSON.parse(JSON.stringify(o0)) : { slot: q.s, row: q.r, time: dcTm(s, null, q.s, q.r), nen: [], etc: '', mid: null, name: '', tel: '', bcode: '', venue: '自宅', place: '', otoki: '', who: '', biko: '', status: '受付' };
   if (o.mid && !o.bcode) o.bcode = dcHouse(o)?.bnum || '';
   let showAll = false, arOpen = !o.bcode;
-  const F = dcDlg(`<div class="ti"><div class="tih"><h2>${ed ? '受付を直す' : '法事を受け付ける'}<b>${dcJd(s)}</b></h2>${ed || TBP() ? '' : `<button type="button" class="nb x" id="dctrb">消した予定を戻す（${dcTrashList().length}件）</button>`}<button type="button" class="nb x" id="dcx">閉じる</button></div>
+  const qq = DC_ROWS.find(x => x.s === o.slot && x.r === o.row) || { n: 1 };
+  const F = dcDlg(`<div class="ti tic2"><div class="tih"><h2>${ed ? '受付を直す' : '法事を受け付ける'}<b>${dcJd(s)}　${esc(o.slot)}${qq.n > 1 ? `（${o.row + 1}件目）` : ''}</b></h2>${ed || TBP() ? '' : `<button type="button" class="nb x" id="dctrb">消した予定を戻す（${dcTrashList().length}件）</button>`}<button type="button" class="nb x" id="dcx">閉じる</button></div>
   <div class="tis"><div class="tic">
-    <div class="stp"><span>1</span>時間</div><div class="bg sl" id="tsl"></div>
-    <div class="tmr">開始時刻を変えるとき（枠と違うときだけ）${dcTime('time', o.time)}</div>
+    <div id="tsl" hidden></div>
+    <div class="trow"><div class="stp"><span>1</span>開始時刻</div><div class="tmr">${dcTime('time', o.time || dcTm(s, null, o.slot, o.row))}<small>「--」のままなら枠の時刻（${esc(dcHm(dcTm(s, null, o.slot, 0)) || o.slot)}）</small></div></div>
     <div class="stp"><span>2</span>年忌など<small>5つまで。二人分なら2回押す</small></div>
     <div class="chs" id="dcns"></div><div class="bg nn" id="dcnp">${HOJI_NEN.map(n => `<button type="button" data-n="${escA(n)}">${esc(dcShort(n))}</button>`).join('')}</div>
     <input name="etc" id="dcetc" value="${escA(o.etc)}" placeholder="「その他」の内容（お墓の開眼法要など）">
-    <div class="stp"><span>3</span>地区<small>選ばなくても、年忌に当たる家は出ます</small></div><div class="bg ar" id="tar"></div>
+    <div class="trow"><div class="stp"><span>3</span>地区</div><div class="bg ar" id="tar"></div></div>
   </div><div class="tic">
-    <div class="stp"><span>4</span>家</div><input id="tbq" class="tbq" placeholder="名前で探す（前の代表者の名前・ふりがなでも）" autocomplete="off"><div id="dccand"></div>
+    <div class="stp"><span>4</span>家<input id="tbq" class="tbq" placeholder="名前で探す（前の代表者・ふりがなでも）" autocomplete="off"></div><div id="dccand"></div>
     <div id="dcfr" class="g2"><label>氏名<input name="name" value="${escA(o.name)}"></label><label>電話番号<input name="tel" type="tel" value="${escA(o.tel)}"></label></div>
-    <div class="stp"><span>5</span>会場</div><div class="bg vn" id="dcvn">${DC_VENUE.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div>
+    <div class="trow"><div class="stp"><span>5</span>会場</div><div class="bg vn" id="dcvn">${DC_VENUE.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>
     <input name="place" value="${escA(o.place)}" placeholder="会場の補足（墓地・納骨堂など、必要なときだけ）">
-    <div class="stp"><span>6</span>担当</div><div class="bg sf" id="tst"></div>
-    <div class="stp"><span>7</span>お斎</div><div class="bg ot" id="tot"></div>
-    <label class="bk">備考<input name="biko" value="${escA(o.biko)}" placeholder="駐車場・お仏壇の場所など"></label>
+    <div class="trow"><div class="stp"><span>6</span>お斎</div><div class="bg ot" id="tot"></div></div>
+    <div id="tst" hidden></div>
+    <div class="trow"><div class="stp"><span>7</span>備考</div><input name="biko" value="${escA(o.biko)}" placeholder="駐車場・お仏壇の場所など"></div>
   </div></div>
   <div class="tif"><div class="dcw" id="dcwn"></div>${ed ? '<button type="button" class="nb dl" id="dcdel">消す</button>' : ''}<button type="submit" class="sv">${ed ? '直して保存' : 'この内容で受け付ける'}</button></div></div>`);
   if ($('#dctrb')) $('#dctrb').onclick = () => dcOpenTrash();
@@ -2487,12 +2517,10 @@ function dcOpenY(s, id, slot, row) {
       return `<button type="button" data-k="${escA(q.s + '|' + q.r)}" class="${q.c}${g ? ' g' : ''}${u ? ' u' : ''}" ${u ? 'disabled' : ''}><b>${esc(q.s)}</b><small>${u ? esc(dcHInfo(u).name) : q.n > 1 ? q.r + 1 + '件目' : g ? '灰色' : '空き'}</small></button>`; }).join('');
     on($('#tsl'), 'k', o.slot + '|' + o.row);
   }
-  function areas() {
-    const L = areasLive(), cur = DB.areas.find(a => String(a.code) === String(o.bcode));
-    $('#tar').classList.toggle('shut', !arOpen);
-    $('#tar').innerHTML = arOpen ? [['', 'すべて'], ...L.map(a => [a.code, a.name])].map(([c, n]) => `<button type="button" data-a="${escA(c)}">${esc(n)}</button>`).join('')
-      : `<button type="button" class="on" data-open="1">${esc(cur ? cur.name : 'すべて')}</button><button type="button" class="chg" data-open="1">地区を変える</button>`;
-    if (arOpen) on($('#tar'), 'a', o.bcode || '');
+  function areas() {   // 地区は大きなドロップダウン1つ
+    const L = areasLive();
+    $('#tar').innerHTML = `<select id="tarsel" class="tars" aria-label="地区">${[['', 'すべての地区'], ...L.map(a => [a.code, `${a.code}　${a.name}`])].map(([c, n]) => `<option value="${escA(c)}"${String(c) === String(o.bcode || '') ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+    $('#tarsel').onchange = e => { o.bcode = e.target.value; showAll = false; cands(); };
   }
   function chips() {
     $('#dcns').innerHTML = o.nen.map((n, i) => `<button type="button" data-i="${i}">${esc(dcShort(n))}<i>×</i></button>`).join('') || '<span class="note">下のボタンから選んでください</span>';
@@ -2500,8 +2528,14 @@ function dcOpenY(s, id, slot, row) {
     $$('#dcnp button').forEach(b => b.disabled = o.nen.length >= HOJI_MAX); cands();
   }
   const pick = (m, sub) => `<button type="button" class="hr${o.mid === m.id ? ' on' : ''}" data-mid="${m.id}"><b>${esc(m.name)}${tbPrev(m).length ? `<em class="pv">（前：${tbPrev(m).map(esc).join('・')}）</em>` : ''}</b><small>${esc(areaName(m.bnum) || m.bname || '')}　${esc(firstPhone(m))}${isSodai(m) ? '　<i class="sd">総代</i>' : ''}</small>${sub ? `<span>${sub}</span>` : ''}</button>`;
-  let qy = '';
+  let qy = '', repick = false;
   function cands() {
+    const el0 = $('#dccand');
+    if (o.mid > 0 && !repick && !qy) {   // 家が決まったら、その家だけを大きく出す
+      const m = dcHouse(o); if (m) { el0.classList.add('one');
+        el0.innerHTML = `<div class="one1"><div><b>${esc(m.name)}</b>${isSodai(m) ? '<i class="sd">総代</i>' : ''}<small>${esc(areaName(m.bnum) || m.bname || '')}　${esc(firstPhone(m))}${tbPrev(m).length ? `　（前：${tbPrev(m).map(esc).join('・')}）` : ''}</small></div><button type="button" id="dcrepick">家を選び直す</button></div>`;
+        $('#dcfr').hidden = true; chk(); return; } }
+    el0.classList.remove('one');
     const C = dcCands(s, o.nen, o.bcode), el = $('#dccand'); let h = '';
     const nq = norm(qy);
     if (nq) { const L = DB.monto.filter(m => m.valid && !m.old && [m.name, m.kana, ...tbPrev(m)].some(v => norm(v || '').includes(nq))).slice(0, 30);
@@ -2521,7 +2555,8 @@ function dcOpenY(s, id, slot, row) {
   function staffB() {
     $('#tst').innerHTML = [['', '未定', ''], ...staffFor('h', o.who).map(t => [t.id, t.name, dcFill(t.id)])].map(([v, n, c]) => `<button type="button" data-w="${escA(v)}" style="${c ? `--c:${c}` : ''}">${esc(n)}</button>`).join('');
     on($('#tst'), 'w', o.who);
-    $('#tot').innerHTML = DC_OTOKI.map(([v, n]) => `<button type="button" data-o="${escA(v)}">${esc(n)}</button>`).join(''); on($('#tot'), 'o', o.otoki);
+    const OT = [['', 'なし'], ['○', '依頼あり'], ...DC_OTOKI.filter(([v]) => v && v !== '○' && v === o.otoki)];
+    $('#tot').innerHTML = OT.map(([v, n]) => `<button type="button" data-o="${escA(v)}">${esc(n)}</button>`).join(''); on($('#tot'), 'o', o.otoki);
   }
   function chk() {
     const a = o.slot, r = o.row, w = [];
@@ -2539,8 +2574,6 @@ function dcOpenY(s, id, slot, row) {
     if (tw && !o0) { tw.outerHTML = dcTime('time', t); } slots(); chk(); };
   $('#dcnp').onclick = e => { const n = e.target.closest('[data-n]')?.dataset.n; if (n && o.nen.length < HOJI_MAX) { o.nen.push(n); chips(); } };
   $('#dcns').onclick = e => { const i = e.target.closest('[data-i]')?.dataset.i; if (i != null) { o.nen.splice(+i, 1); chips(); } };
-  $('#tar').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.open) { arOpen = true; return areas(); }
-    o.bcode = b.dataset.a; arOpen = !o.bcode; showAll = false; areas(); cands(); };
   $('#dcvn').onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) { o.venue = v; on($('#dcvn'), 'v', v); } };
   $('#tst').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { o.who = b.dataset.w; on($('#tst'), 'w', o.who); chk(); } };
   $('#tot').onclick = e => { const b = e.target.closest('[data-o]'); if (b) { o.otoki = b.dataset.o; on($('#tot'), 'o', o.otoki); } };
@@ -2548,7 +2581,8 @@ function dcOpenY(s, id, slot, row) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'dcall') { showAll = true; return cands(); } if (b.id === 'dcfit') { showAll = false; return cands(); }
     if (b.id === 'dcout') { o.mid = o.mid === 0 ? null : 0; return cands(); }
-    if (b.dataset.mid) { o.mid = Number(b.dataset.mid); const m = dcHouse(o); if (m && !o.bcode) { o.bcode = String(m.bnum); arOpen = false; areas(); } cands(); }
+    if (b.id === 'dcrepick') { repick = true; return cands(); }
+    if (b.dataset.mid) { o.mid = Number(b.dataset.mid); repick = false; qy = ''; if ($('#tbq')) $('#tbq').value = ''; const m = dcHouse(o); if (m && !o.bcode) { o.bcode = String(m.bnum); areas(); } cands(); }
   };
   F.oninput = e => { if (e.target.id === 'tbq') { qy = e.target.value.trim(); return cands(); } chk(); };
   slots(); chips(); areas(); on($('#dcvn'), 'v', o.venue); staffB();
