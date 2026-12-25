@@ -1366,7 +1366,7 @@ function viewDc(s) {
   <h2>葬儀・通夜・法座</h2><div class="card">${T.length ? T.map(o => `<button class="dcrw" data-g="${escA(o.id)}"><div class="dct">${esc(dcHm(o.time) || '時刻未定')}</div><div class="dcb"><b>${esc(o.kind)}</b>${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}<br><small>${esc([o.place, o.name, o.area].filter(Boolean).join('　'))}</small></div><div class="dcw2">${(o.whos || []).map(id => dcStaffMark(id)).join('<br>') || '<span class="note">未定</span>'}</div></button>`).join('') : '<p class="note pad">ありません。</p>'}</div>
   <h2>法事（${dcLive(s).length}件）</h2><div class="card">${DC_ROWS.map(rowHTML).join('')}</div>
   ${d.yotei.some(o => o.status === '取消') ? `<h2>取り消した受付</h2><div class="card">${d.yotei.filter(o => o.status === '取消').map(o => `<button class="dcrw" data-e="${o.id}"><div class="dct">${esc(o.slot)}</div><div class="dcb"><s>${esc(dcHInfo(o).name)}</s></div></button>`).join('')}</div>` : ''}
-  <h2>備考・休み</h2><div class="card pad">${d.memo ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(d.memo)}</p>` : ''}<div>本日の休み又は不在：${(d.yasumi || []).map(id => dcWhoDot(id)).join(' ') || 'なし'}</div>
+  <h2>備考・休み・不在</h2><div class="card pad">${d.memo ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(d.memo)}</p>` : ''}<div>本日の休み又は不在：${(d.yasumi || []).map(id => dcWhoDot(id)).join(' ') || 'なし'}</div>
   ${YK() ? '' : `<button class="btn sub" id="dcmemo">備考を書く</button><button class="btn sub" id="dcyas">${mo}月の休み・不在を登録</button>`}</div>
   ${YK() || !dcTrashList().length ? '' : `<button class="btn sub" id="dctr">消した予定を戻す（${dcTrashList().length}件）</button>`}
   <p class="note center">印刷はPCから行います。左右にスワイプすると、前の日・次の日に移ります。</p>`;

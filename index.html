@@ -187,7 +187,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 .dctrl{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.dctr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}.dctr>div{flex:1}.dctr small{color:var(--sub)}.dctr.new{background:#fff6e0}.dctr button{border:0;border-radius:9px;background:var(--red);color:#fff;padding:8px 14px;font-weight:600}
 .dcduty .dcdl,.dcrep .dcdl{display:block;color:inherit;text-decoration:none;padding:4px 0}.dcduty .dcdl+.dcdl{border-top:1px dashed #d8c9a8;margin-top:4px;padding-top:6px}.dcduty .dcdl b,.dcrep .dcdl b{text-decoration:underline;text-underline-offset:3px}.dcduty .dcdl span{display:block;font-size:.92em;padding-left:1em}.dcduty .dcdl span::before{content:'・'}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-1607</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-1631</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -839,7 +839,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.25-1607';
+const M_BUILD = '2026.12.25-1631';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -899,7 +899,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.25-1607　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.25-1631　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -920,7 +920,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-1607）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-1631）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -966,7 +966,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-1607　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-1631　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1345,7 +1345,7 @@ function viewDc(s) {
   <h2>葬儀・通夜・法座</h2><div class="card">${T.length ? T.map(o => `<button class="dcrw" data-g="${escA(o.id)}"><div class="dct">${esc(dcHm(o.time) || '時刻未定')}</div><div class="dcb"><b>${esc(o.kind)}</b>${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}<br><small>${esc([o.place, o.name, o.area].filter(Boolean).join('　'))}</small></div><div class="dcw2">${(o.whos || []).map(id => dcStaffMark(id)).join('<br>') || '<span class="note">未定</span>'}</div></button>`).join('') : '<p class="note pad">ありません。</p>'}</div>
   <h2>法事（${dcLive(s).length}件）</h2><div class="card">${DC_ROWS.map(rowHTML).join('')}</div>
   ${d.yotei.some(o => o.status === '取消') ? `<h2>取り消した受付</h2><div class="card">${d.yotei.filter(o => o.status === '取消').map(o => `<button class="dcrw" data-e="${o.id}"><div class="dct">${esc(o.slot)}</div><div class="dcb"><s>${esc(dcHInfo(o).name)}</s></div></button>`).join('')}</div>` : ''}
-  <h2>備考・休み</h2><div class="card pad">${d.memo ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(d.memo)}</p>` : ''}<div>本日の休み又は不在：${(d.yasumi || []).map(id => dcWhoDot(id)).join(' ') || 'なし'}</div>
+  <h2>備考・休み・不在</h2><div class="card pad">${d.memo ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(d.memo)}</p>` : ''}<div>本日の休み又は不在：${(d.yasumi || []).map(id => dcWhoDot(id)).join(' ') || 'なし'}</div>
   ${YK() ? '' : `<button class="btn sub" id="dcmemo">備考を書く</button><button class="btn sub" id="dcyas">${mo}月の休み・不在を登録</button>`}</div>
   ${YK() || !dcTrashList().length ? '' : `<button class="btn sub" id="dctr">消した予定を戻す（${dcTrashList().length}件）</button>`}
   <p class="note center">印刷はPCから行います。左右にスワイプすると、前の日・次の日に移ります。</p>`;
