@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3a2e28">
 <link rel="apple-touch-icon" href="icon-180.png">
-
+<link rel="manifest" href="tab.webmanifest">
 <title>法事受付</title>
 <style>
 
@@ -382,8 +382,24 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .one1{display:flex;align-items:center;gap:12px;padding:14px 16px}.one1>div{flex:1;min-width:0}.one1 b{font-size:26px}.one1 small{display:block;font-size:15px;color:var(--sub);margin-top:2px}
 .one1 .sd{font-style:normal;font-size:12px;background:#f3e3b9;color:#6e5413;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:middle}
 .one1 button{flex:none;font:inherit;font-size:16px;padding:12px 18px;border-radius:12px;border:1px solid var(--red);background:#fff;color:var(--red)}
+
+/* 帳簿の枠をスリムに（下の枠まで見えるように） */
+.tsl{padding:3px 10px;gap:8px}.tsl>.tt{width:74px;font-size:17px;border-radius:9px}
+.tcl{gap:6px}
+.tr.tc{min-height:52px;padding:4px 10px;gap:0;border-radius:9px}
+.tr.tc .l1{display:flex;align-items:baseline;gap:10px;max-width:calc(100% - 70px);white-space:nowrap;overflow:hidden}
+.tr.tc .nn{font-size:15px}.tr.tc .ar{font-size:13px;overflow:hidden;text-overflow:ellipsis}.tr.tc .nm{font-size:20px;line-height:1.2}
+.tr.tc .wh{bottom:5px}.tr.tc.e .pl{font-size:15px}.tr.tc .gl{font-size:13px}
+.tsl{padding:2px 10px}.tr.tc{min-height:47px;padding:3px 10px}.tsl>.tt{font-size:16px;line-height:1.05}
+.dy .sh{margin-top:4px!important;margin-bottom:2px!important}.tops .tr{min-height:40px;padding-top:2px;padding-bottom:2px}
+
+/* 葬儀・通夜・法座も2つずつ横並び */
+.tops.g2c{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:3px 10px 5px}
+.tops.g2c .tr{border:1px solid var(--line);border-radius:9px;min-height:50px;padding:4px 8px;gap:8px}
+.tops.g2c .tr .tt{width:62px;font-size:15px}.tops.g2c .tr .tb b{font-size:18px}.tops.g2c .tr .tb span{font-size:13px}
+.tops.g2c .tr .tw{min-width:0;max-width:46%}.tops.g2c .tr .tw .pw{font-size:12px;padding:1px 6px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-2102</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.25-2113</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1035,7 +1051,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.25-2102';
+const M_BUILD = '2026.12.25-2113';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1095,7 +1111,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.25-2102　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.25-2113　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -1116,7 +1132,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-2102）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.25-2113）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1162,7 +1178,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-2102　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.25-2113　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -2390,15 +2406,14 @@ function tbDay(s) {
     const h = dcHInfo(o), past = s < dcToday(), t = dcHm(o.time);
     const st = o._pend ? '<i class="pd">取り込み待ち</i>' : o.status === '伺った' || o.hojiId ? '<i class="ok">報告済み</i>' : past ? '<i class="ng">報告まだ</i>' : '';
     return `<button class="tr tc f${span ? ' sp' : ''}" data-e="${o.id}" style="border-left-color:${dcFill(o.who) || '#cfc6b8'}">${t && t !== base ? `<small class="tm">${esc(t)}開始</small>` : ''}
-      <b class="nn">${dcNenText(o).map(esc).join('・').replace(/\n/g, '')}${st}</b><b class="nm">${esc(h.name)}${h.sodai ? '<i class="sd">総代</i>' : ''}</b>
-      <span class="ar">${esc([h.area, o.venue || '自宅'].filter(Boolean).join('／'))}${o.otoki === '○' ? '　お斎' : ''}</span>${o.who ? `<span class="wh">${tbWho(o.who)}</span>` : '<span class="wh"><em>担当未定</em></span>'}</button>`;
+      <span class="l1"><b class="nn">${dcNenText(o).map(esc).join('・').replace(/\n/g, '')}</b><span class="ar">${esc([h.area, o.venue || '自宅'].filter(Boolean).join('／'))}${o.otoki === '○' ? '　お斎' : ''}</span>${st}</span><b class="nm">${esc(h.name)}${h.sodai ? '<i class="sd">総代</i>' : ''}</b>${o.who ? `<span class="wh">${tbWho(o.who)}</span>` : '<span class="wh"><em>担当未定</em></span>'}</button>`;
   };
   const rows = DC_SLOT.map(([slot, c, n]) => `<div class="tsl"><div class="tt ${c}">${esc(dcHm(dcTm(s, null, slot, 0)) || slot).replace(' ', '<br>')}</div><div class="tcl">${Array.from({ length: n }, (_, r) => cell(slot, r, n === 1)).join('')}</div></div>`).join('');
   return `<section class="dy" data-day="${s}">
   <div class="dh ${dcCol(s)}"><div class="dd">${+s.slice(5, 7)}月${+s.slice(8)}日<small>（${DC_DOW[dcDt(s).getDay()]}）</small>${rel ? `<i class="rel">${rel}</i>` : ''}</div>
     <div class="ds">${esc(sub)}</div><div class="dn">法事 <b>${dcLive(s).length}</b> 件</div></div>
   <div class="sh"><span>葬儀・通夜・法座</span>${TBP() ? '' : `<button class="ad" data-ag="${s}">＋ 入れる</button>`}</div>
-  <div class="tops">${tops || '<p class="none">ありません</p>'}</div>
+  <div class="tops${T.length ? ' g2c' : ''}">${tops || '<p class="none">ありません</p>'}</div>
   <div class="sh"><span>法事</span></div>
   <div class="slots">${rows}</div>
   <div class="ft"><button class="memo" ${TBP() ? '' : `data-memo="${s}"`}>${d.memo ? '<b>備考</b>' + esc(d.memo).replace(/\n/g, '　') : TBP() ? '<b>備考</b>なし' : '＋ 備考を書く'}</button>
