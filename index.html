@@ -89,6 +89,10 @@ nav.tab a.on{color:var(--red);font-weight:600}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translate(-50%,0);background:#3a2e28;color:#fff;border-radius:999px;padding:7px 16px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .15s}
 #ptr.on{opacity:.92}
 
+.day.dmd{min-width:54px;font-size:13px;line-height:1.15}.day.dmd b{font-size:19px;white-space:nowrap}
+
+.day.dmd{min-width:4.6em;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;text-align:left;letter-spacing:-.01em}
+
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
 .chip span{flex:1;min-width:0}
@@ -256,7 +260,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 
 .htop3{gap:6px 6px}.htop3>a:not(.hset):not(.hrep){padding:6px 8px}.htop3>a small{font-size:10.5px;margin-left:2px;letter-spacing:-.02em}.htop3 .hset,.htop3 .hrep{width:6em;font-size:13.5px}.htop3 .hlab{min-width:4.4em;padding:4px 6px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.26-1351</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.26-1410</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -908,7 +912,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.26-1351';
+const M_BUILD = '2026.12.26-1410';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -968,7 +972,7 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.26-1351　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.26-1410　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
 }
 function screenSetPasskey(err) {
@@ -989,7 +993,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.26-1351）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.26-1410）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1032,10 +1036,10 @@ function viewHome() {
   <h2>年忌（${NY}年${NM}月）</h2>
   <div class="seg">${[-1, 0, 1].map(o => `<button data-s="${o}" class="${homeSeg === o ? 'on' : ''}">${mlab(o)}</button>`).join('')}</div>
   <p class="note swh">左右にスワイプしても、先月・今月・来月を切り替えられます</p>
-  <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day"><b>${parseISO(o.k.death).d}</b>${NM}月</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
+  <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.26-1351　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.26-1410　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
