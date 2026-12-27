@@ -2403,7 +2403,7 @@ function dcDutyHTML() {   // この端末とひも付けた人の、今日・明
   // 担当した法事で、報告がまだのもの（昨日から3日分。それより前は担当者の名前で自動で記録される）
   const R = []; for (let i = 1; i <= DC_REP_DAYS; i++) { const x = dcAdd(dcToday(), -i); dcLive(x).filter(o => o.who === me.id && o.status !== '伺った' && !o.hojiId).forEach(o => R.push({ s: x, o })); }
   if (typeof M_BUILD !== 'undefined') {   // スマホ：1段目に「○○さんの担当　今日／明日」と「⚙ 設定」「法事報告 未提出」
-    const UR = []; for (let i = 1; i <= 30; i++) { const x = dcAdd(dcToday(), -i); dcLive(x).filter(o => o.status !== '伺った' && !o.hojiId && (!YK() || o.who === me.id)).forEach(o => UR.push({ s: x, id: o.id })); }   // 新しい順
+    const UR = []; for (let i = 1; i <= 30; i++) { const x = dcAdd(dcToday(), -i); dcLive(x).filter(o => o.status !== '伺った' && !o.hojiId && o.who === me.id).forEach(o => UR.push({ s: x, id: o.id })); }   // 新しい順。住職モード・役僧モードとも、自分が担当した法事だけ
     const cnt = x => { const g = dcTops(x).filter(o => (o.whos || []).includes(me.id)).length, y = dcLive(x).filter(o => o.who === me.id).length; return { g, y, n: g + y }; };
     const c0 = cnt(A[0].s), c1 = cnt(A[1].s), ln = (lab, d, c) => `<a href="#dc/${d}">${lab} <b>${c.n}</b>件<small>（葬儀等${c.g}件、法事${c.y}件）</small></a>`;
     return `<div class="htop3"><div class="hlab">${esc(me.name)}さん<br>の担当分</div>
