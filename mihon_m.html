@@ -125,6 +125,8 @@ p.phn a{font-weight:700}
 
 .dcpos{display:block;margin-top:6px;font-size:14px}
 
+.dcl .dcq{display:block;width:100%;margin:6px 0 2px;padding:10px 12px;font-size:16px;border:1px solid #d9cfbf;border-radius:10px;font-weight:400;box-sizing:border-box}
+
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
 .chip span{flex:1;min-width:0}
@@ -1859,7 +1861,7 @@ function dcOpenY(s, id, slot, row) {
   let q = o0 ? { s: o0.slot, r: o0.row } : slot ? { s: slot, r: row } : DC_ROWS.find(q => !dcGray(s, q.s, q.r) && !used(q.s, q.r)) || DC_ROWS.find(q => !used(q.s, q.r)) || DC_ROWS[0];
   const o = o0 ? JSON.parse(JSON.stringify(o0)) : { slot: q.s, row: q.r, time: dcTm(s, null, q.s, q.r), nen: [], etc: '', mid: null, kid: null, name: '', tel: '', bcode: '', venue: '自宅', place: '', otoki: '', who: '', biko: '', status: '受付' };
   if (o.mid && !o.bcode) o.bcode = dcHouse(o)?.bnum || '';
-  let showAll = false;
+  let showAll = false, qy = '';
   const F = dcDlg(`<h2>法事の受付　${dcJd(s)}</h2>
   <div class="dcg2"><label>時間の枠<select name="slot">${dcOpt(DC_ROWS.map(q => [q.s + '|' + q.r, q.s + (q.n > 1 ? `（${q.r + 1}件目）` : '') + (dcGray(s, q.s, q.r) ? ' 灰色' : '')]), o.slot + '|' + o.row)}</select></label>
   <div class="dctmw"><label>開始時刻（枠と違うときだけ）${dcTime('time', o.time)}</label>${ed ? '' : `<button type="button" class="sub small" id="dctrb">消した予定を<br>戻す（${dcTrashList().length}件）</button>`}</div></div>
@@ -1867,7 +1869,7 @@ function dcOpenY(s, id, slot, row) {
   <label id="dcetc">その他の内容<input name="etc" value="${escA(o.etc)}" placeholder="お墓の開眼法要など"></label>
   <div class="dcg2"><label>2. 地区<select name="bcode">${dcAreaOpts(o.bcode)}</select></label>
   <div><div class="dcl">会場</div><div class="seg" id="dcvn">${DC_VENUE.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div></div>
-  <div class="dcl">3. 家</div><div id="dccand"></div>
+  <div class="dcl">3. 家<input id="dcq" class="dcq" placeholder="名前で探す（今の代表・前の代表・故人・ふりがな）" autocomplete="off"></div><div id="dccand"></div>
   <div id="dcfr" class="dcg2"><label>氏名<input name="name" value="${escA(o.name)}"></label><label>電話番号<input name="tel" type="tel" value="${escA(o.tel)}"></label></div>
   <div class="dcg2"><label>担当<select name="who">${dcStaffOpts(o.who)}</select></label><label>お斎<select name="otoki">${dcOpt(DC_OTOKI, o.otoki)}</select></label></div>
   <div class="dcg2"><label>会場の補足（墓地・納骨堂など、必要なときだけ）<input name="place" value="${escA(o.place)}"></label><label>備考<input name="biko" value="${escA(o.biko)}"></label></div>
@@ -1884,8 +1886,16 @@ function dcOpenY(s, id, slot, row) {
   function cands() {
     o.bcode = val('bcode');
     const C = dcCands(s, o.nen, o.bcode), el = $('#dccand'); let h = '';
-    if (o.mid === 0) h = '<p class="note">門徒台帳にない家として受け付けます。下に氏名と電話番号を入れてください。</p>';
-    else if (!o.bcode && !(C && C.length)) h = '<p class="note">年忌を選び、地区を選ぶと、その日に当たる家が出ます。</p>';
+    const nq = norm(qy);
+    if (nq) {   // 年忌の日や年がずれているときのために、名前でも探せる（今の代表・前の代表・その家の故人・ふりがな）
+      const prevOf = m => m.prev || [...new Set((m.repHist || []).map(x => x.from).filter(Boolean))];
+      const kk = new Map(); for (const k of DB.kako) if (k.case != null && [k.zokumyo, k.kana].some(v => norm(v || '').includes(nq))) { const a = kk.get(k.case) || []; a.push(k); kk.set(k.case, a); }
+      const L = DB.monto.filter(m => m.valid && !m.old && ([m.name, m.kana, ...prevOf(m)].some(v => norm(v || '').includes(nq)) || kk.has(m.id))).slice(0, 30);
+      h = `<p class="note">「${esc(qy)}」で探した家（${L.length}軒${L.length >= 30 ? '・先頭30軒' : ''}）</p>` + L.map(m => { const pv = prevOf(m), ks = kk.get(m.id) || [];
+        return pickRow(m, [pv.length ? '前の代表：' + pv.map(esc).join('・') : '', ...ks.slice(0, 3).map(k => `故人：${esc(k.zokumyo || '')}${k.death ? '　' + wareki(k.death) + '没' : ''}`)].filter(Boolean).join('<br>')); }).join('');
+    }
+    else if (o.mid === 0) h = '<p class="note">門徒台帳にない家として受け付けます。下に氏名と電話番号を入れてください。</p>';
+    else if (!o.bcode && !(C && C.length)) h = '<p class="note">年忌を選び、地区を選ぶと、その日に当たる家が出ます。見つからないときは、上の欄に名前を入れて探せます。</p>';
     else {
       if (C && !showAll) h = C.length ? `<p class="note">${o.bcode ? 'この地区で' : 'すべての地区で'}、選んだ年忌に当たる家（${C.length}軒）</p>` + C.slice(0, 40).map(({ m, ks }) => pickRow(m, ks.map(({ k, hits }) => `${esc(k.zokumyo)}　${k.death ? wareki(k.death) : ''}没　${hits.map(dcShort).join('・')}`).join('<br>'))).join('')
         : `<p class="note">${o.bcode ? 'この地区には' : ''}選んだ年忌に当たる家がありません。</p>`;
@@ -1914,8 +1924,9 @@ function dcOpenY(s, id, slot, row) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'dcall') { showAll = true; return cands(); } if (b.id === 'dcfit') { showAll = false; return cands(); }
     if (b.id === 'dcout') { o.mid = o.mid === 0 ? null : 0; return cands(); }
-    if (b.dataset.mid) { o.mid = Number(b.dataset.mid); const m = dcHouse(o); if (m && !F.elements.bcode.value) F.elements.bcode.value = m.bnum; cands(); }
+    if (b.dataset.mid) { o.mid = Number(b.dataset.mid); qy = ''; $('#dcq').value = ''; const m = dcHouse(o); if (m && !F.elements.bcode.value) F.elements.bcode.value = m.bnum; cands(); }
   };
+  $('#dcq').oninput = e => { qy = e.target.value.trim(); cands(); };
   F.onchange = e => { if (e.target.name === 'bcode') { showAll = false; cands(); } else chk(); };
   chips(); venue();
   F.onsubmit = async e => {

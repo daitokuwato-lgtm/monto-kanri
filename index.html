@@ -125,6 +125,8 @@ p.phn a{font-weight:700}
 
 .dcpos{display:block;margin-top:6px;font-size:14px}
 
+.dcl .dcq{display:block;width:100%;margin:6px 0 2px;padding:10px 12px;font-size:16px;border:1px solid #d9cfbf;border-radius:10px;font-weight:400;box-sizing:border-box}
+
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
 .chip span{flex:1;min-width:0}
@@ -293,7 +295,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 
 .htop3{gap:6px 6px}.htop3>a:not(.hset):not(.hrep){padding:6px 8px}.htop3>a small{font-size:10.5px;margin-left:2px;letter-spacing:-.02em}.htop3 .hset,.htop3 .hrep{width:6em;font-size:13.5px}.htop3 .hlab{min-width:4.4em;padding:4px 6px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.28-0053</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.28-0136</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -945,7 +947,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.28-0053';
+const M_BUILD = '2026.12.28-0136';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1019,7 +1021,7 @@ function screenWelcome(err) {
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
   ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
-  <p class="note center">版 2026.12.28-0053　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.28-0136　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
   if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
@@ -1041,7 +1043,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.28-0053）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.28-0136）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1087,7 +1089,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.28-0053　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.28-0136　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1824,7 +1826,7 @@ function dcOpenY(s, id, slot, row) {
   let q = o0 ? { s: o0.slot, r: o0.row } : slot ? { s: slot, r: row } : DC_ROWS.find(q => !dcGray(s, q.s, q.r) && !used(q.s, q.r)) || DC_ROWS.find(q => !used(q.s, q.r)) || DC_ROWS[0];
   const o = o0 ? JSON.parse(JSON.stringify(o0)) : { slot: q.s, row: q.r, time: dcTm(s, null, q.s, q.r), nen: [], etc: '', mid: null, kid: null, name: '', tel: '', bcode: '', venue: '自宅', place: '', otoki: '', who: '', biko: '', status: '受付' };
   if (o.mid && !o.bcode) o.bcode = dcHouse(o)?.bnum || '';
-  let showAll = false;
+  let showAll = false, qy = '';
   const F = dcDlg(`<h2>法事の受付　${dcJd(s)}</h2>
   <div class="dcg2"><label>時間の枠<select name="slot">${dcOpt(DC_ROWS.map(q => [q.s + '|' + q.r, q.s + (q.n > 1 ? `（${q.r + 1}件目）` : '') + (dcGray(s, q.s, q.r) ? ' 灰色' : '')]), o.slot + '|' + o.row)}</select></label>
   <div class="dctmw"><label>開始時刻（枠と違うときだけ）${dcTime('time', o.time)}</label>${ed ? '' : `<button type="button" class="sub small" id="dctrb">消した予定を<br>戻す（${dcTrashList().length}件）</button>`}</div></div>
@@ -1832,7 +1834,7 @@ function dcOpenY(s, id, slot, row) {
   <label id="dcetc">その他の内容<input name="etc" value="${escA(o.etc)}" placeholder="お墓の開眼法要など"></label>
   <div class="dcg2"><label>2. 地区<select name="bcode">${dcAreaOpts(o.bcode)}</select></label>
   <div><div class="dcl">会場</div><div class="seg" id="dcvn">${DC_VENUE.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div></div>
-  <div class="dcl">3. 家</div><div id="dccand"></div>
+  <div class="dcl">3. 家<input id="dcq" class="dcq" placeholder="名前で探す（今の代表・前の代表・故人・ふりがな）" autocomplete="off"></div><div id="dccand"></div>
   <div id="dcfr" class="dcg2"><label>氏名<input name="name" value="${escA(o.name)}"></label><label>電話番号<input name="tel" type="tel" value="${escA(o.tel)}"></label></div>
   <div class="dcg2"><label>担当<select name="who">${dcStaffOpts(o.who)}</select></label><label>お斎<select name="otoki">${dcOpt(DC_OTOKI, o.otoki)}</select></label></div>
   <div class="dcg2"><label>会場の補足（墓地・納骨堂など、必要なときだけ）<input name="place" value="${escA(o.place)}"></label><label>備考<input name="biko" value="${escA(o.biko)}"></label></div>
@@ -1849,8 +1851,16 @@ function dcOpenY(s, id, slot, row) {
   function cands() {
     o.bcode = val('bcode');
     const C = dcCands(s, o.nen, o.bcode), el = $('#dccand'); let h = '';
-    if (o.mid === 0) h = '<p class="note">門徒台帳にない家として受け付けます。下に氏名と電話番号を入れてください。</p>';
-    else if (!o.bcode && !(C && C.length)) h = '<p class="note">年忌を選び、地区を選ぶと、その日に当たる家が出ます。</p>';
+    const nq = norm(qy);
+    if (nq) {   // 年忌の日や年がずれているときのために、名前でも探せる（今の代表・前の代表・その家の故人・ふりがな）
+      const prevOf = m => m.prev || [...new Set((m.repHist || []).map(x => x.from).filter(Boolean))];
+      const kk = new Map(); for (const k of DB.kako) if (k.case != null && [k.zokumyo, k.kana].some(v => norm(v || '').includes(nq))) { const a = kk.get(k.case) || []; a.push(k); kk.set(k.case, a); }
+      const L = DB.monto.filter(m => m.valid && !m.old && ([m.name, m.kana, ...prevOf(m)].some(v => norm(v || '').includes(nq)) || kk.has(m.id))).slice(0, 30);
+      h = `<p class="note">「${esc(qy)}」で探した家（${L.length}軒${L.length >= 30 ? '・先頭30軒' : ''}）</p>` + L.map(m => { const pv = prevOf(m), ks = kk.get(m.id) || [];
+        return pickRow(m, [pv.length ? '前の代表：' + pv.map(esc).join('・') : '', ...ks.slice(0, 3).map(k => `故人：${esc(k.zokumyo || '')}${k.death ? '　' + wareki(k.death) + '没' : ''}`)].filter(Boolean).join('<br>')); }).join('');
+    }
+    else if (o.mid === 0) h = '<p class="note">門徒台帳にない家として受け付けます。下に氏名と電話番号を入れてください。</p>';
+    else if (!o.bcode && !(C && C.length)) h = '<p class="note">年忌を選び、地区を選ぶと、その日に当たる家が出ます。見つからないときは、上の欄に名前を入れて探せます。</p>';
     else {
       if (C && !showAll) h = C.length ? `<p class="note">${o.bcode ? 'この地区で' : 'すべての地区で'}、選んだ年忌に当たる家（${C.length}軒）</p>` + C.slice(0, 40).map(({ m, ks }) => pickRow(m, ks.map(({ k, hits }) => `${esc(k.zokumyo)}　${k.death ? wareki(k.death) : ''}没　${hits.map(dcShort).join('・')}`).join('<br>'))).join('')
         : `<p class="note">${o.bcode ? 'この地区には' : ''}選んだ年忌に当たる家がありません。</p>`;
@@ -1879,8 +1889,9 @@ function dcOpenY(s, id, slot, row) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'dcall') { showAll = true; return cands(); } if (b.id === 'dcfit') { showAll = false; return cands(); }
     if (b.id === 'dcout') { o.mid = o.mid === 0 ? null : 0; return cands(); }
-    if (b.dataset.mid) { o.mid = Number(b.dataset.mid); const m = dcHouse(o); if (m && !F.elements.bcode.value) F.elements.bcode.value = m.bnum; cands(); }
+    if (b.dataset.mid) { o.mid = Number(b.dataset.mid); qy = ''; $('#dcq').value = ''; const m = dcHouse(o); if (m && !F.elements.bcode.value) F.elements.bcode.value = m.bnum; cands(); }
   };
+  $('#dcq').oninput = e => { qy = e.target.value.trim(); cands(); };
   F.onchange = e => { if (e.target.name === 'bcode') { showAll = false; cands(); } else chk(); };
   chips(); venue();
   F.onsubmit = async e => {
@@ -5367,7 +5378,7 @@ function ykSetHTML() {
   <div class="card pad"><h3>このスマホの登録を消す</h3><p class="note">スマホを替えるときは、新しいスマホを受付タブレットで登録してから、こちらを押してください。消したあとは、このスマホでは台帳を開けません。</p>
   ${n ? `<p class="warn">まだ届いていない記録が${n}件あります。電波のある所で送り終えてから消してください。</p>` : ''}
   <button class="btn danger" id="ykwp2">このスマホの鍵と写しを消す</button></div>
-  <p class="note center">版 2026.12.28-0053　<button class="link" id="upd">最新版を確かめる</button></p>`;
+  <p class="note center">版 2026.12.28-0136　<button class="link" id="upd">最新版を確かめる</button></p>`;
 }
 function ykSetBind() {
   if (ypvOn()) return ypvSetYkBind();
