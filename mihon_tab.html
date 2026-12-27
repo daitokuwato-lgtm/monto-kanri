@@ -119,6 +119,7 @@ p.phn a{font-weight:700}
 .ykp{text-align:center}.ykp h3{font-size:20px}.ykin{font-size:26px;width:80%;padding:10px;text-align:center;margin:8px 0}.ykp .btn{display:block;width:100%;margin:8px 0}.k3b{background:#b3121f!important}
 .ykok{font-size:70px;color:#2e8b4f;line-height:1}
 .ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
+.knew{display:block;text-align:center;margin:10px 0 4px}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -1418,9 +1419,9 @@ let kY = null, kQ = '';
 function viewKako() {
   const ys = [...new Set(DB.kako.filter(k => k.death).map(k => parseISO(k.death).y))].sort((a, b) => b - a);
   if (kY == null) kY = ys[0] || 0;
-  return `${YK() ? '' : '<a class="btn" href="#newk">＋ 新しく故人を登録（法名を付ける）</a>'}
-  <select id="ky">${ys.map(y => `<option value="${y}" ${y === kY ? 'selected' : ''}>${y}年（${warekiYear(y)}）${DB.kako.filter(k => k.death && parseISO(k.death).y === y).length}名</option>`).join('')}<option value="0" ${kY === 0 ? 'selected' : ''}>すべての年</option></select>
+  return `  <select id="ky">${ys.map(y => `<option value="${y}" ${y === kY ? 'selected' : ''}>${y}年（${warekiYear(y)}）${DB.kako.filter(k => k.death && parseISO(k.death).y === y).length}名</option>`).join('')}<option value="0" ${kY === 0 ? 'selected' : ''}>すべての年</option></select>
   <input class="inp" id="kq" style="margin-top:8px" placeholder="法名の字・俗名で絞り込む（例：妙 香）" value="${escA(kQ)}">
+  ${YK() ? '' : '<a class="btn knew" href="#newk">＋ 新しい故人を追加する（法名を付ける）</a>'}
   <p class="note swh">左右にスワイプすると、となりの年に移ります</p>
   <div class="card" style="margin-top:10px"><div id="kt"></div></div>
   <h2>よく使われている字（最近10年・院号と法名）</h2><div class="card"><div class="mini" id="freq"></div></div>`;
