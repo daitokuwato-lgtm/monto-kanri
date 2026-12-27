@@ -121,6 +121,7 @@ p.phn a{font-weight:700}
 .ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 .knew{display:block;text-align:center;margin:10px 0 4px}
 .gmdl{display:block;font-size:12px;color:var(--sub);margin:6px 2px 0;text-decoration:underline}
+.k4{color:#5b2a86}.kqb4{border-color:#5b2a86}.kqb4 .kqh b{background:#5b2a86}.tykwhy{display:flex;flex-direction:column;gap:10px;max-width:520px}.tykwhy h3{margin:0 0 4px}.tykwhy .tbig{text-align:left}.tykwhy .tdng{background:#b3121f;color:#fff}.alert.phurg{background:#fde8e4;border-color:#c0392b;color:#7a1a10}.phrk{margin-top:6px}.phrk ol{margin:6px 0 0 1.2em;padding:0;line-height:1.6}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -1417,6 +1418,7 @@ function viewKev(y, k) {
 
 // ---------- 設定 ----------
 function viewSet() {
+  if (YK()) return ykSetHTML();
   return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
   <div class="card pad"><h3>連携先</h3><p>Dropbox：${S.acct && S.acct.email ? `<b>${esc(S.acct.name)}</b><br><small>${esc(S.acct.email)}</small>` : S.acct && S.acct.err === 'scope' ? '<small>アカウント名を見る許可がまだありません。Dropboxの開発者の画面（App Console）で「account_info.read」にチェックを入れ、ロック画面の「はじめから設定し直す」でつなぎ直すと出ます。</small>' : '<small>確かめています（電波があるときに出ます）</small>'}</p>
   <p>Googleドライブ：${DB.settings.gbAcct ? `<b>${esc(DB.settings.gbAcct)}</b><small>（PCで入れたメモ）</small>` : '<small>未入力（PCの「データ」→「Googleドライブへの毎日の控え」で入力します）</small>'}</p></div>
@@ -1429,6 +1431,7 @@ function viewSet() {
   <button class="btn danger" id="wp">このiPhoneの鍵と控えを消す</button></div>`;
 }
 function bindSet() {
+  if (YK()) return ykSetBind();
   $('#sn').onclick = async () => { const n = prompt('このスマホの名前', S.me.name); if (!n) return; S.me.name = n.trim(); await kvPut('me', S.me); route(); };
   if (typeof mtBind === 'function') mtBind();
   if (typeof phBind === 'function') phBind(route);
@@ -2455,7 +2458,7 @@ function tbxCopy() {
   return { v: 1, at: new Date().toISOString(), by: (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S.me && S.me.name) || '', seq: DB.meta.seq || 0, houses, ev: tbxEvents(),
     daicho: { v: 1, days, pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b })) })), seq: D.seq || 0 },
     staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })), areas: DB.areas,
-    phones: (DB.settings.phones || []).map(p => ({ sid: p.sid, st: p.st })) };   // 登録の案内（確定か仮登録か）に使うだけ
+    phones: (DB.settings.phones || []).map(p => ({ id: p.id, sid: p.sid, st: p.st, p: p.st === 'ok' ? p.p : '' })) };   // 登録の案内（確定か仮登録か）と、鍵の配り直し（公開鍵だけ）に使う
 }
 // ---- 受付の取り込み ----
 let TXB = { by: TX_BY, dev: 'tablet' };   // だれの届けか（受付タブレット・役僧さんのスマホ）
@@ -2533,12 +2536,17 @@ function phCardHTML() {
   if (typeof YK === 'function' && YK()) return '';
   const S = staffList(), P = phList(), pend = P.filter(p => p.st === 'pend');
   const nm = id => (staffOf(id) || {}).name || '（名簿にない人）';
-  const row = p => `<div class="phr${p.st === 'pend' ? ' pend' : ''}"><div class="phi"><b>${esc(nm(p.sid))}</b>　${p.st === 'ok' ? '登録済み' : '<b class="warn-t">仮登録（許可待ち）</b>'}<br><small>${esc(p.model || 'スマホ')}・${esc((p.at || '').slice(0, 10))}に登録</small></div>
+  const row = p => `<div class="phr${p.st === 'pend' ? ' pend' : ''}"><div class="phi"><b>${esc(nm(p.sid))}</b>　${p.st === 'ok' ? '登録済み' : p.st === 'stop' ? `<b class="warn-t">止めました（${esc(YK_WHY[p.stopWhy] || '')}）</b>` : `<b class="warn-t">仮登録（許可待ち）</b>${p.why ? `<br><small>機種変の理由：${esc(YK_WHY[p.why] || '')}</small>` : ''}`}<br><small>${esc(p.model || 'スマホ')}・${esc((p.at || '').slice(0, 10))}に登録</small></div>
     <div class="phb">${p.st === 'pend' ? `<button type="button" class="small" data-pha="${escA(p.id)}">許可する</button><button type="button" class="sub small" data-phn="${escA(p.id)}">許可しない</button>` : `<button type="button" class="sub small" data-phd="${escA(p.id)}">外す</button>`}</div></div>`;
   const ng = S.filter(t => t.use && t.use.p === false).map(t => t.name);
   return `<div class="phcard"><h3>役僧さんのスマホ${pend.length ? `<span class="tag warn">許可待ち ${pend.length}件</span>` : ''}</h3>
-  ${P.length ? `<div class="phl">${[...pend, ...P.filter(p => p.st === 'ok')].map(row).join('')}</div>` : '<p class="note">まだ登録されたスマホはありません。受付タブレットの「携帯取り込みモード」で出すQRコードから登録します。</p>'}
-  <p class="note">1人に登録できるスマホは1台です。機種変更などで2台目の登録が来ると「仮登録」になり、ここで「許可する」を押すと確定します（前のスマホは外れます）。「外す」を押したスマホは、次の写しから中を読めなくなります。${ng.length ? `<br>スマホ登録を受け付けない人：${ng.map(esc).join('・')}（担当者名簿の「スマホ登録」のチェックで変えられます）` : ''}</p></div>`;
+  ${P.length ? `<div class="phl">${[...pend, ...P.filter(p => p.st === 'stop'), ...P.filter(p => p.st === 'ok')].map(row).join('')}</div>` : '<p class="note">まだ登録されたスマホはありません。受付タブレットの「携帯取り込みモード」で出すQRコードから登録します。</p>'}
+  <p class="note">1人に登録できるスマホは1台です。機種変更などで2台目の登録が来ると「仮登録」になり、ここで「許可する」を押すと確定します（前のスマホは外れます）。「外す」を押したスマホは、次の写しから中を読めなくなります。${ng.length ? `<br>スマホ登録を受け付けない人：${ng.map(esc).join('・')}（担当者名簿の「スマホ登録」のチェックで変えられます）` : ''}<br><details class="phrk"><summary>盗難・紛失のとき：箱の鍵を作り直す手順</summary><ol>
+  <li>ここで、そのスマホを「外す」（または機種変の届けで「止めました」になっていることを確かめる）</li>
+  <li>パソコンで Dropbox のサイトを開き、「設定」→「接続済みのアプリ」で、受付タブレットのアプリ（kousenji-uketsuke）の「接続を解除」を押す（古い箱の鍵がすべて使えなくなります）</li>
+  <li>受付タブレットで「最初からやり直す」を押し、つなぎ直す（数字の暗証番号も入れ直します）。○○寺PCかスマホのホームに「タブレットの鍵が変わりました」と出たら「許可する」を押す</li>
+  <li>住職のスマホの「設定」→「受付タブレットとのやりとり」も、つなぎ直す</li>
+  <li>役僧さんは、タブレットの「携帯取り込みモード」→「🔑 鍵の配り直し」のQRを、自分の門徒管理の「🔑 鍵を受け取り直す」で読む（名前・指紋の登録はやり直さなくて大丈夫です）</li></ol></details></p></div>`;
 }
 function phBind(after) {
   const go = async (msg, fn) => { const bk = JSON.stringify(DB.settings.phones || null); fn(); if (!DB.settings.phones.length) delete DB.settings.phones;
@@ -2546,27 +2554,33 @@ function phBind(after) {
   document.querySelectorAll('[data-pha]').forEach(b => b.onclick = () => { const p = phList().find(x => x.id === b.dataset.pha); if (!p) return;
     const old = phList().filter(x => x.sid === p.sid && x.st === 'ok');
     if (!confirm(`${(staffOf(p.sid) || {}).name}さんの新しいスマホを登録します。${old.length ? '\n前のスマホは外れ、使えなくなります。' : ''}\nよろしいですか？`)) return;
-    go('スマホの登録を許可しました', () => { DB.settings.phones = phList().filter(x => !(x.sid === p.sid && x.st === 'ok')); p.st = 'ok'; p.ok = new Date().toISOString(); }); });
+    go('スマホの登録を許可しました', () => { DB.settings.phones = phList().filter(x => !(x.sid === p.sid && (x.st === 'ok' || x.st === 'stop'))); p.st = 'ok'; p.ok = new Date().toISOString(); delete p.why; }); });
   document.querySelectorAll('[data-phn]').forEach(b => b.onclick = () => { if (!confirm('この仮登録を許可せずに消します。よろしいですか？')) return; go('仮登録を消しました', () => { DB.settings.phones = phList().filter(x => x.id !== b.dataset.phn); }); });
   document.querySelectorAll('[data-phd]').forEach(b => b.onclick = () => { const p = phList().find(x => x.id === b.dataset.phd);
     if (!p || !confirm(`${(staffOf(p.sid) || {}).name}さんのスマホを外します。\nこのスマホは、次の写しから中を読めなくなります。よろしいですか？`)) return;
     go('スマホを外しました', () => { DB.settings.phones = phList().filter(x => x.id !== p.id); }); });
 }
-function phHomeHTML() {   // ホームのお知らせ：許可待ち（押すと登録の画面へ）・新しく確定したスマホ
+function phHomeHTML() {   // ホームのお知らせ：至急・許可待ち（押すと登録の画面へ）・新しく確定したスマホ
   if (typeof YK === 'function' && YK()) return '';
-  const n = phList().filter(p => p.st === 'pend').length; if (!n) return phNewHTML();
-  return phNewHTML() + `<p class="alert phn"><a href="${typeof M_BUILD !== 'undefined' ? '#set' : '#data'}">役僧さんのスマホの仮登録が ${n}件あります。許可するか決めてください。</a></p>`;
+  const n = phList().filter(p => p.st === 'pend').length; if (!n) return phAlertHTML() + phNewHTML();
+  return phAlertHTML() + phNewHTML() + `<p class="alert phn"><a href="${typeof M_BUILD !== 'undefined' ? '#set' : '#data'}">役僧さんのスマホの仮登録が ${n}件あります。許可するか決めてください。</a></p>`;
 }
 
 // ---- 役僧さんのスマホの登録の届け（箱の「登録」フォルダ）を取り込む ----
 // 中身を確かめて DB.settings.phones に入れる。その人の確定ずみのスマホがなければ「確定」、あれば「仮登録」（住職の許可待ち）
 function tbxRegApply(rec) {
-  if (!rec || rec.v !== 1 || !/^p[\w-]{6,12}$/.test(rec.id || '') || !/^[\w-]{80,100}$/.test(rec.p || '') || !/^[\w-]{80,100}$/.test(rec.g || '')) return null;
+  if (!rec || !rec._ok || rec.v !== 1 || !/^p[\w-]{6,12}$/.test(rec.id || '') || !/^[\w-]{80,100}$/.test(rec.p || '') || !/^[\w-]{80,100}$/.test(rec.g || '')) return null;
   const st = staffOf(rec.sid); if (!st || !st.name || (st.use && st.use.p === false)) return null;
   const P = (DB.settings.phones ||= []);
   if (P.some(x => x.id === rec.id || x.p === rec.p)) return null;   // 同じスマホの届けが2回来たとき
   const e = { id: rec.id, sid: st.id, st: P.some(x => x.sid === st.id && x.st === 'ok') ? 'pend' : 'ok', at: String(rec.at || new Date().toISOString()).slice(0, 30), model: String(rec.model || '').slice(0, 60), p: rec.p, g: rec.g };
   if (e.st === 'ok') e.nw = 1;   // ホームで住職に知らせる（「確認しました」で消える）
+  const why = ['have', 'wiped', 'unwiped', 'lost'].includes(rec.why) ? rec.why : '';
+  if (e.st === 'pend' && why) e.why = why;
+  if (why === 'unwiped' || why === 'lost') {   // 初期化せずに処分・盗難・紛失：前の携帯をすぐ止める（次の写しから開けない・届けも受けない）
+    for (const x of P) if (x.sid === st.id && x.st === 'ok') { x.st = 'stop'; x.stopAt = e.at; x.stopWhy = why; }
+    (DB.meta.phAlerts ||= []).push({ at: e.at, sid: st.id, why });
+  }
   P.push(e); return e;
 }
 function phNewHTML() {   // ホームのお知らせ：新しく確定したスマホ
@@ -2575,7 +2589,7 @@ function phNewHTML() {   // ホームのお知らせ：新しく確定したス�
   return `<div class="alert phn"><a href="${typeof M_BUILD !== 'undefined' ? '#set' : '#data'}">役僧さんのスマホを登録しました：${L.map(p => esc((staffOf(p.sid) || {}).name || '')).join('・')}</a>
   <span class="dcbt2"><button type="button" class="sub" data-phok="1">確認しました</button></span></div>`;
 }
-function phNewBind() { document.querySelectorAll('[data-phok]').forEach(b => b.onclick = async () => { phList().forEach(p => delete p.nw); await save('確認しました'); route(); }); }
+function phNewBind() { phAlertBind(); document.querySelectorAll('[data-phok]').forEach(b => b.onclick = async () => { phList().forEach(p => delete p.nw); await save('確認しました'); route(); }); }
 
 // ===================== 役僧さんのスマホ（第3段）：鍵をかけた写しと、署名つきの届け =====================
 // 写しは2つ：予定.json（法事台帳・担当者・法事の記録。保存のたびに）と 家.json（門徒・過去帳。変わったときだけ）
@@ -2632,7 +2646,7 @@ async function ykWriteAll(write, force) {
 }
 // 署名を確かめる。確定したスマホの、正しい署名だけを通す（外したスマホ・仮登録のスマホの届けは受けない）
 async function tbxVerify(rec) {
-  if (!rec || !rec.pid) return 'tab';
+  if (!rec || !rec.pid) return (await tbxVerifyTab(rec, { v: rec && rec.v, at: rec && rec.at, dev: rec && rec.dev, ops: rec && rec.ops })) ? 'tab' : null;
   const p = (DB.settings.phones || []).find(x => x.id === rec.pid && x.st === 'ok'); if (!p || !p.g || !rec.sig) return null;
   try { const K = await crypto.subtle.importKey('raw', ykUnb(p.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, K, ykUnb(rec.sig), new TextEncoder().encode(JSON.stringify({ v: rec.v, at: rec.at, pid: rec.pid, ops: rec.ops })));
@@ -2655,6 +2669,50 @@ function ykApplyExtra(rec, p) {
     }
   }
   return n;
+}
+
+// ===================== 受付タブレットの鍵（タブレットの写しに鍵をかける・タブレットの届けに署名） =====================
+// タブレットは自分の鍵（ECDH・ECDSA）を作り、公開鍵を箱の「タブレット.json」に置く。○○寺PCか住職のスマホが、はじめて見たときに覚える（DB.settings.tabKey）
+// 覚えたあとは：タブレットの写しはその鍵でしか開けない形で書く／タブレットの届け・登録の届けは、その署名がないと受けない
+// 鍵が変わったら（タブレットを設定し直したとき）、住職が「許可する」を押すまで新しい鍵は使わない
+const YK_WHY = { have: '前の携帯が手元にある', wiped: '前の携帯は初期化して処分した', unwiped: '前の携帯は初期化せずに処分した', lost: '前の携帯は盗まれた・なくした' };
+async function tbxVerifyTab(rec, body) {
+  const T = DB.settings.tabKey; if (!T) return true;   // まだタブレットの鍵を覚えていない（前の版のタブレット）
+  if (!rec || !rec.tsig) return false;
+  try { const K = await crypto.subtle.importKey('raw', ykUnb(T.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, K, ykUnb(rec.tsig), new TextEncoder().encode(JSON.stringify(body))); } catch (e) { return false; }
+}
+async function tbxRegVerify(rec) { if (!rec) return null; const { tsig, ...body } = rec; rec._ok = await tbxVerifyTab(rec, body); return rec; }
+const tbxFp = k => (k || '').replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase();
+// 箱の「タブレット.json」を読んで覚える。変わっていたら候補として住職に知らせる。返り値：保存が要るか
+function tbxTabKeySeen(txt) {
+  let j; try { j = JSON.parse(txt); } catch (e) { return false; }
+  if (!j || !/^[\w-]{80,100}$/.test(j.e || '') || !/^[\w-]{80,100}$/.test(j.g || '')) return false;
+  const T = DB.settings.tabKey;
+  if (!T) { DB.settings.tabKey = { e: j.e, g: j.g, at: j.at || new Date().toISOString() }; DB.meta.tabKeyNew = 1; return true; }
+  if (T.e === j.e && T.g === j.g) { if (DB.settings.tabKeyCand) { delete DB.settings.tabKeyCand; return true; } return false; }
+  const C = DB.settings.tabKeyCand; if (C && C.e === j.e && C.g === j.g) return false;
+  DB.settings.tabKeyCand = { e: j.e, g: j.g, at: j.at || new Date().toISOString() }; return true;
+}
+async function tbxCopyText() {   // タブレットの写し：鍵を覚えていれば、タブレットだけが開ける形で書く
+  const C = tbxCopy(), T = DB.settings.tabKey;
+  return T ? ykSeal(C, [{ id: 'tab', p: T.e }]) : JSON.stringify(C);
+}
+function phAlertHTML() {   // 至急のお知らせ：前の携帯を止めた・タブレットの鍵が変わった
+  if (typeof YK === 'function' && YK()) return '';
+  const A = DB.meta.phAlerts || [], C = DB.settings.tabKeyCand, out = [];
+  for (const a of A) out.push(`<div class="alert phurg"><b>至急：${esc((staffOf(a.sid) || {}).name || '')}さんの前の携帯を止めました（${esc(YK_WHY[a.why] || '')}）。</b><br>前の携帯は、新しい写しを開けず、届けも受け付けません。ただ、前の携帯には古い写しと受付タブレットの箱の鍵が残っています。完全に止めるには「データ」→「役僧さんのスマホ」の「箱の鍵を作り直す手順」をご覧ください。
+    <span class="dcbt2"><button type="button" class="sub" data-phal="${escA(a.at)}">確認しました</button></span></div>`);
+  if (C) out.push(`<div class="alert phurg"><b>受付タブレットの鍵が変わりました（タブレットを設定し直しましたか？）</b><br>心当たりがあれば「許可する」を押してください。押すまで、タブレットは新しい予定の写しを開けず、タブレットからの受付も取り込みません。心当たりがなければ押さずに、受付タブレットを切り離してください。
+    <span class="dcbt2"><button type="button" data-tkok="1">許可する</button></span></div>`);
+  if (DB.meta.tabKeyNew) out.push(`<div class="alert phn">受付タブレットの鍵を覚えました（${esc(tbxFp(DB.settings.tabKey && DB.settings.tabKey.g))}）。これから、タブレットの写しには鍵をかけ、タブレットからの受付は署名を確かめて取り込みます。<span class="dcbt2"><button type="button" class="sub" data-tknew="1">確認しました</button></span></div>`);
+  return out.join('');
+}
+function phAlertBind() {
+  document.querySelectorAll('[data-phal]').forEach(b => b.onclick = async () => { DB.meta.phAlerts = (DB.meta.phAlerts || []).filter(a => a.at !== b.dataset.phal); if (!DB.meta.phAlerts.length) delete DB.meta.phAlerts; await save('確認しました'); route(); });
+  document.querySelectorAll('[data-tkok]').forEach(b => b.onclick = async () => { if (!confirm('受付タブレットの新しい鍵を許可します。タブレットを設定し直したのがご自分（またはお寺の方）なら「OK」を押してください。')) return;
+    DB.settings.tabKey = DB.settings.tabKeyCand; delete DB.settings.tabKeyCand; await save('受付タブレットの新しい鍵を許可しました'); route(); });
+  document.querySelectorAll('[data-tknew]').forEach(b => b.onclick = async () => { delete DB.meta.tabKeyNew; await save('確認しました'); route(); });
 }
 
 const CREST = '<img src="data:image/png;base64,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" alt="">';

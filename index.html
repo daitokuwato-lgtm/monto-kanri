@@ -121,6 +121,7 @@ p.phn a{font-weight:700}
 .ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 .knew{display:block;text-align:center;margin:10px 0 4px}
 .gmdl{display:block;font-size:12px;color:var(--sub);margin:6px 2px 0;text-decoration:underline}
+.k4{color:#5b2a86}.kqb4{border-color:#5b2a86}.kqb4 .kqh b{background:#5b2a86}.tykwhy{display:flex;flex-direction:column;gap:10px;max-width:520px}.tykwhy h3{margin:0 0 4px}.tykwhy .tbig{text-align:left}.tykwhy .tdng{background:#b3121f;color:#fff}.alert.phurg{background:#fde8e4;border-color:#c0392b;color:#7a1a10}.phrk{margin-top:6px}.phrk ol{margin:6px 0 0 1.2em;padding:0;line-height:1.6}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -289,7 +290,7 @@ table.info{width:100%;border-collapse:collapse;background:#fff;border-radius:10p
 
 .htop3{gap:6px 6px}.htop3>a:not(.hset):not(.hrep){padding:6px 8px}.htop3>a small{font-size:10.5px;margin-left:2px;letter-spacing:-.02em}.htop3 .hset,.htop3 .hrep{width:6em;font-size:13.5px}.htop3 .hlab{min-width:4.4em;padding:4px 6px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.27-1345</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.27-1454</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -941,7 +942,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.27-1345';
+const M_BUILD = '2026.12.27-1454';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1002,7 +1003,7 @@ function screenWelcome(err) {
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
   ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
-  <p class="note center">版 2026.12.27-1345　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.27-1454　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
   if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
@@ -1024,7 +1025,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.27-1345）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.27-1454）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1070,7 +1071,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.27-1345　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.27-1454　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1386,6 +1387,7 @@ function viewKev(y, k) {
 
 // ---------- 設定 ----------
 function viewSet() {
+  if (YK()) return ykSetHTML();
   return `<div class="card pad"><h3>このスマホ</h3><p>名前：<b>${escA(S.me.name)}</b>（PCの画面で「${escA(S.me.name)}で使用中」と出ます）</p><button class="btn sub" id="sn">名前を変える</button></div>
   <div class="card pad"><h3>連携先</h3><p>Dropbox：${S.acct && S.acct.email ? `<b>${esc(S.acct.name)}</b><br><small>${esc(S.acct.email)}</small>` : S.acct && S.acct.err === 'scope' ? '<small>アカウント名を見る許可がまだありません。Dropboxの開発者の画面（App Console）で「account_info.read」にチェックを入れ、ロック画面の「はじめから設定し直す」でつなぎ直すと出ます。</small>' : '<small>確かめています（電波があるときに出ます）</small>'}</p>
   <p>Googleドライブ：${DB.settings.gbAcct ? `<b>${esc(DB.settings.gbAcct)}</b><small>（PCで入れたメモ）</small>` : '<small>未入力（PCの「データ」→「Googleドライブへの毎日の控え」で入力します）</small>'}</p></div>
@@ -1398,6 +1400,7 @@ function viewSet() {
   <button class="btn danger" id="wp">このiPhoneの鍵と控えを消す</button></div>`;
 }
 function bindSet() {
+  if (YK()) return ykSetBind();
   $('#sn').onclick = async () => { const n = prompt('このスマホの名前', S.me.name); if (!n) return; S.me.name = n.trim(); await kvPut('me', S.me); route(); };
   if (typeof mtBind === 'function') mtBind();
   if (typeof phBind === 'function') phBind(route);
@@ -2424,7 +2427,7 @@ function tbxCopy() {
   return { v: 1, at: new Date().toISOString(), by: (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S.me && S.me.name) || '', seq: DB.meta.seq || 0, houses, ev: tbxEvents(),
     daicho: { v: 1, days, pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b })) })), seq: D.seq || 0 },
     staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })), areas: DB.areas,
-    phones: (DB.settings.phones || []).map(p => ({ sid: p.sid, st: p.st })) };   // 登録の案内（確定か仮登録か）に使うだけ
+    phones: (DB.settings.phones || []).map(p => ({ id: p.id, sid: p.sid, st: p.st, p: p.st === 'ok' ? p.p : '' })) };   // 登録の案内（確定か仮登録か）と、鍵の配り直し（公開鍵だけ）に使う
 }
 // ---- 受付の取り込み ----
 let TXB = { by: TX_BY, dev: 'tablet' };   // だれの届けか（受付タブレット・役僧さんのスマホ）
@@ -2502,12 +2505,17 @@ function phCardHTML() {
   if (typeof YK === 'function' && YK()) return '';
   const S = staffList(), P = phList(), pend = P.filter(p => p.st === 'pend');
   const nm = id => (staffOf(id) || {}).name || '（名簿にない人）';
-  const row = p => `<div class="phr${p.st === 'pend' ? ' pend' : ''}"><div class="phi"><b>${esc(nm(p.sid))}</b>　${p.st === 'ok' ? '登録済み' : '<b class="warn-t">仮登録（許可待ち）</b>'}<br><small>${esc(p.model || 'スマホ')}・${esc((p.at || '').slice(0, 10))}に登録</small></div>
+  const row = p => `<div class="phr${p.st === 'pend' ? ' pend' : ''}"><div class="phi"><b>${esc(nm(p.sid))}</b>　${p.st === 'ok' ? '登録済み' : p.st === 'stop' ? `<b class="warn-t">止めました（${esc(YK_WHY[p.stopWhy] || '')}）</b>` : `<b class="warn-t">仮登録（許可待ち）</b>${p.why ? `<br><small>機種変の理由：${esc(YK_WHY[p.why] || '')}</small>` : ''}`}<br><small>${esc(p.model || 'スマホ')}・${esc((p.at || '').slice(0, 10))}に登録</small></div>
     <div class="phb">${p.st === 'pend' ? `<button type="button" class="small" data-pha="${escA(p.id)}">許可する</button><button type="button" class="sub small" data-phn="${escA(p.id)}">許可しない</button>` : `<button type="button" class="sub small" data-phd="${escA(p.id)}">外す</button>`}</div></div>`;
   const ng = S.filter(t => t.use && t.use.p === false).map(t => t.name);
   return `<div class="phcard"><h3>役僧さんのスマホ${pend.length ? `<span class="tag warn">許可待ち ${pend.length}件</span>` : ''}</h3>
-  ${P.length ? `<div class="phl">${[...pend, ...P.filter(p => p.st === 'ok')].map(row).join('')}</div>` : '<p class="note">まだ登録されたスマホはありません。受付タブレットの「携帯取り込みモード」で出すQRコードから登録します。</p>'}
-  <p class="note">1人に登録できるスマホは1台です。機種変更などで2台目の登録が来ると「仮登録」になり、ここで「許可する」を押すと確定します（前のスマホは外れます）。「外す」を押したスマホは、次の写しから中を読めなくなります。${ng.length ? `<br>スマホ登録を受け付けない人：${ng.map(esc).join('・')}（担当者名簿の「スマホ登録」のチェックで変えられます）` : ''}</p></div>`;
+  ${P.length ? `<div class="phl">${[...pend, ...P.filter(p => p.st === 'stop'), ...P.filter(p => p.st === 'ok')].map(row).join('')}</div>` : '<p class="note">まだ登録されたスマホはありません。受付タブレットの「携帯取り込みモード」で出すQRコードから登録します。</p>'}
+  <p class="note">1人に登録できるスマホは1台です。機種変更などで2台目の登録が来ると「仮登録」になり、ここで「許可する」を押すと確定します（前のスマホは外れます）。「外す」を押したスマホは、次の写しから中を読めなくなります。${ng.length ? `<br>スマホ登録を受け付けない人：${ng.map(esc).join('・')}（担当者名簿の「スマホ登録」のチェックで変えられます）` : ''}<br><details class="phrk"><summary>盗難・紛失のとき：箱の鍵を作り直す手順</summary><ol>
+  <li>ここで、そのスマホを「外す」（または機種変の届けで「止めました」になっていることを確かめる）</li>
+  <li>パソコンで Dropbox のサイトを開き、「設定」→「接続済みのアプリ」で、受付タブレットのアプリ（kousenji-uketsuke）の「接続を解除」を押す（古い箱の鍵がすべて使えなくなります）</li>
+  <li>受付タブレットで「最初からやり直す」を押し、つなぎ直す（数字の暗証番号も入れ直します）。光泉寺PCかスマホのホームに「タブレットの鍵が変わりました」と出たら「許可する」を押す</li>
+  <li>住職のスマホの「設定」→「受付タブレットとのやりとり」も、つなぎ直す</li>
+  <li>役僧さんは、タブレットの「携帯取り込みモード」→「🔑 鍵の配り直し」のQRを、自分の門徒管理の「🔑 鍵を受け取り直す」で読む（名前・指紋の登録はやり直さなくて大丈夫です）</li></ol></details></p></div>`;
 }
 function phBind(after) {
   const go = async (msg, fn) => { const bk = JSON.stringify(DB.settings.phones || null); fn(); if (!DB.settings.phones.length) delete DB.settings.phones;
@@ -2515,27 +2523,33 @@ function phBind(after) {
   document.querySelectorAll('[data-pha]').forEach(b => b.onclick = () => { const p = phList().find(x => x.id === b.dataset.pha); if (!p) return;
     const old = phList().filter(x => x.sid === p.sid && x.st === 'ok');
     if (!confirm(`${(staffOf(p.sid) || {}).name}さんの新しいスマホを登録します。${old.length ? '\n前のスマホは外れ、使えなくなります。' : ''}\nよろしいですか？`)) return;
-    go('スマホの登録を許可しました', () => { DB.settings.phones = phList().filter(x => !(x.sid === p.sid && x.st === 'ok')); p.st = 'ok'; p.ok = new Date().toISOString(); }); });
+    go('スマホの登録を許可しました', () => { DB.settings.phones = phList().filter(x => !(x.sid === p.sid && (x.st === 'ok' || x.st === 'stop'))); p.st = 'ok'; p.ok = new Date().toISOString(); delete p.why; }); });
   document.querySelectorAll('[data-phn]').forEach(b => b.onclick = () => { if (!confirm('この仮登録を許可せずに消します。よろしいですか？')) return; go('仮登録を消しました', () => { DB.settings.phones = phList().filter(x => x.id !== b.dataset.phn); }); });
   document.querySelectorAll('[data-phd]').forEach(b => b.onclick = () => { const p = phList().find(x => x.id === b.dataset.phd);
     if (!p || !confirm(`${(staffOf(p.sid) || {}).name}さんのスマホを外します。\nこのスマホは、次の写しから中を読めなくなります。よろしいですか？`)) return;
     go('スマホを外しました', () => { DB.settings.phones = phList().filter(x => x.id !== p.id); }); });
 }
-function phHomeHTML() {   // ホームのお知らせ：許可待ち（押すと登録の画面へ）・新しく確定したスマホ
+function phHomeHTML() {   // ホームのお知らせ：至急・許可待ち（押すと登録の画面へ）・新しく確定したスマホ
   if (typeof YK === 'function' && YK()) return '';
-  const n = phList().filter(p => p.st === 'pend').length; if (!n) return phNewHTML();
-  return phNewHTML() + `<p class="alert phn"><a href="${typeof M_BUILD !== 'undefined' ? '#set' : '#data'}">役僧さんのスマホの仮登録が ${n}件あります。許可するか決めてください。</a></p>`;
+  const n = phList().filter(p => p.st === 'pend').length; if (!n) return phAlertHTML() + phNewHTML();
+  return phAlertHTML() + phNewHTML() + `<p class="alert phn"><a href="${typeof M_BUILD !== 'undefined' ? '#set' : '#data'}">役僧さんのスマホの仮登録が ${n}件あります。許可するか決めてください。</a></p>`;
 }
 
 // ---- 役僧さんのスマホの登録の届け（箱の「登録」フォルダ）を取り込む ----
 // 中身を確かめて DB.settings.phones に入れる。その人の確定ずみのスマホがなければ「確定」、あれば「仮登録」（住職の許可待ち）
 function tbxRegApply(rec) {
-  if (!rec || rec.v !== 1 || !/^p[\w-]{6,12}$/.test(rec.id || '') || !/^[\w-]{80,100}$/.test(rec.p || '') || !/^[\w-]{80,100}$/.test(rec.g || '')) return null;
+  if (!rec || !rec._ok || rec.v !== 1 || !/^p[\w-]{6,12}$/.test(rec.id || '') || !/^[\w-]{80,100}$/.test(rec.p || '') || !/^[\w-]{80,100}$/.test(rec.g || '')) return null;
   const st = staffOf(rec.sid); if (!st || !st.name || (st.use && st.use.p === false)) return null;
   const P = (DB.settings.phones ||= []);
   if (P.some(x => x.id === rec.id || x.p === rec.p)) return null;   // 同じスマホの届けが2回来たとき
   const e = { id: rec.id, sid: st.id, st: P.some(x => x.sid === st.id && x.st === 'ok') ? 'pend' : 'ok', at: String(rec.at || new Date().toISOString()).slice(0, 30), model: String(rec.model || '').slice(0, 60), p: rec.p, g: rec.g };
   if (e.st === 'ok') e.nw = 1;   // ホームで住職に知らせる（「確認しました」で消える）
+  const why = ['have', 'wiped', 'unwiped', 'lost'].includes(rec.why) ? rec.why : '';
+  if (e.st === 'pend' && why) e.why = why;
+  if (why === 'unwiped' || why === 'lost') {   // 初期化せずに処分・盗難・紛失：前の携帯をすぐ止める（次の写しから開けない・届けも受けない）
+    for (const x of P) if (x.sid === st.id && x.st === 'ok') { x.st = 'stop'; x.stopAt = e.at; x.stopWhy = why; }
+    (DB.meta.phAlerts ||= []).push({ at: e.at, sid: st.id, why });
+  }
   P.push(e); return e;
 }
 function phNewHTML() {   // ホームのお知らせ：新しく確定したスマホ
@@ -2544,7 +2558,7 @@ function phNewHTML() {   // ホームのお知らせ：新しく確定したス�
   return `<div class="alert phn"><a href="${typeof M_BUILD !== 'undefined' ? '#set' : '#data'}">役僧さんのスマホを登録しました：${L.map(p => esc((staffOf(p.sid) || {}).name || '')).join('・')}</a>
   <span class="dcbt2"><button type="button" class="sub" data-phok="1">確認しました</button></span></div>`;
 }
-function phNewBind() { document.querySelectorAll('[data-phok]').forEach(b => b.onclick = async () => { phList().forEach(p => delete p.nw); await save('確認しました'); route(); }); }
+function phNewBind() { phAlertBind(); document.querySelectorAll('[data-phok]').forEach(b => b.onclick = async () => { phList().forEach(p => delete p.nw); await save('確認しました'); route(); }); }
 
 // ===================== 役僧さんのスマホ（第3段）：鍵をかけた写しと、署名つきの届け =====================
 // 写しは2つ：予定.json（法事台帳・担当者・法事の記録。保存のたびに）と 家.json（門徒・過去帳。変わったときだけ）
@@ -2601,7 +2615,7 @@ async function ykWriteAll(write, force) {
 }
 // 署名を確かめる。確定したスマホの、正しい署名だけを通す（外したスマホ・仮登録のスマホの届けは受けない）
 async function tbxVerify(rec) {
-  if (!rec || !rec.pid) return 'tab';
+  if (!rec || !rec.pid) return (await tbxVerifyTab(rec, { v: rec && rec.v, at: rec && rec.at, dev: rec && rec.dev, ops: rec && rec.ops })) ? 'tab' : null;
   const p = (DB.settings.phones || []).find(x => x.id === rec.pid && x.st === 'ok'); if (!p || !p.g || !rec.sig) return null;
   try { const K = await crypto.subtle.importKey('raw', ykUnb(p.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, K, ykUnb(rec.sig), new TextEncoder().encode(JSON.stringify({ v: rec.v, at: rec.at, pid: rec.pid, ops: rec.ops })));
@@ -2624,6 +2638,50 @@ function ykApplyExtra(rec, p) {
     }
   }
   return n;
+}
+
+// ===================== 受付タブレットの鍵（タブレットの写しに鍵をかける・タブレットの届けに署名） =====================
+// タブレットは自分の鍵（ECDH・ECDSA）を作り、公開鍵を箱の「タブレット.json」に置く。光泉寺PCか住職のスマホが、はじめて見たときに覚える（DB.settings.tabKey）
+// 覚えたあとは：タブレットの写しはその鍵でしか開けない形で書く／タブレットの届け・登録の届けは、その署名がないと受けない
+// 鍵が変わったら（タブレットを設定し直したとき）、住職が「許可する」を押すまで新しい鍵は使わない
+const YK_WHY = { have: '前の携帯が手元にある', wiped: '前の携帯は初期化して処分した', unwiped: '前の携帯は初期化せずに処分した', lost: '前の携帯は盗まれた・なくした' };
+async function tbxVerifyTab(rec, body) {
+  const T = DB.settings.tabKey; if (!T) return true;   // まだタブレットの鍵を覚えていない（前の版のタブレット）
+  if (!rec || !rec.tsig) return false;
+  try { const K = await crypto.subtle.importKey('raw', ykUnb(T.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, K, ykUnb(rec.tsig), new TextEncoder().encode(JSON.stringify(body))); } catch (e) { return false; }
+}
+async function tbxRegVerify(rec) { if (!rec) return null; const { tsig, ...body } = rec; rec._ok = await tbxVerifyTab(rec, body); return rec; }
+const tbxFp = k => (k || '').replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase();
+// 箱の「タブレット.json」を読んで覚える。変わっていたら候補として住職に知らせる。返り値：保存が要るか
+function tbxTabKeySeen(txt) {
+  let j; try { j = JSON.parse(txt); } catch (e) { return false; }
+  if (!j || !/^[\w-]{80,100}$/.test(j.e || '') || !/^[\w-]{80,100}$/.test(j.g || '')) return false;
+  const T = DB.settings.tabKey;
+  if (!T) { DB.settings.tabKey = { e: j.e, g: j.g, at: j.at || new Date().toISOString() }; DB.meta.tabKeyNew = 1; return true; }
+  if (T.e === j.e && T.g === j.g) { if (DB.settings.tabKeyCand) { delete DB.settings.tabKeyCand; return true; } return false; }
+  const C = DB.settings.tabKeyCand; if (C && C.e === j.e && C.g === j.g) return false;
+  DB.settings.tabKeyCand = { e: j.e, g: j.g, at: j.at || new Date().toISOString() }; return true;
+}
+async function tbxCopyText() {   // タブレットの写し：鍵を覚えていれば、タブレットだけが開ける形で書く
+  const C = tbxCopy(), T = DB.settings.tabKey;
+  return T ? ykSeal(C, [{ id: 'tab', p: T.e }]) : JSON.stringify(C);
+}
+function phAlertHTML() {   // 至急のお知らせ：前の携帯を止めた・タブレットの鍵が変わった
+  if (typeof YK === 'function' && YK()) return '';
+  const A = DB.meta.phAlerts || [], C = DB.settings.tabKeyCand, out = [];
+  for (const a of A) out.push(`<div class="alert phurg"><b>至急：${esc((staffOf(a.sid) || {}).name || '')}さんの前の携帯を止めました（${esc(YK_WHY[a.why] || '')}）。</b><br>前の携帯は、新しい写しを開けず、届けも受け付けません。ただ、前の携帯には古い写しと受付タブレットの箱の鍵が残っています。完全に止めるには「データ」→「役僧さんのスマホ」の「箱の鍵を作り直す手順」をご覧ください。
+    <span class="dcbt2"><button type="button" class="sub" data-phal="${escA(a.at)}">確認しました</button></span></div>`);
+  if (C) out.push(`<div class="alert phurg"><b>受付タブレットの鍵が変わりました（タブレットを設定し直しましたか？）</b><br>心当たりがあれば「許可する」を押してください。押すまで、タブレットは新しい予定の写しを開けず、タブレットからの受付も取り込みません。心当たりがなければ押さずに、受付タブレットを切り離してください。
+    <span class="dcbt2"><button type="button" data-tkok="1">許可する</button></span></div>`);
+  if (DB.meta.tabKeyNew) out.push(`<div class="alert phn">受付タブレットの鍵を覚えました（${esc(tbxFp(DB.settings.tabKey && DB.settings.tabKey.g))}）。これから、タブレットの写しには鍵をかけ、タブレットからの受付は署名を確かめて取り込みます。<span class="dcbt2"><button type="button" class="sub" data-tknew="1">確認しました</button></span></div>`);
+  return out.join('');
+}
+function phAlertBind() {
+  document.querySelectorAll('[data-phal]').forEach(b => b.onclick = async () => { DB.meta.phAlerts = (DB.meta.phAlerts || []).filter(a => a.at !== b.dataset.phal); if (!DB.meta.phAlerts.length) delete DB.meta.phAlerts; await save('確認しました'); route(); });
+  document.querySelectorAll('[data-tkok]').forEach(b => b.onclick = async () => { if (!confirm('受付タブレットの新しい鍵を許可します。タブレットを設定し直したのがご自分（またはお寺の方）なら「OK」を押してください。')) return;
+    DB.settings.tabKey = DB.settings.tabKeyCand; delete DB.settings.tabKeyCand; await save('受付タブレットの新しい鍵を許可しました'); route(); });
+  document.querySelectorAll('[data-tknew]').forEach(b => b.onclick = async () => { delete DB.meta.tabKeyNew; await save('確認しました'); route(); });
 }
 
 const CREST = '<img src="data:image/png;base64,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" alt="">';
@@ -4934,15 +4992,15 @@ var qrcode = function() {
 // ・①には鍵は入れない（その場かぎりの公開鍵だけ）。②の名前と③の鍵は、①と②で作った「この組み合わせだけの鍵」で封をする
 // ・③の鍵は、②を出したスマホでしか開けない（写真に撮られても使えない）
 const KQ = {
-  ink: { 1: '#000000', 2: '#0a3d9e', 3: '#b3121f' },
-  lab: { 1: '① 黒のQR', 2: '② 青のQR', 3: '③ 赤のQR' },
+  ink: { 1: '#000000', 2: '#0a3d9e', 3: '#b3121f', 4: '#5b2a86' },
+  lab: { 1: '① 黒のQR', 2: '② 青のQR', 3: '③ 赤のQR', 4: '🔑 鍵のQR' },
   b64u: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
   unb: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)),
   rnd: n => crypto.getRandomValues(new Uint8Array(n)),
   te: new TextEncoder(), td: new TextDecoder(),
 };
 // QRの種類を見分ける：1・2・3（ちがうものは 0）
-function kqKind(t) { t = String(t || ''); return /#yk1\.[\w-]+\.[\w-]+$/.test(t) ? 1 : /^KSJ2\./.test(t) ? 2 : /^KSJ3\./.test(t) ? 3 : 0; }
+function kqKind(t) { t = String(t || ''); return /#yk1\.[\w-]+\.[\w-]+$/.test(t) ? 1 : /^KSJ2\./.test(t) ? 2 : /^KSJ3\./.test(t) ? 3 : /^KSJ4\./.test(t) ? 4 : 0; }
 // QRを絵にする（色つき）
 function kqCanvas(text, n, px = 7) {
   const q = qrcode(0, 'M'); q.addData(text, 'Byte'); q.make();
@@ -5110,7 +5168,7 @@ async function ykFinger(a, err) {
       const cred = await navigator.credentials.create({ publicKey: { rp: { name: '門徒管理（役僧）', id: location.hostname }, user: { id: KQ.rnd(16), name: a.name, displayName: a.name + '（門徒管理）' }, challenge: KQ.rnd(32),
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
         extensions: { prf: { eval: { first: YK_SALT } } } } });
-      const me = { id: a.id, sid: a.sid, name: a.name, st: a.st, ak: a.ak, at: a.at, pk: KQ.b64u(cred.rawId) };
+      const me = { id: a.id, sid: a.sid, name: a.name, st: a.st, ak: a.ak, at: a.at, pk: KQ.b64u(cred.rawId), why: a.why || '' };
       const key = await ykOpenKey(me, true);
       const iv = KQ.rnd(12); await kvPut('ykrt', { iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, KQ.te.encode(a.rt))) });
       await kvPut('yk', me); ykDone(me, true, key);
@@ -5129,13 +5187,16 @@ async function ykOpenKey(me, first) {
 function ykDone(me, fresh, key) {
   ykShell('門徒管理（役僧）', `<div class="ykok">✓</div><h3>${fresh ? '登録できました' : 'このスマホは登録されています'}（${escA(me.name)}さん）</h3>
   ${me.st === 'pend' ? '<p class="warn">いまは <b>仮登録</b> です。住職がPCかスマホで「許可する」を押すと確定します。</p>' : ''}
+  ${{ have: '<p class="warn"><b>前の携帯で</b>門徒管理を開き、「このスマホの登録を消す」を押してください。</p>', wiped: '<p class="ok">前の携帯を初期化してあれば、それで大丈夫です。</p>',
+      unwiped: '<p class="err"><b>前の携帯は止めました</b>（新しい予定などは開けません）。必ず住職に伝えてください。</p>', lost: '<p class="err"><b>前の携帯は止めました</b>（新しい予定などは開けません）。すぐに住職に伝えてください。</p>' }[me.why] || ''}
   <p class="note">このスマホをなくしたり、機種を替えたりしたときは、住職に伝えてください。住職がこのスマホを外すと、このスマホでは読めなくなります。</p>
   <button class="btn" id="ykgo2">法事台帳を開く</button>`);
   $('#ykgo2').onclick = () => ykRun(me, key);
 }
 function ykLocked(me, err) {
   ykShell('門徒管理（役僧）', `<div class="crest">${CREST}</div><h3>${escA(me.name)}さんのスマホ</h3>${err ? `<p class="err">${escA(err)}</p>` : ''}<button class="btn" id="ykop">${ykBio()}で開く</button>
-  <button class="link" id="ykwipe">このスマホの登録を消す</button>`);
+  <button class="btn sub" id="ykrk">🔑 鍵を受け取り直す（タブレットを設定し直したとき）</button><button class="link" id="ykwipe">このスマホの登録を消す</button>`);
+  $('#ykrk').onclick = async () => { try { const key = await ykOpenKey(me); ykRekey(me, key); } catch (e) { ykLocked(me, e.name === 'NotAllowedError' ? ykBio() + 'が取り消されました。' : e.message); } };
   $('#ykop').onclick = async () => { try { const key = await ykOpenKey(me); await ykRun(me, key); } catch (e) { ykLocked(me, e.name === 'NotAllowedError' ? ykBio() + 'が取り消されました。もう一度押してください。' : e.message); } };
   $('#ykwipe').onclick = ykWipe;
 }
@@ -5180,12 +5241,12 @@ async function ykRun(me, key) {
   ykShell('門徒管理（役僧）', '<p class="center note">写しを開いています…</p>');
   try {
     const o = await kvGet('ykrt'); MT.rt = KQ.td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.iv }, key, o.ct)); MT.at = null;
-    YKR.me = me; YKR.pend = (await kvGet('ykpend')) || [];
+    YKR.me = me; YKR.key = key; YKR.pend = (await kvGet('ykpend')) || [];
     const [S0, H0] = await ykFetch(me); ykBuildDB(me, S0, H0);
   } catch (e) {
     const m = { pend: 'いまは仮登録です。住職がPCかスマホで「許可する」を押すと、使えるようになります。', gone: 'このスマホは、住職が外しました。もう使えません。続けて使うときは、受付タブレットで登録し直してください。',
-      stop: '住職が、受付タブレットと役僧さんのスマホを止めています。', auth: '受付タブレットの箱とのつながりが切れています。住職に伝えてください。', nocopy: 'まだ写しが届いていません。光泉寺PCか住職のスマホが開くと届きます。しばらくしてから開き直してください。' }[e.yk];
-    return ykShell('門徒管理（役僧）', `<div class="card pad"><p class="${e.yk === 'pend' || e.yk === 'nocopy' ? 'warn' : 'err'}">${escA(m || ('開けませんでした：' + e.message))}</p><button class="btn" onclick="location.reload()">開き直す</button>${e.yk === 'gone' ? '<button class="btn sub" id="ykwipe">このスマホの登録を消す</button>' : ''}</div>`), $('#ykwipe') && ($('#ykwipe').onclick = ykWipe);
+      stop: '住職が、受付タブレットと役僧さんのスマホを止めています。', auth: '受付タブレットの箱の鍵が新しくなったようです。タブレットの「携帯取り込みモード」→「🔑 鍵の配り直し」のQRを、下の「🔑 鍵を受け取り直す」で読んでください。', nocopy: 'まだ写しが届いていません。光泉寺PCか住職のスマホが開くと届きます。しばらくしてから開き直してください。' }[e.yk];
+    return ykShell('門徒管理（役僧）', `<div class="card pad"><p class="${e.yk === 'pend' || e.yk === 'nocopy' ? 'warn' : 'err'}">${escA(m || ('開けませんでした：' + e.message))}</p><button class="btn" onclick="location.reload()">開き直す</button>${e.yk === 'gone' ? '<button class="btn sub" id="ykwipe">このスマホの登録を消す</button>' : ''}${e.yk === 'auth' ? '<button class="btn" id="ykrk2">🔑 鍵を受け取り直す</button>' : ''}</div>`), $('#ykwipe') && ($('#ykwipe').onclick = ykWipe), $('#ykrk2') && ($('#ykrk2').onclick = () => ykRekey(me, key));
   }
   YKR.on = true; MODE = 'y'; document.body.classList.add('yk', 'ready');
   S.me = { id: 'yk_' + me.id, name: me.name + 'のスマホ' }; S.ro = false; S.why = ''; S.offline = !!YKR.off;
@@ -5243,6 +5304,50 @@ async function ykSave(msg, mutate) {
     busy(false); alert('送れませんでした（電波を確かめてください）：' + e.message);
     const [S0, H0] = await ykFetch(YKR.me).catch(() => [null, null]); if (S0) ykBuildDB(YKR.me, S0, H0); route(); return false;
   }
+}
+
+// 鍵の配り直し：タブレットの「🔑 鍵のQR」を読み、このスマホの分だけを開いて、新しい箱の鍵に入れかえる
+async function ykRekey(me, key) {
+  ykShell('鍵を受け取り直す', `<h3>受付タブレットの <b class="k4">🔑 鍵のQR</b> を映してください</h3><p class="note">タブレットの「携帯取り込みモード」→「🔑 鍵の配り直し」で出ます。</p><div class="ykv"><video id="ykvid" muted playsinline></video></div><p id="ykmsg" class="ykmsg"></p><button class="btn sub" id="ykbk">やめる</button>`);
+  $('#ykbk').onclick = () => { if (YKP.stop) YKP.stop(); YKP.stop = null; location.reload(); };
+  const msg = (k, h) => { const el = $('#ykmsg'); if (el) { el.className = 'ykmsg ' + k; el.innerHTML = h; } };
+  try {
+    YKP.stop = await kqScan($('#ykvid'), 'environment', async t => {
+      const k = kqKind(t); if (k && k !== 4) { msg('warn', 'それは登録のQRです。「🔑 鍵の配り直し」で出る <b class="k4">🔑 鍵のQR</b> を映してください。'); return false; }
+      if (k !== 4) return false;
+      const [, e, items] = String(t).split('.'), mine = (items || '').split('!').find(x => x.startsWith(me.id + ':'));
+      if (!mine) { msg('bad', 'このQRには、このスマホの分が入っていません。住職に、このスマホが「登録ずみ」になっているか確かめてもらってください。'); return false; }
+      try {
+        const K0 = await kvGet('ykkeys'), sk = await kqShared(K0.ecdh.privateKey, e, 'rekey'), a = await kqDec(sk, mine.slice(me.id.length + 1));
+        if (!a.rt || a.id !== me.id) throw new Error('x');
+        const iv = KQ.rnd(12); await kvPut('ykrt', { iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, KQ.te.encode(a.rt))) });
+        if (a.ak && a.ak !== me.ak) { me.ak = a.ak; await kvPut('yk', me); }
+        if (YKP.stop) YKP.stop(); YKP.stop = null; toast('新しい鍵を受け取りました'); ykRun(me, key); return true;
+      } catch (x) { msg('bad', 'このQRを開けませんでした。'); return false; }
+    });
+  } catch (x) { msg('bad', 'カメラを使えません：' + escA(x.message)); }
+}
+
+// ---------- 役僧モードの設定（住職の連携先・ほかのスマホのことは見せない） ----------
+function ykSetHTML() {
+  const me = YKR.me || {}, n = (YKR.pend || []).length;
+  return `<div class="card pad"><h3>このスマホ</h3><p>${escA(me.name || '')}さんのスマホ（役僧）</p>
+  <p class="note">名前は登録のときに決まります。まちがっているときは、住職に直してもらってください。</p></div>
+  <div class="card pad"><h3>写し</h3><p>最後に受け取った写し：<b>${YKR.at ? new Date(YKR.at).toLocaleString('ja-JP') : '—'}</b>${YKR.off ? '<br><small>電波がないので、前の写しを見ています。</small>' : ''}</p>
+  <p>${n ? `まだお寺に届いていない記録：<b>${n}件</b><br><small>電波があるとき、自動で送ります。</small>` : 'お寺に送っていない記録はありません。'}</p>
+  <button class="btn sub" id="ykrl">写しを受け取り直す</button></div>
+  <div class="card pad"><h3>🔑 鍵を受け取り直す</h3><p class="note">受付タブレットを設定し直したときに使います。タブレットの「🔑 鍵の配り直し」で出る紫のQRを読みます。名前の入力や${ykBio()}の登録は、やり直さなくて大丈夫です。</p>
+  <button class="btn sub" id="ykrk3">🔑 鍵を受け取り直す</button></div>
+  <div class="card pad"><h3>このスマホの登録を消す</h3><p class="note">スマホを替えるときは、新しいスマホを受付タブレットで登録してから、こちらを押してください。消したあとは、このスマホでは台帳を開けません。</p>
+  ${n ? `<p class="warn">まだ届いていない記録が${n}件あります。電波のある所で送り終えてから消してください。</p>` : ''}
+  <button class="btn danger" id="ykwp2">このスマホの鍵と写しを消す</button></div>
+  <p class="note center">版 2026.12.27-1454　<button class="link" id="upd">最新版を確かめる</button></p>`;
+}
+function ykSetBind() {
+  $('#ykrl').onclick = async () => { busy(true); try { await ykRefresh(true); toast('受け取りました'); } catch (e) { alert(e.message); } busy(false); route(); };
+  $('#ykrk3').onclick = () => ykRekey(YKR.me, YKR.key);
+  $('#ykwp2').onclick = ykWipe;
+  $('#upd').onclick = () => checkUpdate(true);
 }
 
 // ===================== スマホ版：Dropbox・Face ID・使用中のルール =====================
@@ -5564,7 +5669,7 @@ async function mtTick(force) {
     if (await mtDown('/停止.json')) return;
     if (!S.ro) await mtImport();
     if (force || DB.meta.seq !== MT.lastSeq || Date.now() - MT.lastAt > 30 * 60e3) {
-      await mtUp('/写し.json', JSON.stringify(tbxCopy())); MT.lastSeq = DB.meta.seq; MT.lastAt = Date.now();
+      await mtUp('/写し.json', await tbxCopyText()); MT.lastSeq = DB.meta.seq; MT.lastAt = Date.now();
       if (!S.ro) await ykWriteAll((nm, t) => mtUp('/役僧/' + nm, t)).catch(e => console.warn('役僧の写し', e));
     }
     MT.err = '';
@@ -5576,7 +5681,7 @@ async function mtTick(force) {
 async function mtRegImport() {   // 役僧さんのスマホの登録の届け
   let L = []; try { L = (await mtRpc('files/list_folder', { path: '/登録' })).entries.filter(e => e['.tag'] === 'file' && /\.json$/.test(e.name)); } catch (e) { if (e.status === 409) return; throw e; }
   if (!L.length) return;
-  const recs = []; for (const e of L.sort((a, b) => a.name < b.name ? -1 : 1)) { const t = await mtDown(e.path_lower).catch(() => null); if (!t) continue; try { recs.push([e.path_lower, JSON.parse(t)]); } catch (x) { } }
+  const recs = []; for (const e of L.sort((a, b) => a.name < b.name ? -1 : 1)) { const t = await mtDown(e.path_lower).catch(() => null); if (!t) continue; try { const r = JSON.parse(t); await tbxRegVerify(r); recs.push([e.path_lower, r]); } catch (x) { } }
   if (!recs.length) return;
   let n = 0; const ok = await save('役僧さんのスマホの登録を取り込みました', () => { for (const [, r] of recs) if (tbxRegApply(r)) n++; });
   if (!ok) return;
@@ -5584,6 +5689,7 @@ async function mtRegImport() {   // 役僧さんのスマホの登録の届け
   if (n) { MT.lastSeq = -1; if (location.hash === '#home' || !location.hash) route(); }
 }
 async function mtImport() {
+  try { const t = await mtDown('/タブレット.json'); if (t && tbxTabKeySeen(t)) { await save('受付タブレットの鍵を確かめました'); MT.lastSeq = -1; } } catch (e) { }
   await mtRegImport().catch(e => console.warn('reg', e));
   let L = []; try { L = (await mtRpc('files/list_folder', { path: '/受付' })).entries.filter(e => e['.tag'] === 'file' && /\.json$/.test(e.name)); } catch (e) { if (e.status === 409) return; throw e; }
   if (!L.length) return;
