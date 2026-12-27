@@ -26,7 +26,7 @@
 <div class="top"><a id="back" href="./" style="display:none;color:#eadfd2;font-size:13px;text-decoration:none;border:1px solid #8a776a;border-radius:10px;padding:6px 10px">‹ 門徒管理に戻る</a><h1>○○寺 門徒管理<small>営業見本</small></h1>
 <div class="seg" id="seg"><button data-v="pc">PC</button><button data-v="j">住職モード</button><button data-v="y">役僧モード</button><button data-v="tb">タブレット</button><button data-v="qr">QRで渡す</button></div>
 <button class="rs" id="rs">見本を最初の状態に戻す</button></div>
-<p class="note">見本 版 2026.12.27-2122　名前・住所・電話・法名はすべて架空です。触ったところはこの端末の中だけに残り、どこにも送られません。</p>
+<p class="note">見本 版 2026.12.27-2338　名前・住所・電話・法名はすべて架空です。触ったところはこの端末の中だけに残り、どこにも送られません。</p>
 <div id="stage"></div>
 <script>
 const $ = q => document.querySelector(q);
@@ -40,7 +40,7 @@ function show(v) {
     st.innerHTML = (innerWidth < 900 ? '<p class="note">PCの画面を縮めて表示しています。2本の指で広げると大きく見られます。</p>' : '') + '<div id="pcwrap"></div>';
     const f = document.createElement('iframe'); f.id = 'f'; f.title = 'PC版'; f.name = 'pc' + Date.now(); f.src = 'mihon_pc.html?t=' + Date.now(); $('#pcwrap').append(f); fitPC();
   } else if (v === 'tb') {
-    st.innerHTML = '<p class="note">法事受付のタブレット（横向き・12.7インチ）の試作です。2日分を横に並べて表示します。</p><div id="tbwrap"><div class="bz"></div></div>';
+    st.innerHTML = '<p class="note">法事受付のタブレット（Lenovo Idea Tab Plus・12.1インチ・横向き）の見本です。左に2か月のカレンダー、右に1日の帳簿を表示します。</p><div id="tbwrap"><div class="bz"></div></div>';
     const f = document.createElement('iframe'); f.id = 'ft'; f.title = 'タブレット'; f.name = 'tb' + Date.now(); f.src = 'mihon_tab.html?t=' + Date.now(); $('#tbwrap .bz').append(f); fitTb();
   } else if (v === 'qr') {
     const same = location.origin + location.pathname === QR_URL;
@@ -55,7 +55,7 @@ function fitPC() {
 }
 function fitTb() {
   const w = document.getElementById('tbwrap'), f = document.getElementById('ft'); if (!w || !f) return;
-  const W = 1472, H = 920, s = Math.min(1, (w.clientWidth - 28) / W, (innerHeight - w.getBoundingClientRect().top - 40) / H);
+  const W = 1280, H = 800, s = Math.min(1, (w.clientWidth - 28) / W, (innerHeight - w.getBoundingClientRect().top - 40) / H);
   f.style.width = W + 'px'; f.style.height = H + 'px'; f.style.transform = `scale(${s})`; const b = f.parentNode; b.style.width = (W * s + 28) + 'px'; b.style.height = (H * s + 28) + 'px';
 }
 function fitPh() { const p = document.querySelector('.phone'); if (p && innerWidth <= 520) p.style.height = (innerHeight - p.getBoundingClientRect().top) + 'px'; }

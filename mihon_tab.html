@@ -175,6 +175,7 @@ label.ck input{width:22px;height:22px}
 select{appearance:auto}
 body:not(.ready) nav.tab{display:none}
 .chip:empty{display:none}
+.robub{position:fixed;right:10px;left:10px;max-width:420px;margin-left:auto;z-index:60;background:#fff;border:2px solid #c99a2e;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px}.robub:before{content:'';position:absolute;top:-11px;right:34px;border:10px solid transparent;border-top:0;border-bottom-color:#c99a2e}.robub p{margin:6px 0 10px;line-height:1.55}.robt{display:flex;gap:8px;flex-wrap:wrap}.rodim{opacity:.6}
 .busy{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
 .busy>div{background:#3a2e28;color:#fff;border-radius:14px;padding:16px 22px;font-size:16px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .spin{width:20px;height:20px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
@@ -403,17 +404,17 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tbar .chip{max-width:none;flex:none;font-size:13px}.tbar .chip span b{color:#ffd76a}
 .tbar .chip #tlk{background:#fff;color:var(--ink);font-size:15px;padding:6px 16px}
 
-/* 1日の帳簿と、左に縦3か月のカレンダー */
+/* 1日の帳簿と、左に縦2か月のカレンダー（いちばん上が今月） */
 .tlay{flex:1;min-height:0;display:grid;grid-template-columns:1fr 2fr;gap:14px;padding:12px 14px 14px}
 .tcal{display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
 .tch{flex:none;display:flex;gap:8px;padding:10px;border-bottom:2px solid var(--line)}.tch .nb{flex:1;font-size:16px;padding:10px 4px}
 .tch .now,.tdn .tback{background:var(--gold,#e6c86e);color:var(--ink);font-weight:700}
-.tcs{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y proximity;padding:0 10px}
-.tmo{scroll-snap-align:start;height:calc((100dvh - 190px) / 3);min-height:190px;display:flex;flex-direction:column;padding:6px 0 4px;border-bottom:1px dashed var(--line)}
-.tmo h3{margin:0 0 4px;font-size:16px;text-align:center}
-.tmo .tcg{flex:1;gap:3px;grid-auto-rows:1fr}.tmo .tcg>span{font-size:11px;line-height:1.2}
-.tmo .tcg button{height:auto;min-height:0;border-radius:8px;position:relative;gap:0}.tmo .tcg button b{font-size:15px}
-.tmo .tcg button i{position:absolute;right:1px;top:1px;font-size:10px;line-height:14px;padding:0 4px;border-radius:7px}
+.tcs{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;padding:0 10px;container-type:size}
+.tmo{scroll-snap-align:start;height:50cqh;min-height:220px;box-sizing:border-box;display:flex;flex-direction:column;padding:6px 0 4px;border-bottom:1px dashed var(--line)}
+.tmo h3{margin:0 0 4px;font-size:18px;text-align:center}
+.tmo .tcg{flex:1;gap:3px;grid-template-rows:auto;grid-auto-rows:1fr;min-height:0}.tmo .tcg>span{font-size:13px;line-height:1.3}
+.tmo .tcg button{height:auto;min-height:0;border-radius:8px;position:relative;gap:0}.tmo .tcg button b{font-size:19px}
+.tmo .tcg button i{position:absolute;right:2px;top:2px;font-size:12px;line-height:16px;padding:0 4px;border-radius:7px}
 .tmo .tcg button u{position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#6e5413}
 .tmo .tcg button s{position:absolute;left:16%;right:16%;bottom:3px;display:grid;grid-template-columns:1fr 1fr;gap:1px 2px;text-decoration:none}
 .tmo .tcg button s em{display:block;height:3px;border-radius:2px;filter:saturate(1.8) brightness(.85)}
@@ -1241,11 +1242,24 @@ function fitChip() { const h = document.querySelector('header'), c = $('#chip');
 addEventListener('resize', fitChip);
 function chip() {
   const el = $('#chip'); if (!el) return;
+  if (typeof ypvOn === 'function' && ypvOn()) return ypvChip(el);
   const ykb = YK() ? '<span class="ykb">役僧モード</span>' : '';
-  if (!S.ro) { el.className = 'chip w'; el.innerHTML = `${ykb}<span>● 編集できます</span><button id="rel">使い終わる</button>`; $('#rel').onclick = async () => { busy(true, '使い終わりの手続き中…'); try { await release(false); } finally { busy(false); } toast('使い終わりました。PCですぐに使えます'); route(); }; return; }
-  const canTake = !S.offline && !/使用中|同期待ち/.test(S.why) && !(YK() && S.lock && S.lock.by && S.lock.by !== S.me.id);
-  el.className = 'chip r'; el.innerHTML = `${ykb}<span>見るだけ：${escA(S.why)}</span>${canTake ? '<button id="tk">このスマホで使い始める</button>' : ''}`;
-  if ($('#tk')) $('#tk').onclick = async () => { busy(true, '使い始める手続き中…'); try { await take(true); } catch (e) { alert(e.message); } finally { busy(false); } };
+  if (!S.ro) { el.className = 'chip w'; el.innerHTML = `${ykb}<span>✎ 編集モード</span><button id="rel">使い終わる</button>`; $('#rel').onclick = async () => { busy(true, '使い終わりの手続き中…'); try { await release(false); } finally { busy(false); } toast('使い終わりました。PCですぐに使えます'); route(); }; return; }
+  const canTake = roCanTake();
+  el.className = 'chip r'; el.innerHTML = `${ykb}<span>👀 見るモード：${escA(S.why)}</span>${canTake ? '<button id="tk">✎ 編集モードにする</button>' : ''}`;
+  if ($('#tk')) $('#tk').onclick = roTake;
+}
+const roCanTake = () => !S.offline && !/使用中|同期待ち/.test(S.why) && !(YK() && S.lock && S.lock.by && S.lock.by !== S.me.id);
+async function roTake() { document.querySelector('.robub')?.remove(); busy(true, '編集モードに切り替えています…'); try { await take(true); } catch (e) { alert(e.message); } finally { busy(false); } }
+// 見るモードで保存・送信のボタンを押したとき：右上を指す吹き出しで知らせる（その場で編集モードにもできる）
+function roBubble() {
+  document.querySelector('.robub')?.remove(); chip();
+  const can = roCanTake(), b = document.createElement('div'); b.className = 'robub';
+  b.innerHTML = `<b>いまは「見るモード」です</b><p>${can ? '右上の「✎ 編集モードにする」を押して、編集モードに変えてから、もう一度押してください。' : S.offline ? '電波がないため、今は編集モードにできません。電波のある所でお試しください。' : `${esc(S.why)}のため、今は編集モードにできません。PCで「使い終わる」を押すか、PCの操作が3分止まると、編集モードにできます。`}</p>
+    <div class="robt">${can ? '<button class="btn" id="robgo">✎ いま編集モードにする</button>' : ''}<button class="btn sub" id="robx">閉じる</button></div>`;
+  document.body.append(b); const c = $('#chip'); if (c) b.style.top = (c.getBoundingClientRect().bottom + 10) + 'px';
+  $('#robx').onclick = () => b.remove(); if ($('#robgo')) $('#robgo').onclick = roTake;
+  setTimeout(() => b.remove(), 20000); return false;
 }
 
 // ---------- はじめの画面 ----------
@@ -1390,6 +1404,7 @@ function posBoxHTML(m) {
 function bindPos(id) {
   const m = house(id); if (!m || !$('#posnow')) return;
   $('#posnow').onclick = () => {
+    if (S.ro && !YK()) return roBubble();
     if (!navigator.geolocation) return alert('このスマホでは場所を調べられません。');
     busy(true, '場所を調べています…');
     navigator.geolocation.getCurrentPosition(async p => { busy(false);
@@ -1398,7 +1413,7 @@ function bindPos(id) {
       if (await save('法事先の位置を登録しました', () => { m[k] = v; })) route();
     }, e => { busy(false); alert(e.code === 1 ? '場所を調べることが許可されていません。スマホの設定で、このアプリ（ブラウザ）に位置情報を許可してください。' : '場所を調べられませんでした。外に出て、もう一度お試しください。'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   };
-  if ($('#posclr')) $('#posclr').onclick = async () => { if (!confirm('登録した位置を消して、住所で探すように戻しますか？')) return; const k = $('#posclr').dataset.k; if (await save('位置を消しました', () => { delete m[k]; })) route(); };
+  if ($('#posclr')) $('#posclr').onclick = async () => { if (S.ro && !YK()) return roBubble(); if (!confirm('登録した位置を消して、住所で探すように戻しますか？')) return; const k = $('#posclr').dataset.k; if (await save('位置を消しました', () => { delete m[k]; })) route(); };
 }
 function viewHouse(id) {
   const m = house(id); if (!m) return '<p>見つかりません</p>';
@@ -1418,7 +1433,7 @@ function viewHouse(id) {
   <div class="s">〒${escA(m.zip || '')} ${esc(m.addr1 || '')}</div>${m.family ? `<div class="s">家族：${esc(m.family)}</div>` : ''}</div>
   <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>${gmDL()}
   ${hoji ? `<div class="mini" style="color:var(--ink)"><b>ご法事先</b>：${esc(m.hname || '')} ${esc(m.haddr || '')}<div class="acts" style="padding:8px 0 0">${telA(m.htel, '法事先')}${m.haddr ? `<a class="act" href="${mapHref(m, m.haddr)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>法事先の地図</a>` : ''}</div></div>` : ''}</div>
-  ${S.ro && !(typeof YKR !== 'undefined' && YKR.on) ? '' : posBoxHTML(m)}
+  ${posBoxHTML(m)}
   ${(m.mhist || []).length ? `<div class="card pad"><h3>統廃合の記録</h3>${m.mhist.slice().sort((a, b) => (a.d || '') < (b.d || '') ? -1 : 1).map(e => `<p class="mini">${e.d ? esc(wareki(e.d)) + '　' : ''}<a href="#h/${e.id}">${esc(e.name || '')}（No.${e.id}）</a>${{ out: 'へ統合しました', in: 'を統合しました', 'undo-out': 'への統合を取り消しました', 'undo-in': 'の統合を取り消しました' }[e.k] || ''}</p>`).join('')}</div>` : ''}
   <h2>過去帳（${ks.length}名）</h2>
   <div class="card">${ks.map((k, i) => `<a class="kk"${i >= 5 ? ' hidden data-mg="kk"' : ''} ${YK() ? '' : `href="#ek/${k.kid}"`}><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>${ks.length > 5 ? `<button class="btn sub" data-mm="kk" data-st="5" data-u="名">さらに表示（あと${ks.length - 5}名）</button>` : ''}
@@ -1651,6 +1666,7 @@ function viewSet() {
   ${YK() ? '' : `<div class="card pad"><h3>受付タブレットを切り離す</h3><p>タブレットを盗まれたり、なくしたりしたときは、Dropboxの「接続済みアプリ」で <b>kousenji-uketsuke</b> を外してください。すぐにタブレットが使えなくなります。このスマホとPCはそのまま使えます（このスマホも受付タブレットの箱につないでいるときは、そのつなぎだけ外れます。あとで「このスマホもつなぐ」でつなぎ直せます）。</p><a class="btn sub" href="https://www.dropbox.com/account/connected_apps" target="_blank" rel="noopener">Dropboxの接続済みアプリを開く</a><p class="note">○○寺PCの「データ」の画面の「受付タブレットを切り離す」でも切り離せます。</p></div>`}
   ${typeof mtCardHTML === 'function' ? mtCardHTML() : (window.MIHON ? '<div class="card pad"><h3>受付タブレットとのやりとり</h3><p>本番では、住職のスマホもつなぐと、PCが開いていないときも、タブレットで受け付けた法事を取り込み、タブレットの予定を新しくします。</p><p class="note">見本ではつながりません。</p></div>' : '')}
   ${typeof phCardHTML === 'function' && !YK() ? `<div class="card pad">${phCardHTML()}</div>` : ''}
+  ${typeof ypvSetHTML === 'function' && !YK() ? ypvSetHTML() : ''}
   <div class="card pad"><h3>データ</h3><p class="note">Dropbox：アプリ / monto-kanri-kousenji / データ<br>控え：Face IDで鍵をかけて、このiPhoneに${typeof CACHE_DAYS !== "undefined" ? CACHE_DAYS : 30}日まで置きます（電波がないときに見るため）。</p>
   <button class="btn sub" id="rl">Dropboxから読み込み直す</button></div>
   <div class="card pad"><h3>このiPhoneの登録を消す</h3><p class="note">iPhoneを替えるとき・なくしたときは、PCでDropboxの「設定 → 接続済みのアプリ」から monto-kanri-kousenji を外すと、このiPhoneからは開けなくなります。</p>
@@ -1658,6 +1674,7 @@ function viewSet() {
 }
 function bindSet() {
   if (YK()) return ykSetBind();
+  if (typeof ypvSetBind === 'function') ypvSetBind();
   $('#sn').onclick = async () => { const n = prompt('このスマホの名前', S.me.name); if (!n) return; S.me.name = n.trim(); await kvPut('me', S.me); route(); };
   if (typeof mtBind === 'function') mtBind();
   if (typeof phBind === 'function') phBind(route);
@@ -1693,7 +1710,7 @@ function route() {
     onSwipe($('#main'), d => { const n = homeSeg + d; if (n >= -1 && n <= 1) { homeSeg = n; homeN.nk = 5; keep(); } }); }
   if (typeof dcClose === 'function') dcClose();
   if (tabK === 'home' && v !== 'set' && typeof dcBindHome === 'function') dcBindHome(); if (tabK === 'home' && typeof phNewBind === 'function') phNewBind();
-  if (S.ro) $$('#main form button[type=submit], #rdel').forEach(bt => { bt.disabled = true; bt.textContent = '見るだけのため保存できません'; });
+  if (S.ro && !YK()) $$('#main form button[type=submit], #rdel').forEach(bt => { bt.classList.add('rodim'); bt.title = '見るモードです。右上で編集モードにしてから押してください'; });
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -1825,7 +1842,7 @@ function dcPop(s, id) {
   const w = document.createElement('div'); w.className = 'dcpop';
   w.innerHTML = `<div class="dcpb"><div class="dcph"><b>${esc(dcHm(o.time) || o.slot)}${q.n > 1 ? `（${o.row + 1}件目）` : ''}</b><button class="dcpx" aria-label="閉じる">×</button></div>
     <div class="dcpn">${dcNenText(o).map(esc).join('・').replace(/\n/g, '')}</div>
-    <div class="dcpm">${m ? `<a href="${dcHouseHref(m.id)}">${esc(h.name)} ›</a>` : esc(h.name)}${h.sodai ? ' <span class="tag">総代</span>' : ''}${m && (!S.ro || (typeof YKR !== 'undefined' && YKR.on)) ? `<a class="dcpos" href="${dcHouseHref(m.id)}" onclick="window._posGo=1">📍 法事先の地図の位置を合わせる</a>` : ''}</div>
+    <div class="dcpm">${m ? `<a href="${dcHouseHref(m.id)}">${esc(h.name)} ›</a>` : esc(h.name)}${h.sodai ? ' <span class="tag">総代</span>' : ''}${m ? `<a class="dcpos" href="${dcHouseHref(m.id)}" onclick="window._posGo=1">📍 法事先の地図の位置を合わせる</a>` : ''}</div>
     <table>${row('地区・会場', esc(dcVenue(o)).replace('\n', '<br>'))}${row('電話', h.tel ? `<a href="tel:${escA(h.tel)}">${esc(h.tel)}</a>` : '')}${row('担当', (o.who ? dcWhoDot(o.who) : '未定') + dcWhoLine(o.id))}${row('お斎', esc(o.otoki || ''))}${row('備考', esc(o.biko || '').replace(/\n/g, '<br>'))}${row('状態', esc(o.status || ''))}</table>
     <div class="dcpbt">${m || o.place ? `<a class="btn sub" href="${o.venue === '本堂' ? gmQ(DB.settings.temple || '○○寺') : m ? (!m.hojiSame && m.haddr ? mapHref(m, m.haddr) : mapHref(m)) : gmQ(o.place)}" target="_blank" rel="noopener">📍 地図</a>` : ''}<button class="btn" id="dcpd">詳しく見る・直す</button></div>${m || o.place ? gmDL() : ''}</div>`;
   document.body.appendChild(w);
@@ -2683,7 +2700,7 @@ function tbDay(s) {
     <button class="yas" ${TBP() ? '' : `data-yas="${s.slice(0, 7)}"`}><b>休み・不在</b>${ys.length ? ys.map(id => esc(dcWho(id))).join('・') : 'なし'}</button></div>
   </section>`;
 }
-// 左のカレンダー：月を縦に並べ、上下のスクロールで月を変える（3か月分が見える高さ）
+// 左のカレンダー：月を縦に並べ、上下のスクロールで月を変える（2か月分が見える高さ。開いたときは今月がいちばん上）
 function tbMonth(y, m) {
   const n = new Date(y, m, 0).getDate(), w = new Date(y, m - 1, 1).getDay(), t = dcToday();
   const cells = Array.from({ length: n }, (_, i) => { const x = `${y}-${dcP2(m)}-${dcP2(i + 1)}`, c = dcLive(x).length, g = (dcGet(x).gyoji || []).length + (dcGet(x).own ? 0 : dcAutoG(x).length), ys = dcGet(x).yasumi || [];
@@ -2994,7 +3011,7 @@ function phCardHTML() {
   if (typeof YK === 'function' && YK()) return '';
   const S = staffList(), P = phList(), pend = P.filter(p => p.st === 'pend');
   const nm = id => (staffOf(id) || {}).name || '（名簿にない人）';
-  const row = p => `<div class="phr${p.st === 'pend' ? ' pend' : ''}"><div class="phi"><b>${esc(nm(p.sid))}</b>　${p.st === 'ok' ? '登録済み' : p.st === 'stop' ? `<b class="warn-t">止めました（${esc(YK_WHY[p.stopWhy] || '')}）</b>` : `<b class="warn-t">仮登録（許可待ち）</b>${p.why ? `<br><small>機種変の理由：${esc(YK_WHY[p.why] || '')}</small>` : ''}`}<br><small>${esc(p.model || 'スマホ')}・${esc((p.at || '').slice(0, 10))}に登録</small></div>
+  const row = p => `<div class="phr${p.st === 'pend' ? ' pend' : ''}"><div class="phi"><b>${esc(nm(p.sid))}</b>　${p.preview ? '<small class="note">（住職のスマホ・役僧モードの確かめ用）</small>　' : ''}${p.st === 'ok' ? '登録済み' : p.st === 'stop' ? `<b class="warn-t">止めました（${esc(YK_WHY[p.stopWhy] || '')}）</b>` : `<b class="warn-t">仮登録（許可待ち）</b>${p.why ? `<br><small>機種変の理由：${esc(YK_WHY[p.why] || '')}</small>` : ''}`}<br><small>${esc(p.model || 'スマホ')}・${esc((p.at || '').slice(0, 10))}に登録</small></div>
     <div class="phb">${p.st === 'pend' ? `<button type="button" class="small" data-pha="${escA(p.id)}">許可する</button><button type="button" class="sub small" data-phn="${escA(p.id)}">許可しない</button>` : `<button type="button" class="sub small" data-phd="${escA(p.id)}">外す</button>`}</div></div>`;
   const ng = S.filter(t => t.use && t.use.p === false).map(t => t.name);
   return `<div class="phcard"><h3>役僧さんのスマホ${pend.length ? `<span class="tag warn">許可待ち ${pend.length}件</span>` : ''}</h3>
