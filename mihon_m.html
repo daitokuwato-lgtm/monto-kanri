@@ -120,6 +120,7 @@ p.phn a{font-weight:700}
 .ykok{font-size:70px;color:#2e8b4f;line-height:1}
 .ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 .knew{display:block;text-align:center;margin:10px 0 4px}
+.gmdl{display:block;font-size:12px;color:var(--sub);margin:6px 2px 0;text-decoration:underline}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -1141,10 +1142,37 @@ function bindFind() {
 
 // ---------- 家の画面 ----------
 const telA = (n, label) => n ? `<a class="act" href="tel:${escA(String(n).replace(/[^\d+]/g, ''))}"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>${escA(label)}<small>${escA(n)}</small></a>` : '';
+// 地図：Googleマップにそろえる（iPhoneも）。登録した位置（郵送先 gpos・法事先 hgpos）があればその場所、なければ住所で探す
+// アプリが入っていればアプリで、入っていなければブラウザで開く。開かないときのために、アプリを入れるリンクを添える
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const gmQ = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 function mapHref(m, addr) {
-  const g = String(m.map || '').match(/(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)/);
-  if (g && !addr) return `https://maps.apple.com/?ll=${g[1]},${g[2]}&q=${encodeURIComponent(m.name)}`;
-  return `https://maps.apple.com/?q=${encodeURIComponent(addr || m.addr1 || '')}`;
+  const src = addr ? (m.hgpos || '') : (m.gpos || m.map || '');
+  const g = String(src).match(/(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)/);
+  return g ? gmQ(`${g[1]},${g[2]}`) : gmQ(addr || m.addr1 || '');
+}
+function gmDL() {
+  const u = isIOS() ? 'https://apps.apple.com/jp/app/google-maps/id585027354' : 'https://play.google.com/store/apps/details?id=com.google.android.apps.maps';
+  return `<a class="gmdl" href="${u}" target="_blank" rel="noopener">Googleマップのアプリが開かないときは、ここから入れてください（${isIOS() ? 'App Store' : 'Google Play'}）</a>`;
+}
+// 法事先の地図の位置を直す（その場で「いまいる場所」を入れる）。法事先が郵送先と同じ家は、郵送先の位置（gpos）を直す
+function posBoxHTML(m) {
+  const k = (!m.hojiSame && m.haddr) ? 'hgpos' : 'gpos', v = m[k] || '';
+  return `<div class="card pad posbox"><h3>法事先の地図の位置</h3><p class="note">${v ? `登録した位置：${escA(v)}` : 'まだ登録していません（住所で探しています）'}。地図がずれていたら、その家に着いたときに下のボタンを押すと、いまいる場所を法事先の位置にします。</p>
+  <button class="btn sub" id="posnow" data-k="${k}">📍 いまいる場所を法事先の位置にする</button>${v ? `<button class="btn sub" id="posclr" data-k="${k}">位置を消す（住所で探すように戻す）</button>` : ''}</div>`;
+}
+function bindPos(id) {
+  const m = house(id); if (!m || !$('#posnow')) return;
+  $('#posnow').onclick = () => {
+    if (!navigator.geolocation) return alert('このスマホでは場所を調べられません。');
+    busy(true, '場所を調べています…');
+    navigator.geolocation.getCurrentPosition(async p => { busy(false);
+      const v = `${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`, k = $('#posnow').dataset.k;
+      if (!confirm(`今から登録する家は「${m.name}」さん（No.${m.id}・${m.bname || areaName(m.bnum)}）で合っていますか？\n\n合っていれば「OK」を押してください。いまいる場所（誤差 約${Math.round(p.coords.accuracy)}m）を、この家の法事先の位置として登録します。`)) return;
+      if (await save('法事先の位置を登録しました', () => { m[k] = v; })) route();
+    }, e => { busy(false); alert(e.code === 1 ? '場所を調べることが許可されていません。スマホの設定で、このアプリ（ブラウザ）に位置情報を許可してください。' : '場所を調べられませんでした。外に出て、もう一度お試しください。'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  };
+  if ($('#posclr')) $('#posclr').onclick = async () => { if (!confirm('登録した位置を消して、住所で探すように戻しますか？')) return; const k = $('#posclr').dataset.k; if (await save('位置を消しました', () => { delete m[k]; })) route(); };
 }
 function viewHouse(id) {
   const m = house(id); if (!m) return '<p>見つかりません</p>';
@@ -1162,8 +1190,9 @@ function viewHouse(id) {
   return `<div class="card"><div class="hero"><div class="n">${esc(m.name)}</div>
   <div class="s">No.${m.id}　${escA(m.bnum)} ${esc(m.bname)}　屋敷${escA(m.yashiki || '')}　${m.sodai ? '<span class="tag">総代</span>' : ''}${m.valid && !m.old ? '' : '<span class="tag red">無効</span>'}</div>
   <div class="s">〒${escA(m.zip || '')} ${esc(m.addr1 || '')}</div>${m.family ? `<div class="s">家族：${esc(m.family)}</div>` : ''}</div>
-  <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>
+  <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>${gmDL()}
   ${hoji ? `<div class="mini" style="color:var(--ink)"><b>ご法事先</b>：${esc(m.hname || '')} ${esc(m.haddr || '')}<div class="acts" style="padding:8px 0 0">${telA(m.htel, '法事先')}${m.haddr ? `<a class="act" href="${mapHref(m, m.haddr)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>法事先の地図</a>` : ''}</div></div>` : ''}</div>
+  ${S.ro && !(typeof YKR !== 'undefined' && YKR.on) ? '' : posBoxHTML(m)}
   <h2>過去帳（${ks.length}名）</h2>
   <div class="card">${ks.map((k, i) => `<a class="kk"${i >= 5 ? ' hidden data-mg="kk"' : ''} ${YK() ? '' : `href="#ek/${k.kid}"`}><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>${ks.length > 5 ? `<button class="btn sub" data-mm="kk" data-st="5" data-u="名">さらに表示（あと${ks.length - 5}名）</button>` : ''}
   ${YK() ? '' : `<a class="btn sub" href="#newk/${id}">＋ この家に故人を登録（法名を付ける）</a>`}
@@ -1418,7 +1447,7 @@ function route() {
   $('#ttl').textContent = { find: '門徒台帳', h: '門徒台帳', kako: '過去帳簿', newk: '故人を登録', ek: '故人', rec: '法事の記録', more: '懇志・統計', kev: '懇志', set: '設定', dc: '法事台帳' }[v] || '○○寺 門徒管理';
   const M = $('#main');
   if (v === 'find') { M.innerHTML = viewFind(); bindFind(); }
-  else if (v === 'h') M.innerHTML = viewHouse(Number(a));
+  else if (v === 'h') { M.innerHTML = viewHouse(Number(a)); bindPos(Number(a)); }
   else if (v === 'kako') { M.innerHTML = viewKako(); bindKako(); }
   else if (v === 'newk') { M.innerHTML = viewKEdit(null, a ? Number(a) : null); bindKEdit(null, a ? Number(a) : null); }
   else if (v === 'ek') { M.innerHTML = viewKEdit(Number(a)); if ($('#kf')) bindKEdit(Number(a)); }
@@ -1569,7 +1598,7 @@ function dcPop(s, id) {
     <div class="dcpn">${dcNenText(o).map(esc).join('・').replace(/\n/g, '')}</div>
     <div class="dcpm">${m ? `<a href="${dcHouseHref(m.id)}">${esc(h.name)} ›</a>` : esc(h.name)}${h.sodai ? ' <span class="tag">総代</span>' : ''}</div>
     <table>${row('地区・会場', esc(dcVenue(o)).replace('\n', '<br>'))}${row('電話', h.tel ? `<a href="tel:${escA(h.tel)}">${esc(h.tel)}</a>` : '')}${row('担当', (o.who ? dcWhoDot(o.who) : '未定') + dcWhoLine(o.id))}${row('お斎', esc(o.otoki || ''))}${row('備考', esc(o.biko || '').replace(/\n/g, '<br>'))}${row('状態', esc(o.status || ''))}</table>
-    <div class="dcpbt">${m || o.place ? `<a class="btn sub" href="${o.venue === '本堂' ? 'https://maps.apple.com/?q=' + encodeURIComponent(DB.settings.temple || '○○寺') : m ? (!m.hojiSame && m.haddr ? mapHref(m, m.haddr) : mapHref(m)) : 'https://maps.apple.com/?q=' + encodeURIComponent(o.place)}" target="_blank" rel="noopener">📍 地図</a>` : ''}<button class="btn" id="dcpd">詳しく見る・直す</button></div></div>`;
+    <div class="dcpbt">${m || o.place ? `<a class="btn sub" href="${o.venue === '本堂' ? gmQ(DB.settings.temple || '○○寺') : m ? (!m.hojiSame && m.haddr ? mapHref(m, m.haddr) : mapHref(m)) : gmQ(o.place)}" target="_blank" rel="noopener">📍 地図</a>` : ''}<button class="btn" id="dcpd">詳しく見る・直す</button></div>${m || o.place ? gmDL() : ''}</div>`;
   document.body.appendChild(w);
   const close = () => w.remove();
   w.onclick = e => { if (e.target === w || e.target.closest('.dcpx') || e.target.closest('a')) close(); };
@@ -2429,7 +2458,8 @@ function tbxCopy() {
     phones: (DB.settings.phones || []).map(p => ({ sid: p.sid, st: p.st })) };   // 登録の案内（確定か仮登録か）に使うだけ
 }
 // ---- 受付の取り込み ----
-function tbxLogBy() { const L = dcData().log; const e = L && L[L.length - 1]; if (e) { e.by = TX_BY; e.dev = 'tablet'; e.dn = TX_BY; } }
+let TXB = { by: TX_BY, dev: 'tablet' };   // だれの届けか（受付タブレット・役僧さんのスマホ）
+function tbxLogBy() { const L = dcData().log; const e = L && L[L.length - 1]; if (e) { e.by = TXB.by; e.dev = TXB.dev; e.dn = TXB.by; } }
 // 届いた受付の中身を確かめる（決まった項目・形・長さだけを通す。タブレットが乗っ取られても、台帳をこわせないように）
 const TBX_KEYS = { id: 'id', slot: 's', row: 'n', time: 't', nen: 'a', etc: 's', mid: 'm', name: 's', tel: 's', bcode: 's', venue: 's', place: 's', otoki: 's', who: 's', biko: 's', status: 's', at: 's', addBy: 's', upd: 's', updBy: 's', moved: 'mv' };
 function tbxSafe(p) {
@@ -2453,29 +2483,34 @@ function tbxSafe(p) {
   if (o.who && !(DB.settings.staff || []).some(t => t.id === o.who)) o.who = '';
   return { k: p.k, s: p.s, o };
 }
-function tbxApply(rec, conf) {
+function tbxApply(rec, conf, yk) {
   let n = 0;
-  rec = { ...rec, ops: (Array.isArray(rec && rec.ops) ? rec.ops : []).slice(0, 200).map(tbxSafe).filter(Boolean) };
+  TXB = yk ? { by: ((staffOf(yk.sid) || {}).name || '役僧') + '（スマホ）', dev: 'yk_' + yk.id } : { by: TX_BY, dev: 'tablet' };
+  const BY = TXB.by;
+  if (yk) n += ykApplyExtra(rec, yk);   // 先に法事の記録を入れる（予定の「伺った」と結びつけるため）
+  const raw = Array.isArray(rec && rec.ops) ? rec.ops : [];
+  rec = { ...rec, ops: raw.slice(0, 200).map(p => { const q = tbxSafe(p); if (q && yk && p.o && p.k !== 'del') { const h = p.o.hojiId; if (h && hojiList().some(x => x.id === h)) { q.o.hojiId = h; if (p.o.status === '伺った') q.o.status = '伺った'; } } return q; }).filter(Boolean) };
   const addIds = new Set((rec.ops || []).filter(p => p.k === 'add').map(p => p.o.id)), keep = {}, blocked = new Set();   // 同じ記録の「消す＋足す」は日を移しただけ
   for (const p of [...(rec.ops || [])].sort((a, b) => (a.k === 'del' ? 0 : 1) - (b.k === 'del' ? 0 : 1))) {
     const o = { ...p.o }; delete o._pend; const day = dcDayW(p.s);
     const i = day.yotei.findIndex(x => x.id === o.id);
-    if (p.k === 'del') { if (i >= 0 && (day.yotei[i].hojiId || day.yotei[i].status === '伺った')) { blocked.add(o.id); continue; }   // 報告済みは、タブレットからは消さない・移さない
+    if (p.k === 'del') { if (!yk && i >= 0 && (day.yotei[i].hojiId || day.yotei[i].status === '伺った')) { blocked.add(o.id); continue; }   // 報告済みは、タブレットからは消さない・移さない（役僧さんは移せる）
       if (i >= 0) { if (addIds.has(o.id)) keep[o.id] = day.yotei[i]; else { dcTrash('y', p.s, day.yotei[i]); tbxLogBy(); n++; } day.yotei.splice(i, 1); } continue; }
     if (i >= 0) {
       const x = day.yotei[i];
       if ((x.who || '') !== (o.who || '')) { dcLogAdd('who', p.s, dcWhat('y', { ...x, ...o }), { from: dcWhos([x.who]), to: dcWhos([o.who]), yid: x.id }); tbxLogBy(); }
-      if (x.hojiId || x.status === '伺った') { n++; continue; }   // 報告済みの法事は、タブレットからは変えない
+      if (!yk && (x.hojiId || x.status === '伺った')) { n++; continue; }   // 報告済みの法事は、タブレットからは変えない
+      if (yk) { const h = o.hojiId; Object.assign(x, o, { updBy: BY }); if (!h) { delete x.hojiId; if (x.status === '伺った') x.status = '受付'; } n++; continue; }
       Object.assign(x, o, { hojiId: x.hojiId, updBy: TX_BY }); if (!x.hojiId) delete x.hojiId; n++; continue;
     }
     if (blocked.has(o.id)) continue;
     // 新しい受付：同じ枠がPC・スマホで埋まっていたら、同じ時間の空いた枠へ。なければ重なりとして知らせる
     const mv = keep[o.id];
-    if (mv) { o.hojiId = mv.hojiId; if (!o.hojiId) delete o.hojiId; else { const hj = hojiList().find(x => x.id === o.hojiId); if (hj) hj.date = p.s; } n++; }
-    else delete o.hojiId;
+    if (mv) { o.hojiId = o.hojiId || mv.hojiId; if (!o.hojiId) delete o.hojiId; else { const hj = hojiList().find(x => x.id === o.hojiId); if (hj) hj.date = p.s; } n++; }
+    else if (!yk) delete o.hojiId;
     const busy = (sl, r) => day.yotei.some(x => x.status !== '取消' && x.slot === sl && x.row === r);
     if (busy(o.slot, o.row)) { const q = DC_ROWS.find(r => r.s === o.slot && !busy(r.s, r.r)); if (q) o.row = q.r; else conf.push({ s: p.s, id: o.id, slot: o.slot }); }
-    day.yotei.push(mv ? { ...o, updBy: TX_BY } : { ...o, addBy: TX_BY }); if (!mv) n++;
+    day.yotei.push(mv ? { ...o, updBy: BY } : { ...o, addBy: BY }); if (!mv) n++;
   }
   return n;
 }
@@ -2541,6 +2576,86 @@ function phNewHTML() {   // ホームのお知らせ：新しく確定したス�
   <span class="dcbt2"><button type="button" class="sub" data-phok="1">確認しました</button></span></div>`;
 }
 function phNewBind() { document.querySelectorAll('[data-phok]').forEach(b => b.onclick = async () => { phList().forEach(p => delete p.nw); await save('確認しました'); route(); }); }
+
+// ===================== 役僧さんのスマホ（第3段）：鍵をかけた写しと、署名つきの届け =====================
+// 写しは2つ：予定.json（法事台帳・担当者・法事の記録。保存のたびに）と 家.json（門徒・過去帳。変わったときだけ）
+// ・どちらも中身の鍵を1つ作って暗号化し、その鍵を「確定したスマホ」ごとに、そのスマホの公開鍵で封をして添える
+// ・外したスマホ・仮登録のスマホには鍵を添えないので、新しい写しは開けない
+// ・懇志・家の備考・法事記録のメモ以外の金額などは入れない（懇志は入れない／家の備考は抜く）
+const YKW = { seq: -1, home: '', at: 0 };
+const ykB64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ykUnb = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function ykGz(u8, un) {   // 圧縮（使えるブラウザだけ）
+  if (typeof CompressionStream === 'undefined') return null;
+  const s = new Blob([u8]).stream().pipeThrough(un ? new DecompressionStream('gzip') : new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function ykWrapKey(eph, pub) {
+  const P = await crypto.subtle.importKey('raw', ykUnb(pub), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: P }, eph, 256);
+  const base = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('yk-copy-v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function ykSeal(obj, phones) {
+  let raw = new TextEncoder().encode(JSON.stringify(obj)), z = 0; const g = await ykGz(raw).catch(() => null); if (g) { raw = g; z = 1; }
+  const kraw = crypto.getRandomValues(new Uint8Array(32)), K = await crypto.subtle.importKey('raw', kraw, 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, K, raw);
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']), keys = {};
+  for (const p of phones) { try { const W = await ykWrapKey(eph.privateKey, p.p), wiv = crypto.getRandomValues(new Uint8Array(12)); keys[p.id] = { iv: ykB64(wiv), w: ykB64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: wiv }, W, kraw)) }; } catch (e) { console.warn('yk key', p.id, e); } }
+  return JSON.stringify({ v: 1, at: new Date().toISOString(), seq: DB.meta.seq || 0, z, iv: ykB64(iv), ct: ykB64(ct), e: ykB64(await crypto.subtle.exportKey('raw', eph.publicKey)), keys,
+    phones: (DB.settings.phones || []).map(p => ({ id: p.id, st: p.st })) });
+}
+function ykSched() {   // 予定の写し
+  const D = dcData(), t0 = dcToday(), a = dcAdd(t0, -60), b = dcAdd(t0, 400), days = {};
+  for (const [s, d] of Object.entries(D.days)) if (s >= a && s <= b) days[s] = d;
+  const hoji = hojiList().filter(h => !h.date || h.date >= dcAdd(t0, -400)).map(h => ({ id: h.id, mid: h.mid, date: h.date, time: h.time, who: h.who, whoName: h.whoName, nen: h.nen, memo: h.memo, upd: h.upd, by: h.by, at: h.at, name: h.name, addr: h.addr }));
+  return { daicho: { ...D, days, log: [], trash: [] }, hoji, staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })),
+    areas: DB.areas, temple: DB.settings.temple || '', tel: DB.settings.tel || '' };
+}
+const YK_DROP_M = ['biko', 'konshi', 'note', 'memo'];
+function ykHome() {   // 家・過去帳の写し（家の備考は抜く）
+  return { monto: DB.monto.map(x => { const o = { ...x }; for (const k of YK_DROP_M) delete o[k]; return o; }), kako: DB.kako.map(k => { const o = { ...k }; delete o.biko; delete o.memo; return o; }) };
+}
+async function ykSha(s) { return ykB64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
+// write(名前, 文字) で写しを書く（PCは箱のフォルダ、住職のスマホは箱へアップロード）
+async function ykWriteAll(write, force) {
+  const P = (DB.settings.phones || []).filter(p => p.st === 'ok' && p.p);
+  if (P.length) DB.meta.ykUsed = 1;
+  if (!P.length && !DB.meta.ykUsed) return;   // 一度も使っていなければ書かない。使ったことがあれば、全部外したあとも「だれも開けない写し」で上書きする
+  const sig = P.map(p => p.id).join(',');
+  if (force || YKW.seq !== DB.meta.seq || YKW.sig !== sig || Date.now() - YKW.at > 30 * 60e3) {
+    await write('予定.json', await ykSeal(ykSched(), P)); YKW.seq = DB.meta.seq; YKW.at = Date.now();
+    const H = ykHome(), hs = await ykSha(JSON.stringify(H) + sig);
+    if (force || hs !== YKW.home) { await write('家.json', await ykSeal(H, P)); YKW.home = hs; }
+    YKW.sig = sig;
+  }
+}
+// 署名を確かめる。確定したスマホの、正しい署名だけを通す（外したスマホ・仮登録のスマホの届けは受けない）
+async function tbxVerify(rec) {
+  if (!rec || !rec.pid) return 'tab';
+  const p = (DB.settings.phones || []).find(x => x.id === rec.pid && x.st === 'ok'); if (!p || !p.g || !rec.sig) return null;
+  try { const K = await crypto.subtle.importKey('raw', ykUnb(p.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, K, ykUnb(rec.sig), new TextEncoder().encode(JSON.stringify({ v: rec.v, at: rec.at, pid: rec.pid, ops: rec.ops })));
+    return ok ? p : null; } catch (e) { return null; }
+}
+// 役僧さんの届けの「法事の記録」「地図の位置」を確かめて入れる
+function ykApplyExtra(rec, p) {
+  let n = 0; const st = staffOf(p.sid) || {}, str = (v, k) => typeof v === 'string' ? v.slice(0, k) : '';
+  for (const op of (rec.ops || []).slice(0, 200)) {
+    if (op.k === 'hoji' && op.o && /^[\w-]{3,40}$/.test(op.o.id || '')) {
+      const o = op.o, mid = Number.isInteger(o.mid) && DB.monto.some(x => x.id === o.mid) ? o.mid : null; if (mid == null) continue;
+      const rec2 = { id: o.id, mid, date: /^\d{4}-\d\d-\d\d$/.test(o.date || '') ? o.date : dcToday(), time: /^\d{1,2}:\d\d$/.test(o.time || '') ? o.time : '', who: (DB.settings.staff || []).some(t => t.id === o.who) ? o.who : p.sid,
+        nen: Array.isArray(o.nen) ? o.nen.filter(x => typeof x === 'string').map(x => x.slice(0, 30)).slice(0, 8) : [], memo: str(o.memo, 1000), upd: new Date().toISOString(), by: (st.name || '') + 'のスマホ', at: str(o.at, 30) || new Date().toISOString(), name: str(o.name, 60), addr: str(o.addr, 200) };
+      rec2.whoName = (staffOf(rec2.who) || {}).name || '';
+      const L = hojiList(), i = L.findIndex(x => x.id === rec2.id); if (i >= 0) Object.assign(L[i], rec2); else L.push(rec2); n++;
+    } else if (op.k === 'hdel' && /^[\w-]{3,40}$/.test(op.id || '')) { const L = hojiList(), i = L.findIndex(x => x.id === op.id); if (i >= 0) { DB.hoji.splice(DB.hoji.indexOf(L[i]), 1); n++; } }
+    else if (op.k === 'pos' && Number.isInteger(op.mid) && ['gpos', 'hgpos'].includes(op.key)) {
+      const m = DB.monto.find(x => x.id === op.mid); if (!m) continue;
+      if (op.v === '') { delete m[op.key]; n++; } else if (/^-?\d{1,3}\.\d{3,8},\s?-?\d{1,3}\.\d{3,8}$/.test(op.v || '')) { m[op.key] = op.v.replace(/\s/g, ''); n++; }
+    }
+  }
+  return n;
+}
 
 const CREST = '<img src="data:image/png;base64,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" alt="">';
 // ===== 営業見本（スマホ）：Dropboxのかわりに、この端末の中の見本データを使う =====

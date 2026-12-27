@@ -120,6 +120,7 @@ p.phn a{font-weight:700}
 .ykok{font-size:70px;color:#2e8b4f;line-height:1}
 .ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 .knew{display:block;text-align:center;margin:10px 0 4px}
+.gmdl{display:block;font-size:12px;color:var(--sub);margin:6px 2px 0;text-decoration:underline}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -507,7 +508,7 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tr.tc.f .c4 i{display:block;width:4.4em;white-space:normal;line-height:1.15;text-align:center;padding:2px 3px!important}
 .tr.tc.f .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.27-1221</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.27-1345</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1159,7 +1160,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.27-1221';
+const M_BUILD = '2026.12.27-1345';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1220,7 +1221,7 @@ function screenWelcome(err) {
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
   ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
-  <p class="note center">版 2026.12.27-1221　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.27-1345　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
   if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
@@ -1242,7 +1243,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.27-1221）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.27-1345）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1288,7 +1289,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.27-1221　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.27-1345　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1329,10 +1330,37 @@ function bindFind() {
 
 // ---------- 家の画面 ----------
 const telA = (n, label) => n ? `<a class="act" href="tel:${escA(String(n).replace(/[^\d+]/g, ''))}"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>${escA(label)}<small>${escA(n)}</small></a>` : '';
+// 地図：Googleマップにそろえる（iPhoneも）。登録した位置（郵送先 gpos・法事先 hgpos）があればその場所、なければ住所で探す
+// アプリが入っていればアプリで、入っていなければブラウザで開く。開かないときのために、アプリを入れるリンクを添える
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const gmQ = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 function mapHref(m, addr) {
-  const g = String(m.map || '').match(/(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)/);
-  if (g && !addr) return `https://maps.apple.com/?ll=${g[1]},${g[2]}&q=${encodeURIComponent(m.name)}`;
-  return `https://maps.apple.com/?q=${encodeURIComponent(addr || m.addr1 || '')}`;
+  const src = addr ? (m.hgpos || '') : (m.gpos || m.map || '');
+  const g = String(src).match(/(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)/);
+  return g ? gmQ(`${g[1]},${g[2]}`) : gmQ(addr || m.addr1 || '');
+}
+function gmDL() {
+  const u = isIOS() ? 'https://apps.apple.com/jp/app/google-maps/id585027354' : 'https://play.google.com/store/apps/details?id=com.google.android.apps.maps';
+  return `<a class="gmdl" href="${u}" target="_blank" rel="noopener">Googleマップのアプリが開かないときは、ここから入れてください（${isIOS() ? 'App Store' : 'Google Play'}）</a>`;
+}
+// 法事先の地図の位置を直す（その場で「いまいる場所」を入れる）。法事先が郵送先と同じ家は、郵送先の位置（gpos）を直す
+function posBoxHTML(m) {
+  const k = (!m.hojiSame && m.haddr) ? 'hgpos' : 'gpos', v = m[k] || '';
+  return `<div class="card pad posbox"><h3>法事先の地図の位置</h3><p class="note">${v ? `登録した位置：${escA(v)}` : 'まだ登録していません（住所で探しています）'}。地図がずれていたら、その家に着いたときに下のボタンを押すと、いまいる場所を法事先の位置にします。</p>
+  <button class="btn sub" id="posnow" data-k="${k}">📍 いまいる場所を法事先の位置にする</button>${v ? `<button class="btn sub" id="posclr" data-k="${k}">位置を消す（住所で探すように戻す）</button>` : ''}</div>`;
+}
+function bindPos(id) {
+  const m = house(id); if (!m || !$('#posnow')) return;
+  $('#posnow').onclick = () => {
+    if (!navigator.geolocation) return alert('このスマホでは場所を調べられません。');
+    busy(true, '場所を調べています…');
+    navigator.geolocation.getCurrentPosition(async p => { busy(false);
+      const v = `${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`, k = $('#posnow').dataset.k;
+      if (!confirm(`今から登録する家は「${m.name}」さん（No.${m.id}・${m.bname || areaName(m.bnum)}）で合っていますか？\n\n合っていれば「OK」を押してください。いまいる場所（誤差 約${Math.round(p.coords.accuracy)}m）を、この家の法事先の位置として登録します。`)) return;
+      if (await save('法事先の位置を登録しました', () => { m[k] = v; })) route();
+    }, e => { busy(false); alert(e.code === 1 ? '場所を調べることが許可されていません。スマホの設定で、このアプリ（ブラウザ）に位置情報を許可してください。' : '場所を調べられませんでした。外に出て、もう一度お試しください。'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  };
+  if ($('#posclr')) $('#posclr').onclick = async () => { if (!confirm('登録した位置を消して、住所で探すように戻しますか？')) return; const k = $('#posclr').dataset.k; if (await save('位置を消しました', () => { delete m[k]; })) route(); };
 }
 function viewHouse(id) {
   const m = house(id); if (!m) return '<p>見つかりません</p>';
@@ -1350,8 +1378,9 @@ function viewHouse(id) {
   return `<div class="card"><div class="hero"><div class="n">${esc(m.name)}</div>
   <div class="s">No.${m.id}　${escA(m.bnum)} ${esc(m.bname)}　屋敷${escA(m.yashiki || '')}　${m.sodai ? '<span class="tag">総代</span>' : ''}${m.valid && !m.old ? '' : '<span class="tag red">無効</span>'}</div>
   <div class="s">〒${escA(m.zip || '')} ${esc(m.addr1 || '')}</div>${m.family ? `<div class="s">家族：${esc(m.family)}</div>` : ''}</div>
-  <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>
+  <div class="acts">${telA(m.tel, '電話')}${mobs.map(([n, w]) => telA(n, w ? w : '携帯')).join('')}<a class="act" href="${mapHref(m)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</a></div>${gmDL()}
   ${hoji ? `<div class="mini" style="color:var(--ink)"><b>ご法事先</b>：${esc(m.hname || '')} ${esc(m.haddr || '')}<div class="acts" style="padding:8px 0 0">${telA(m.htel, '法事先')}${m.haddr ? `<a class="act" href="${mapHref(m, m.haddr)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>法事先の地図</a>` : ''}</div></div>` : ''}</div>
+  ${S.ro && !(typeof YKR !== 'undefined' && YKR.on) ? '' : posBoxHTML(m)}
   <h2>過去帳（${ks.length}名）</h2>
   <div class="card">${ks.map((k, i) => `<a class="kk"${i >= 5 ? ' hidden data-mg="kk"' : ''} ${YK() ? '' : `href="#ek/${k.kid}"`}><div class="hm">${esc(k.homyo) || '<span class="note">（法名なし）</span>'}</div><div class="zm">${esc(k.zokumyo)}　${kDeath(k)}${k.kyonen ? '　享年' + escA(k.kyonen) : ''}　${esc(k.zokugara || '')}</div><div>${near(k)}</div></a>`).join('') || '<div class="mini">まだありません。</div>'}</div>${ks.length > 5 ? `<button class="btn sub" data-mm="kk" data-st="5" data-u="名">さらに表示（あと${ks.length - 5}名）</button>` : ''}
   ${YK() ? '' : `<a class="btn sub" href="#newk/${id}">＋ この家に故人を登録（法名を付ける）</a>`}
@@ -1606,7 +1635,7 @@ function route() {
   $('#ttl').textContent = { find: '門徒台帳', h: '門徒台帳', kako: '過去帳簿', newk: '故人を登録', ek: '故人', rec: '法事の記録', more: '懇志・統計', kev: '懇志', set: '設定', dc: '法事台帳' }[v] || '光泉寺 門徒管理';
   const M = $('#main');
   if (v === 'find') { M.innerHTML = viewFind(); bindFind(); }
-  else if (v === 'h') M.innerHTML = viewHouse(Number(a));
+  else if (v === 'h') { M.innerHTML = viewHouse(Number(a)); bindPos(Number(a)); }
   else if (v === 'kako') { M.innerHTML = viewKako(); bindKako(); }
   else if (v === 'newk') { M.innerHTML = viewKEdit(null, a ? Number(a) : null); bindKEdit(null, a ? Number(a) : null); }
   else if (v === 'ek') { M.innerHTML = viewKEdit(Number(a)); if ($('#kf')) bindKEdit(Number(a)); }
@@ -1757,7 +1786,7 @@ function dcPop(s, id) {
     <div class="dcpn">${dcNenText(o).map(esc).join('・').replace(/\n/g, '')}</div>
     <div class="dcpm">${m ? `<a href="${dcHouseHref(m.id)}">${esc(h.name)} ›</a>` : esc(h.name)}${h.sodai ? ' <span class="tag">総代</span>' : ''}</div>
     <table>${row('地区・会場', esc(dcVenue(o)).replace('\n', '<br>'))}${row('電話', h.tel ? `<a href="tel:${escA(h.tel)}">${esc(h.tel)}</a>` : '')}${row('担当', (o.who ? dcWhoDot(o.who) : '未定') + dcWhoLine(o.id))}${row('お斎', esc(o.otoki || ''))}${row('備考', esc(o.biko || '').replace(/\n/g, '<br>'))}${row('状態', esc(o.status || ''))}</table>
-    <div class="dcpbt">${m || o.place ? `<a class="btn sub" href="${o.venue === '本堂' ? 'https://maps.apple.com/?q=' + encodeURIComponent(DB.settings.temple || '光泉寺') : m ? (!m.hojiSame && m.haddr ? mapHref(m, m.haddr) : mapHref(m)) : 'https://maps.apple.com/?q=' + encodeURIComponent(o.place)}" target="_blank" rel="noopener">📍 地図</a>` : ''}<button class="btn" id="dcpd">詳しく見る・直す</button></div></div>`;
+    <div class="dcpbt">${m || o.place ? `<a class="btn sub" href="${o.venue === '本堂' ? gmQ(DB.settings.temple || '光泉寺') : m ? (!m.hojiSame && m.haddr ? mapHref(m, m.haddr) : mapHref(m)) : gmQ(o.place)}" target="_blank" rel="noopener">📍 地図</a>` : ''}<button class="btn" id="dcpd">詳しく見る・直す</button></div>${m || o.place ? gmDL() : ''}</div>`;
   document.body.appendChild(w);
   const close = () => w.remove();
   w.onclick = e => { if (e.target === w || e.target.closest('.dcpx') || e.target.closest('a')) close(); };
