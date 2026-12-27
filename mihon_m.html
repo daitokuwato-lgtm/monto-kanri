@@ -121,7 +121,7 @@ p.phn a{font-weight:700}
 .ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 .knew{display:block;text-align:center;margin:10px 0 4px}
 .gmdl{display:block;font-size:12px;color:var(--sub);margin:6px 2px 0;text-decoration:underline}
-.k4{color:#5b2a86}.kqb4{border-color:#5b2a86}.kqb4 .kqh b{background:#5b2a86}.tykwhy{display:flex;flex-direction:column;gap:10px;max-width:520px}.tykwhy h3{margin:0 0 4px}.tykwhy .tbig{text-align:left}.tykwhy .tdng{background:#b3121f;color:#fff}.alert.phurg{background:#fde8e4;border-color:#c0392b;color:#7a1a10}.phrk{margin-top:6px}.phrk ol{margin:6px 0 0 1.2em;padding:0;line-height:1.6}
+.k4{color:#5b2a86}.kqb4{border-color:#5b2a86}.kqb4 .kqh b{background:#5b2a86}.tykdemo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tykwhy{display:flex;flex-direction:column;gap:10px;max-width:520px}.tykwhy h3{margin:0 0 4px}.tykwhy .tbig{text-align:left}.tykwhy .tdng{background:#b3121f;color:#fff}.alert.phurg{background:#fde8e4;border-color:#c0392b;color:#7a1a10}.phrk{margin-top:6px}.phrk ol{margin:6px 0 0 1.2em;padding:0;line-height:1.6}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -313,7 +313,11 @@ function mihonShift(db) {
 function mihonPhones(db) {   // 役僧さんのスマホの登録と「✎ 担当の変更」の見本（架空）
   const st = db.settings.staff || [], a = st[1], b = st[2]; if (!a || db.settings.phones) return db;
   const now = new Date(), ago = h => new Date(now - h * 36e5).toISOString();
-  db.settings.phones = [{ id: 'phm1', sid: a.id, st: 'ok', at: ago(24 * 20), model: 'Android（見本）' }, { id: 'phm2', sid: a.id, st: 'pend', at: ago(2), model: 'Android 新しい機種（見本）' }];
+  db.settings.phones = [{ id: 'phm1', sid: a.id, st: 'ok', at: ago(24 * 20), model: 'Android（見本）' }, { id: 'phm2', sid: a.id, st: 'pend', at: ago(2), model: 'Android 新しい機種（見本）', why: 'have' }];
+  const c = st[3];   // 機種変で「盗難・紛失」を選んだ見本：前の携帯は止まり、住職に至急のお知らせ
+  if (c) { db.settings.phones.push({ id: 'phm3', sid: c.id, st: 'stop', at: ago(24 * 40), model: 'iPhone（見本）', stopAt: ago(1), stopWhy: 'lost' }, { id: 'phm4', sid: c.id, st: 'pend', at: ago(1), model: 'iPhone 新しい機種（見本）', why: 'lost' });
+    db.meta.phAlerts = [{ at: ago(1), sid: c.id, why: 'lost' }]; }
+  db.tbxPhones = db.settings.phones.filter(p => p.st === 'ok').map(p => ({ id: p.id, sid: p.sid, st: p.st }));
   if (b) b.use = { ...(b.use || {}), p: false };
   const T = new Date(); T.setHours(0, 0, 0, 0); const P2 = x => String(x).padStart(2, '0'), iso = d => `${d.getFullYear()}-${P2(d.getMonth() + 1)}-${P2(d.getDate())}`;
   for (let i = 0; i < 10; i++) { const d = new Date(T); d.setDate(d.getDate() + i); const s = iso(d), y = (db.daicho.days[s]?.yotei || []).find(o => o.who && o.status === '受付');
@@ -2701,7 +2705,7 @@ async function tbxCopyText() {   // タブレットの写し：鍵を覚えて�
 function phAlertHTML() {   // 至急のお知らせ：前の携帯を止めた・タブレットの鍵が変わった
   if (typeof YK === 'function' && YK()) return '';
   const A = DB.meta.phAlerts || [], C = DB.settings.tabKeyCand, out = [];
-  for (const a of A) out.push(`<div class="alert phurg"><b>至急：${esc((staffOf(a.sid) || {}).name || '')}さんの前の携帯を止めました（${esc(YK_WHY[a.why] || '')}）。</b><br>前の携帯は、新しい写しを開けず、届けも受け付けません。ただ、前の携帯には古い写しと受付タブレットの箱の鍵が残っています。完全に止めるには「データ」→「役僧さんのスマホ」の「箱の鍵を作り直す手順」をご覧ください。
+  for (const a of A) out.push(`<div class="alert phurg"><b>至急：${esc((staffOf(a.sid) || {}).name || '')}さんの前の携帯を止めました（${esc(YK_WHY[a.why] || '')}）。</b><br>前の携帯は、新しい写しを開けず、届けも受け付けません。ただ、前の携帯には古い写しと受付タブレットの箱の鍵が残っています。完全に止めるには${typeof viewSet === 'function' ? '<a href="#set">「設定」→「役僧さんのスマホ」</a>' : '<a href="#data">「データ」→「役僧さんのスマホ」</a>'}の「箱の鍵を作り直す手順」をご覧ください。
     <span class="dcbt2"><button type="button" class="sub" data-phal="${escA(a.at)}">確認しました</button></span></div>`);
   if (C) out.push(`<div class="alert phurg"><b>受付タブレットの鍵が変わりました（タブレットを設定し直しましたか？）</b><br>心当たりがあれば「許可する」を押してください。押すまで、タブレットは新しい予定の写しを開けず、タブレットからの受付も取り込みません。心当たりがなければ押さずに、受付タブレットを切り離してください。
     <span class="dcbt2"><button type="button" data-tkok="1">許可する</button></span></div>`);
@@ -2742,6 +2746,27 @@ async function boot() {
   MODE = q.get('mode') === 'y' ? 'y' : 'j'; document.body.classList.toggle('yk', MODE === 'y');
   await loadData();
   document.body.classList.add('ready'); chip(); route();
+}
+
+// ===== 営業見本：役僧モードの設定画面（本番は m_yk.js。見本では鍵や写しを扱わない） =====
+var YKR = { on: false, me: null, at: '', pend: [], off: false };
+const ykBio = () => /iPhone|iPad/.test(navigator.userAgent) ? 'Face ID' : '指紋';
+function ykSetHTML() {
+  const st = (DB.settings.staff || [])[1] || {};
+  return `<div class="card pad"><h3>このスマホ</h3><p>${escA(st.name || '太郎')}さんのスマホ（役僧）</p>
+  <p class="note">名前は登録のときに決まります。まちがっているときは、住職に直してもらってください。</p></div>
+  <div class="card pad"><h3>写し</h3><p>最後に受け取った写し：<b>${new Date().toLocaleString('ja-JP')}</b></p><p>お寺に送っていない記録はありません。</p>
+  <button class="btn sub" id="ykrl">写しを受け取り直す</button></div>
+  <div class="card pad"><h3>🔑 鍵を受け取り直す</h3><p class="note">受付タブレットを設定し直したときに使います。タブレットの「🔑 鍵の配り直し」で出る紫のQRを読みます。名前の入力や${ykBio()}の登録は、やり直さなくて大丈夫です。</p>
+  <button class="btn sub" id="ykrk3">🔑 鍵を受け取り直す</button></div>
+  <div class="card pad"><h3>このスマホの登録を消す</h3><p class="note">スマホを替えるときは、新しいスマホを受付タブレットで登録してから、こちらを押してください。消したあとは、このスマホでは台帳を開けません。</p>
+  <button class="btn danger" id="ykwp2">このスマホの鍵と写しを消す</button></div>
+  <p class="note">営業見本です。住職のDropbox・Googleのアカウントや、ほかのスマホの一覧は、役僧さんのスマホには出しません。</p>`;
+}
+function ykSetBind() {
+  $('#ykrl').onclick = () => toast('見本では、写しは受け取りません');
+  $('#ykrk3').onclick = () => alert('本番では、ここでカメラが開き、タブレットに出た紫の「🔑 鍵のQR」を読みます。');
+  $('#ykwp2').onclick = () => alert('見本では消しません。本番では、このスマホに置いた鍵と写しを消します。');
 }
 
 boot().catch(e => screenMsg('起動できませんでした：' + e.message));
