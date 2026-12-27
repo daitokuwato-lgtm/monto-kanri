@@ -118,6 +118,7 @@ p.phn a{font-weight:700}
 .tbar .tykbtn{background:#e9d9a8;white-space:nowrap}
 .ykp{text-align:center}.ykp h3{font-size:20px}.ykin{font-size:26px;width:80%;padding:10px;text-align:center;margin:8px 0}.ykp .btn{display:block;width:100%;margin:8px 0}.k3b{background:#b3121f!important}
 .ykok{font-size:70px;color:#2e8b4f;line-height:1}
+.ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -1029,8 +1030,10 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
+  ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
   <p class="note center">版 見本　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
+  if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
 function screenSetPasskey(err) {
   shell('Face IDの設定', `<div class="card pad"><h3>Face IDを設定します</h3>
@@ -2104,12 +2107,18 @@ const dcWhos = L => (L || []).map(dcWho).filter(Boolean).join('・') || '未定'
 // 「確認しました」を押した時刻：端末ごとにデータ（DB.meta.logSeen）にも残す（Chromeを閉じても、ほかのPCで開き直しても消えないように）
 const dcSeenId = () => meStaff()?.id || dcDev()?.id || 'pc';
 const dcSeenKey = () => 'dcLogSeen:' + dcSeenId();
-const dcSeen = () => { let a = ''; try { a = localStorage.getItem(dcSeenKey()) || localStorage.getItem('dcLogSeen:pc') || ''; } catch (e) { }
-  const b = (DB && DB.meta && DB.meta.logSeen && DB.meta.logSeen[dcSeenId()]) || ''; return a > b ? a : b; };
+const DC_SEEN_ANY = 'dcLogSeen:any';   // このブラウザで押した分（端末の名前を読み込む前でも同じ場所）
+const dcSeen = () => { const v = [];
+  try { v.push(localStorage.getItem(dcSeenKey()), localStorage.getItem(DC_SEEN_ANY), localStorage.getItem('dcLogSeen:pc')); } catch (e) { }
+  const L = DB && DB.meta && DB.meta.logSeen; if (L) v.push(L[dcSeenId()], dcDev() && L[dcDev().id], meStaff() && L[meStaff().id]);
+  return v.filter(Boolean).sort().pop() || ''; };
 async function dcSeenSet() {
-  const t = new Date().toISOString(); try { localStorage.setItem(dcSeenKey(), t); } catch (e) { }
+  const t = new Date().toISOString(), where = [];
+  try { localStorage.setItem(dcSeenKey(), t); localStorage.setItem(DC_SEEN_ANY, t); where.push('このPC'); } catch (e) { }
+  if (DB && DB.meta) { const L = (DB.meta.logSeen ||= {}); L[dcSeenId()] = t; if (dcDev()) L[dcDev().id] = t; }
   const can = window.MIHON || (typeof tbxCanEdit === 'function' ? tbxCanEdit() : (typeof S !== 'undefined' && S && S.ro === false));
-  if (can && DB && DB.meta) { (DB.meta.logSeen ||= {})[dcSeenId()] = t; await save('確認しました'); }
+  if (can) { try { if (await save('確認しました') !== false) where.push('データ'); } catch (e) { console.warn('seen', e); } }
+  return where;
 }
 const dcOthers = L => { const me = meStaff(), dev = dcDev()?.id; return L.filter(x => x.dev !== dev && !(me && staffByDev(x.dev)?.id === me.id)); };   // 自分の操作は出さない
 function dcDutyHTML() {   // この端末とひも付けた人の、今日・明日の担当
@@ -2185,7 +2194,7 @@ function dcLogOpen() {
 function dcBindHome() {
   document.querySelectorAll('[data-uri]').forEach(b => b.onclick = e => { e.preventDefault(); const d = b.dataset.urs, id = b.dataset.uri; location.hash = '#dc/' + d; setTimeout(() => dcReport(d, id), 350); });   // 未提出のいちばん新しい法事の報告を開く
   document.querySelectorAll('[data-dclog]').forEach(b => b.onclick = e => { e.preventDefault(); dcLogOpen(); });
-  document.querySelectorAll('[data-dclogok]').forEach(b => b.onclick = async () => { b.disabled = true; await dcSeenSet(); route(); });
+  document.querySelectorAll('[data-dclogok]').forEach(b => b.onclick = async () => { b.disabled = true; let w = []; try { w = await dcSeenSet(); } finally { route(); } if (typeof toast === 'function') toast(w.length ? `確認しました（${w.join('と')}に記録）` : '確認しました（このPCには記録できませんでした。編集できる状態で、もう一度押してください）'); });
 }
 // ---- 消した予定の控え：消した受付・葬儀等は1週間残し、過ぎたものから順に消える。「消した予定を戻す」で戻せる ----
 const DC_TRASH_DAYS = 7;

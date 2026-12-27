@@ -118,6 +118,7 @@ p.phn a{font-weight:700}
 .tbar .tykbtn{background:#e9d9a8;white-space:nowrap}
 .ykp{text-align:center}.ykp h3{font-size:20px}.ykin{font-size:26px;width:80%;padding:10px;text-align:center;margin:8px 0}.ykp .btn{display:block;width:100%;margin:8px 0}.k3b{background:#b3121f!important}
 .ykok{font-size:70px;color:#2e8b4f;line-height:1}
+.ykng{color:#b3121f}.ykol{text-align:left;font-size:16px;line-height:1.7}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -505,7 +506,7 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tr.tc.f .c4 i{display:block;width:4.4em;white-space:normal;line-height:1.15;text-align:center;padding:2px 3px!important}
 .tr.tc.f .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.27-0037</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.27-0102</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1157,7 +1158,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.27-0037';
+const M_BUILD = '2026.12.27-0102';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1217,8 +1218,10 @@ function screenWelcome(err) {
   <p>1. Dropboxにサインインします（このアプリが触れるのは、Dropboxの「アプリ / monto-kanri-kousenji」フォルダの中だけです）。</p>
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
-  <p class="note center">版 2026.12.27-0037　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
+  <p class="note center">版 2026.12.27-0102　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
+  if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
 function screenSetPasskey(err) {
   shell('Face IDの設定', `<div class="card pad"><h3>Face IDを設定します</h3>
@@ -1238,7 +1241,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.27-0037）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.27-0102）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1284,7 +1287,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.27-0037　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.27-0102　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -2292,12 +2295,18 @@ const dcWhos = L => (L || []).map(dcWho).filter(Boolean).join('・') || '未定'
 // 「確認しました」を押した時刻：端末ごとにデータ（DB.meta.logSeen）にも残す（Chromeを閉じても、ほかのPCで開き直しても消えないように）
 const dcSeenId = () => meStaff()?.id || dcDev()?.id || 'pc';
 const dcSeenKey = () => 'dcLogSeen:' + dcSeenId();
-const dcSeen = () => { let a = ''; try { a = localStorage.getItem(dcSeenKey()) || localStorage.getItem('dcLogSeen:pc') || ''; } catch (e) { }
-  const b = (DB && DB.meta && DB.meta.logSeen && DB.meta.logSeen[dcSeenId()]) || ''; return a > b ? a : b; };
+const DC_SEEN_ANY = 'dcLogSeen:any';   // このブラウザで押した分（端末の名前を読み込む前でも同じ場所）
+const dcSeen = () => { const v = [];
+  try { v.push(localStorage.getItem(dcSeenKey()), localStorage.getItem(DC_SEEN_ANY), localStorage.getItem('dcLogSeen:pc')); } catch (e) { }
+  const L = DB && DB.meta && DB.meta.logSeen; if (L) v.push(L[dcSeenId()], dcDev() && L[dcDev().id], meStaff() && L[meStaff().id]);
+  return v.filter(Boolean).sort().pop() || ''; };
 async function dcSeenSet() {
-  const t = new Date().toISOString(); try { localStorage.setItem(dcSeenKey(), t); } catch (e) { }
+  const t = new Date().toISOString(), where = [];
+  try { localStorage.setItem(dcSeenKey(), t); localStorage.setItem(DC_SEEN_ANY, t); where.push('このPC'); } catch (e) { }
+  if (DB && DB.meta) { const L = (DB.meta.logSeen ||= {}); L[dcSeenId()] = t; if (dcDev()) L[dcDev().id] = t; }
   const can = window.MIHON || (typeof tbxCanEdit === 'function' ? tbxCanEdit() : (typeof S !== 'undefined' && S && S.ro === false));
-  if (can && DB && DB.meta) { (DB.meta.logSeen ||= {})[dcSeenId()] = t; await save('確認しました'); }
+  if (can) { try { if (await save('確認しました') !== false) where.push('データ'); } catch (e) { console.warn('seen', e); } }
+  return where;
 }
 const dcOthers = L => { const me = meStaff(), dev = dcDev()?.id; return L.filter(x => x.dev !== dev && !(me && staffByDev(x.dev)?.id === me.id)); };   // 自分の操作は出さない
 function dcDutyHTML() {   // この端末とひも付けた人の、今日・明日の担当
@@ -2373,7 +2382,7 @@ function dcLogOpen() {
 function dcBindHome() {
   document.querySelectorAll('[data-uri]').forEach(b => b.onclick = e => { e.preventDefault(); const d = b.dataset.urs, id = b.dataset.uri; location.hash = '#dc/' + d; setTimeout(() => dcReport(d, id), 350); });   // 未提出のいちばん新しい法事の報告を開く
   document.querySelectorAll('[data-dclog]').forEach(b => b.onclick = e => { e.preventDefault(); dcLogOpen(); });
-  document.querySelectorAll('[data-dclogok]').forEach(b => b.onclick = async () => { b.disabled = true; await dcSeenSet(); route(); });
+  document.querySelectorAll('[data-dclogok]').forEach(b => b.onclick = async () => { b.disabled = true; let w = []; try { w = await dcSeenSet(); } finally { route(); } if (typeof toast === 'function') toast(w.length ? `確認しました（${w.join('と')}に記録）` : '確認しました（このPCには記録できませんでした。編集できる状態で、もう一度押してください）'); });
 }
 // ---- 消した予定の控え：消した受付・葬儀等は1週間残し、過ぎたものから順に消える。「消した予定を戻す」で戻せる ----
 const DC_TRASH_DAYS = 7;
@@ -5139,8 +5148,13 @@ function kqBox(text, n, head, sub) {
 }
 // カメラでQRを読む（AndroidのChromeの「BarcodeDetector」を使う。ほかのアプリは要らない）。止めるときは、返した関数を呼ぶ
 async function kqScan(video, face, onText) {
-  if (!('BarcodeDetector' in window)) throw new Error('このブラウザではQRを読めません。AndroidのChromeで開いてください。');
-  const det = new BarcodeDetector({ formats: ['qr_code'] });
+  // AndroidのChromeは「BarcodeDetector」、iPhoneなどは同梱の jsQR で読む
+  let det = null;
+  if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+  if (!det && typeof jsQR === 'function') { const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+    det = { detect: async v => { const w = v.videoWidth, h = v.videoHeight; if (!w) return []; const k = Math.min(1, 800 / Math.max(w, h)); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      g.drawImage(v, 0, 0, cv.width, cv.height); const r = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' }); return r ? [{ rawValue: r.data }] : []; } }; }
+  if (!det) throw new Error('このブラウザではQRを読めません。');
   const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   video.srcObject = st; video.setAttribute('playsinline', ''); video.muted = true; await video.play();
   let stop = false;
