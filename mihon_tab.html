@@ -2682,6 +2682,8 @@ function dcImportBook(wb) {   // 復元：法事台帳のExcelから DB.daicho �
 const TB = { s: null, cm: null, top: null };
 const tbRel = s => { const t = dcToday(); return s === t ? '今日' : s === dcAdd(t, 1) ? '明日' : s === dcAdd(t, 2) ? 'あさって' : s === dcAdd(t, -1) ? '昨日' : ''; };
 const TBP = () => !!window.TB_PROD;   // 本番の受付タブレット（PCの写しを使う。葬儀等・備考・休みは見るだけ）
+const tbYm = v => { const t = String(v || ''), y = +t.slice(0, 4), m = +t.slice(5, 7); return y ? warekiY(y) + (m ? m + '月' : '') : ''; };   // 「2019-05」→「令和元年5月」（前の写しの年だけの形も読む）
+const warekiY = y => y >= 2019 ? `令和${y - 2018 === 1 ? '元' : y - 2018}年` : y >= 1989 ? `平成${y - 1988 === 1 ? '元' : y - 1988}年` : y >= 1926 ? `昭和${y - 1925 === 1 ? '元' : y - 1925}年` : y >= 1912 ? `大正${y - 1911}年` : `${y}年`;
 const tbPrev = m => m.prev || [...new Set((m.repHist || []).map(h => h.from).filter(Boolean))];
 const tbWho = id => { const t = staffOf(id); return t ? `<span class="pw" style="background:${dcFill(id) || '#eee'}">${esc(t.name)}</span>` : ''; };
 
@@ -2786,7 +2788,7 @@ function dcOpenY(s, id, slot, row) {
     <input name="etc" id="dcetc" value="${escA(o.etc)}" placeholder="「その他」の内容（お墓の開眼法要など）">
     <div class="trow"><div class="stp"><span>3</span>地区</div><div class="bg ar" id="tar"></div></div>
   </div><div class="tic">
-    <div class="stp"><span>4</span>家<input id="tbq" class="tbq" placeholder="名前で探す（前の代表者・ふりがなでも）" autocomplete="off"></div><div id="dccand"></div>
+    <div class="stp"><span>4</span>家<input id="tbq" class="tbq" placeholder="名前で探す（今の代表・前の代表・故人のふりがな）" autocomplete="off"></div><div id="dccand"></div>
     <div id="dcfr" class="g2"><label>氏名<input name="name" value="${escA(o.name)}"></label><label>電話番号<input name="tel" type="tel" value="${escA(o.tel)}"></label></div>
     <div class="trow"><div class="stp"><span>5</span>会場</div><div class="bg vn" id="dcvn">${DC_VENUE.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>
     <input name="place" value="${escA(o.place)}" placeholder="会場の補足（墓地・納骨堂など、必要なときだけ）">
@@ -2824,8 +2826,11 @@ function dcOpenY(s, id, slot, row) {
     el0.classList.remove('one');
     const C = dcCands(s, o.nen, o.bcode), el = $('#dccand'); let h = '';
     const nq = norm(qy);
-    if (nq) { const L = DB.monto.filter(m => m.valid && !m.old && [m.name, m.kana, ...tbPrev(m)].some(v => norm(v || '').includes(nq))).slice(0, 30);
-      h = `<p class="note">「${esc(qy)}」で探した家（${L.length}軒）</p>` + L.map(m => pick(m)).join(''); }
+    if (nq) {   // 今の代表・前の代表・ふりがな・故人のふりがな（写しには故人のふりがなだけ）
+      if (!TB.kkm || TB.kkm.db !== DB) { const M = new Map(); for (const k of DB.kako || []) { const kn = String(k.kana || '').replace(/[^ぁ-ゖァ-ヺー\s]/g, '').trim(); if (kn) (M.get(k.case) || M.set(k.case, []).get(k.case)).push([kn]); } TB.kkm = { db: DB, M }; }   // 見本など、過去帳を持っているとき
+      const hk = m => (m.kk || TB.kkm.M.get(m.id) || []).filter(([kn]) => norm(kn).includes(nq) || norm(kn.replace(/\s/g, '')).includes(nq));
+      const L = DB.monto.filter(m => m.valid && !m.old && ([m.name, m.kana, ...tbPrev(m)].some(v => norm(v || '').includes(nq)) || hk(m).length)).slice(0, 30);
+      h = `<p class="note">「${esc(qy)}」で探した家（${L.length}軒）</p>` + L.map(m => pick(m, hk(m).slice(0, 3).map(([kn, yy]) => `故人：${esc(kn)}${yy ? `（${esc(tbYm(yy))}没）` : ''}`).join('<br>'))).join(''); }
     else if (o.mid === 0) h = '<p class="note">門徒台帳にない家として受け付けます。下に氏名と電話番号を入れてください。</p>';
     else if (!o.bcode && !(C && C.length)) h = '<p class="note big">年忌を選ぶと、この日の前後に当たる家がここに出ます。</p>';
     else {
@@ -2939,8 +2944,11 @@ function tbxCopy() {
     if (d.times) days[s].times = d.times; if (d.own) days[s].own = d.own;
     for (const o of d.yotei || []) if (o.mid) need.add(o.mid);
   }
+  // 故人は「ふりがな（ひらがな・カタカナだけ）」だけを送る（受付タブレットで名前から家を探すため。住職と決定：漢字の名前・法名・命日は送らない）
+  const KK = new Map(); for (const k of DB.kako) { if (noCase(k.case)) continue; const kn = String(k.kana || '').replace(/[^ぁ-ゖァ-ヺー\s]/g, '').replace(/\s+/g, ' ').trim(); if (!kn) continue;
+    (KK.get(k.case) || KK.set(k.case, []).get(k.case)).push([kn]); }
   const houses = DB.monto.filter(x => (x.valid && !x.old && x.mergedInto == null) || need.has(x.id)).map(x => ({ id: x.id, name: x.name, kana: x.kana || '', tel: firstPhone(x), sd: isSodai(x) ? 1 : 0, bnum: String(x.bnum ?? ''), bname: x.bname || '', yashiki: x.yashiki || '',
-    pv: [...new Set((x.repHist || []).map(h => h.from).filter(v => v && v !== x.name))] }));
+    pv: [...new Set((x.repHist || []).map(h => h.from).filter(v => v && v !== x.name))], ...(KK.has(x.id) ? { kk: KK.get(x.id).slice(0, 30) } : {}) }));
   return { v: 1, at: new Date().toISOString(), by: (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S.me && S.me.name) || '', seq: DB.meta.seq || 0, houses, ev: tbxEvents(),
     daicho: { v: 1, days, pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b })) })), seq: D.seq || 0 },
     staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })), areas: DB.areas,

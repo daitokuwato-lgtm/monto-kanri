@@ -2483,8 +2483,11 @@ function tbxCopy() {
     if (d.times) days[s].times = d.times; if (d.own) days[s].own = d.own;
     for (const o of d.yotei || []) if (o.mid) need.add(o.mid);
   }
+  // 故人は「ふりがな（ひらがな・カタカナだけ）」だけを送る（受付タブレットで名前から家を探すため。住職と決定：漢字の名前・法名・命日は送らない）
+  const KK = new Map(); for (const k of DB.kako) { if (noCase(k.case)) continue; const kn = String(k.kana || '').replace(/[^ぁ-ゖァ-ヺー\s]/g, '').replace(/\s+/g, ' ').trim(); if (!kn) continue;
+    (KK.get(k.case) || KK.set(k.case, []).get(k.case)).push([kn]); }
   const houses = DB.monto.filter(x => (x.valid && !x.old && x.mergedInto == null) || need.has(x.id)).map(x => ({ id: x.id, name: x.name, kana: x.kana || '', tel: firstPhone(x), sd: isSodai(x) ? 1 : 0, bnum: String(x.bnum ?? ''), bname: x.bname || '', yashiki: x.yashiki || '',
-    pv: [...new Set((x.repHist || []).map(h => h.from).filter(v => v && v !== x.name))] }));
+    pv: [...new Set((x.repHist || []).map(h => h.from).filter(v => v && v !== x.name))], ...(KK.has(x.id) ? { kk: KK.get(x.id).slice(0, 30) } : {}) }));
   return { v: 1, at: new Date().toISOString(), by: (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S.me && S.me.name) || '', seq: DB.meta.seq || 0, houses, ev: tbxEvents(),
     daicho: { v: 1, days, pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b })) })), seq: D.seq || 0 },
     staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })), areas: DB.areas,
