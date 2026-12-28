@@ -516,7 +516,7 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tr.tc.f .c4 i{display:block;width:4.4em;white-space:normal;line-height:1.15;text-align:center;padding:2px 3px!important}
 .tr.tc.f .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.28-1127</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.28-1138</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1168,7 +1168,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.28-1127';
+const M_BUILD = '2026.12.28-1138';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1242,7 +1242,7 @@ function screenWelcome(err) {
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
   ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
-  <p class="note center">版 2026.12.28-1127　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.28-1138　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
   if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
@@ -1264,7 +1264,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.28-1127）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.28-1138）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1310,7 +1310,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.28-1127　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.28-1138　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1908,7 +1908,7 @@ const dcFestPat = (f, s) => (f.dpat && f.dpat[s]) || (dcGoshoki3(f, s) ? 'F' : f
 const dcZaKoshi = (f, z) => z.k != null && z.k !== '' ? z.k : dcGoshoki3(f, z.d) ? 'おさらい' : '';
 const dcRecs = s => { const m = +s.slice(5, 7), d = +s.slice(8); return dcData().rec.filter(r => (r.m === 0 || r.m === m) && r.d === d && !(r.m === 0 && dcFest(s)) && !(r.noAug && m === 8)); };
 function dcAuto(s) {
-  const f = dcFest(s); if (f) return [dcFestPat(f, s), f.name];
+  const f = dcFest(s) || dcData().fest.find(f => dcGoshoki3(f, s)); if (f) return [dcFestPat(f, s), f.name + (s > f.to ? '（おさらい）' : '')];   // 御正忌は2日で終わっても、3日目のおさらいは F
   const R = dcRecs(s), r = R.find(r => r.pat), n = [...new Set(R.map(r => r.name))].join('・'); if (r) return [r.pat, n];
   const w = dcDt(s).getDay(); return [(dcHol(s) || w === 0 || w === 6) ? 'B' : 'A', n];
 }
@@ -2328,7 +2328,7 @@ function dcOpenF(id, year) {
   <label class="dcblk">初日から最終日までの用紙<select name="pat">${dcOpt(Object.entries(DC_PAT).map(([k, v]) => [k, `${k} ${v[0]}`]), o.pat)}</select></label>
   <div id="dcdp"></div>
   <h3>お座</h3><div id="dczz"></div><p class="dcbt2"><button type="button" class="sub" id="dczb">昼座・夜座を基本どおり入れる</button><button type="button" class="sub" id="dcza">1座足す</button></p>
-  <p class="note">基本は、初日が昼座12:30と夜座19:00、2日目からは昼座12:30だけです。</p><div class="dcw" id="dcwn"></div>${dcBtns(ed)}`);
+  <p class="note">基本は、初日が昼座12:30と夜座19:00、2日目からは昼座12:30だけです。御正忌は3日目に10:00のおさらいも入ります（3日目の用紙は F、講師の欄は「おさらい」）。</p><div class="dcw" id="dcwn"></div>${dcBtns(ed)}`);
   const getN = dcChooser($('#dcfn'), $('#dcfnf'), DC_FESTS, o.name || DC_FESTS[0]); if (!o.name) $('#dcfnf').value = DC_FESTS[0];
   $('#dcfn').addEventListener('click', () => setTimeout(() => { if (getN() !== '盂蘭盆会法要') return;   // 盂蘭盆会は毎年 8/16 12:30・龍華会
     if (!F.elements.koshi.value) F.elements.koshi.value = '龍華会'; if (!F.elements.tera.value) F.elements.tera.value = '長崎教区 島原半島 若手僧侶会';
@@ -2336,21 +2336,22 @@ function dcOpenF(id, year) {
   const rd = () => { o.za = o.za.map((z, i) => { const k = F.elements['zk' + i].value.trim(); return { d: F.elements['zd' + i].value, t: F.elements['zt' + i].value, b: F.elements['zn' + i].value.trim(), ...(k ? { k } : {}) }; });
     o.dpat = {}; for (const el of F.querySelectorAll('[data-dp]')) if (el.value) o.dpat[el.dataset.dp] = el.value; if (!Object.keys(o.dpat).length) delete o.dpat; };
   const dp = () => {   // 日ごとの用紙（空＝上と同じ。御正忌の3日目は初法座と同じ F が基本）
-    const f = F.elements.from.value, t = F.elements.to.value; if (!f || !t || t <= f || dcAdd(f, 14) < t) return $('#dcdp').innerHTML = '';
+    const f = F.elements.from.value, t = F.elements.to.value; if (!f || !t || t < f || dcAdd(f, 14) < t || (t === f && !/御正忌/.test((getN ? getN() : o.name) || ''))) return $('#dcdp').innerHTML = '';
     const tmp = { ...o, name: getN ? getN() : o.name, from: f, pat: F.elements.pat.value }; let h = '<div class="dcl">日ごとの用紙（変えたい日だけ）</div><div class="dcdpg">';
-    for (let d = f; d <= t; d = dcAdd(d, 1)) { const def = dcGoshoki3(tmp, d) ? 'F' : tmp.pat; h += `<label>${dcJd(d)}<select data-dp="${d}">${dcOpt([['', `上と同じ（${def} ${DC_PAT[def][0]}）`], ...Object.entries(DC_PAT).map(([k, v]) => [k, `${k} ${v[0]}`])], (o.dpat || {})[d] || '')}</select></label>`; }
+    const last = /御正忌/.test(tmp.name || '') && dcAdd(f, 2) > t ? dcAdd(f, 2) : t;   // 御正忌は3日目（おさらい）まで
+    for (let d = f; d <= last; d = dcAdd(d, 1)) { const def = dcGoshoki3(tmp, d) ? 'F' : tmp.pat; h += `<label>${dcJd(d)}${d > t ? '（おさらい）' : ''}<select data-dp="${d}">${dcOpt([['', `上と同じ（${def} ${DC_PAT[def][0]}）`], ...Object.entries(DC_PAT).map(([k, v]) => [k, `${k} ${v[0]}`])], (o.dpat || {})[d] || '')}</select></label>`; }
     $('#dcdp').innerHTML = h + '</div>'; };
   const dz = () => { $('#dczz').innerHTML = o.za.map((z, i) => `<div class="dcza"><input type="date" name="zd${i}" value="${z.d}" aria-label="日">${dcTime('zt' + i, z.t, '時', true)}<input name="zn${i}" value="${escA(z.b)}" placeholder="昼座・夜座など" aria-label="座の名前"><input name="zk${i}" value="${escA(z.k || '')}" placeholder="${dcGoshoki3({ name: getN ? getN() : o.name, from: F.elements.from.value }, z.d) ? 'おさらい' : '講師の欄（空＝講師）'}" aria-label="講師の欄" class="dczk"><button type="button" class="sub" data-x="${i}">消す</button></div>`).join('') || '<p class="note">まだありません。</p>'; };
   dz(); dp(); F.addEventListener('change', e => { if (['from', 'to', 'pat'].includes(e.target.name)) { rd(); dp(); dz(); } }); $('#dcfn').addEventListener('click', () => setTimeout(() => { rd(); dp(); dz(); }, 10));
   $('#dczz').onclick = e => { const x = e.target.dataset.x; if (x != null) { rd(); o.za.splice(+x, 1); dz(); } };
   $('#dcza').onclick = () => { rd(); o.za.push({ d: F.elements.from.value, t: '', b: '' }); dz(); };
-  $('#dczb').onclick = () => { const f = F.elements.from.value, t = F.elements.to.value; if (!f || t < f || dcAdd(f, 14) < t) return; o.za = []; for (let s = f; s <= t; s = dcAdd(s, 1)) { o.za.push({ d: s, t: '12:30', b: '昼座' }); if (s === f && f !== t) o.za.push({ d: s, t: '19:00', b: '夜座' }); } dz(); };
+  $('#dczb').onclick = () => { const f = F.elements.from.value, t = F.elements.to.value; if (!f || t < f || dcAdd(f, 14) < t) return; o.za = []; for (let s = f; s <= t; s = dcAdd(s, 1)) { o.za.push({ d: s, t: '12:30', b: '昼座' }); if (s === f && f !== t) o.za.push({ d: s, t: '19:00', b: '夜座' }); } if (/御正忌/.test(getN() || '')) o.za.push({ d: dcAdd(f, 2), t: '10:00', b: 'おさらい' }); dz(); };
   F.onsubmit = async e => { e.preventDefault(); rd(); const v = n => F.elements[n].value.trim();
     if (v('to') < v('from')) return $('#dcwn').textContent = '最終日が初日より前になっています。';
     if (D.fest.some(f => f !== o0 && f.from <= v('to') && v('from') <= f.to)) return $('#dcwn').textContent = 'ほかの法要と日が重なっています。';
     if (!getN()) { $('#dcfnf').focus(); return; }
     Object.assign(o, { name: getN(), from: v('from'), to: v('to'), koshi: v('koshi'), tera: v('tera'), pat: v('pat'), za: o.za.filter(z => z.d) });
-    if (o.dpat) { for (const d of Object.keys(o.dpat)) if (d < o.from || d > o.to) delete o.dpat[d]; if (!Object.keys(o.dpat).length) delete o.dpat; }
+    if (o.dpat) { const last = /御正忌/.test(o.name) && dcAdd(o.from, 2) > o.to ? dcAdd(o.from, 2) : o.to; for (const d of Object.keys(o.dpat)) if (d < o.from || d > last) delete o.dpat[d]; if (!Object.keys(o.dpat).length) delete o.dpat; }
     if (ed) { Object.assign(o0, o); if (!o.dpat) delete o0.dpat; } else D.fest.push({ id: dcId('f'), ...o }); dcState.y = +o.from.slice(0, 4); dcState.fy = +o.from.slice(0, 4); await dcSave('法要を保存しました'); };
   if (ed) $('#dcdel').onclick = async () => { if (!confirm(`「${o0.name}」を消します。よろしいですか？`)) return; D.fest = D.fest.filter(f => f !== o0); await dcSave('法要を消しました'); };
 }
