@@ -135,6 +135,8 @@ p.phn a{font-weight:700}
 
 .dcyasm{display:block;width:100%;margin-top:8px}
 
+.hondo{font-style:normal;font-weight:700;background:#6a4c93;color:#fff;border-radius:4px;padding:0 .3em;display:inline-block;line-height:1.35}
+
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
 .chip span{flex:1;min-width:0}
@@ -1588,7 +1590,7 @@ function viewDc(s) {
     const o = dcAt(s, slot, r), g = dcGray(s, slot, r), base = dcHm(dcTm(s, null, slot, 0)) || slot;
     if (!o) return `<button class="dcc ${g ? 'g' : ''}${span ? ' sp' : ''}" data-s="${escA(slot)}" data-r="${r}"><span class="note">${g ? '灰色' : '空き'}</span></button>`;
     const h = dcHInfo(o), t = dcHm(o.time), late = !o.hojiId && o.status !== '伺った' && s < dcToday();
-    return `<button class="dcc on${span ? ' sp' : ''}" data-p="${o.id}" style="border-left-color:${dcFill(o.who) || '#cfc6b8'}">${t && t !== base ? `<small class="tm">${esc(t)}</small>` : ''}${late ? '<i class="late"></i>' : ''}<span class="cl"><b>${(L => (L.length > 2 ? [...L.slice(0, 2), '他'] : L).map(esc).join('・'))(dcNenText(o).map(t => t.replace(/\n/g, '')))}</b><span class="nm">${esc(h.name)}${h.sodai ? '<i class="sd">総代</i>' : ''}</span></span>${dcWhoChg(o.id) ? '<i class="wchg wc1" title="担当が変わりました">✎</i>' : ''}<span class="cr">${esc(h.area || '')}<br>${esc(o.venue || '自宅')}</span></button>`;
+    return `<button class="dcc on${span ? ' sp' : ''}" data-p="${o.id}" style="border-left-color:${dcFill(o.who) || '#cfc6b8'}">${t && t !== base ? `<small class="tm">${esc(t)}</small>` : ''}${late ? '<i class="late"></i>' : ''}<span class="cl"><b>${(L => (L.length > 2 ? [...L.slice(0, 2), '他'] : L).map(esc).join('・'))(dcNenText(o).map(t => t.replace(/\n/g, '')))}</b><span class="nm">${esc(h.name)}${h.sodai ? '<i class="sd">総代</i>' : ''}</span></span>${dcWhoChg(o.id) ? '<i class="wchg wc1" title="担当が変わりました">✎</i>' : ''}<span class="cr">${esc(h.area || '')}<br>${dcHondo(esc(o.venue || '自宅'))}</span></button>`;
   };
   const slotHTML = ([slot, c, n]) => `<div class="dcsl"><div class="dct ${c}">${esc(dcHm(dcTm(s, null, slot, 0)) || slot).replace(' ', '<br>')}</div><div class="dccs">${Array.from({ length: n }, (_, r) => cell(slot, c, r, n === 1)).join('')}</div></div>`;
   const gx = d.gx || 0;
@@ -1596,7 +1598,7 @@ function viewDc(s) {
   return `<div class="dcnav"><a class="pg" href="#dc/${dcAdd(s, -1)}">‹ 前の日</a><a class="pg cal" href="#" id="dcmon">${dcMonOpen ? '台帳へ戻る' : 'カレンダーへ'}</a><b>${dcJd(s)}</b><a class="pg" href="#dc/${dcAdd(s, 1)}">次の日 ›</a></div>
   ${dcMonOpen ? cal : ''}
   <div class="dch2"><h2>葬儀・通夜・法座</h2><span class="note">${[dcHol(s), au[1], `用紙 ${dcPat(s)}（${DC_PAT[dcPat(s)][0]}）`].filter(Boolean).map(esc).join('　')}</span><button class="btn sub sm" id="dcgx">＋ 枠を追加</button></div>
-  <div class="dcgg">${T.map(o => `<button class="dcgt" data-g="${escA(o.id)}"><span class="gt">${esc(dcHm(o.time) || '時刻未定')}</span><b>${esc(o.kind)}</b>${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}<small>${esc([o.place, o.name, o.area].filter(Boolean).join('　'))}</small><span class="gw">${(o.whos || []).map(id => dcStaffMark(id)).join(' ') || '<span class="note">担当未定</span>'}</span></button>`).join('')}${Array.from({ length: base }, () => `<button class="dcgt e" data-gn="1"><span class="note">空き</span></button>`).join('')}${Array.from({ length: gx }, (_, i) => `<div class="dcgt e x"><button class="dcgxin" data-gn="1"><span class="note">空き</span></button><button class="dcgxdel" data-gd="${i}" aria-label="この枠を消す">×</button></div>`).join('')}</div>
+  <div class="dcgg">${T.map(o => `<button class="dcgt" data-g="${escA(o.id)}"><span class="gt">${esc(dcHm(o.time) || '時刻未定')}</span><b>${esc(o.kind)}</b>${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}<small>${dcHondo(esc([o.place, o.name, o.area].filter(Boolean).join('　')))}</small><span class="gw">${(o.whos || []).map(id => dcStaffMark(id)).join(' ') || '<span class="note">担当未定</span>'}</span></button>`).join('')}${Array.from({ length: base }, () => `<button class="dcgt e" data-gn="1"><span class="note">空き</span></button>`).join('')}${Array.from({ length: gx }, (_, i) => `<div class="dcgt e x"><button class="dcgxin" data-gn="1"><span class="note">空き</span></button><button class="dcgxdel" data-gd="${i}" aria-label="この枠を消す">×</button></div>`).join('')}</div>
   <h2>法事（${dcLive(s).length}件）</h2><div class="card dcslots">${DC_SLOT.map(slotHTML).join('')}</div>
   ${d.yotei.some(o => o.status === '取消') ? `<h2>取り消した受付</h2><div class="card">${d.yotei.filter(o => o.status === '取消').map(o => `<button class="dcrw" data-e="${o.id}"><div class="dct">${esc(o.slot)}</div><div class="dcb"><s>${esc(dcHInfo(o).name)}</s></div></button>`).join('')}</div>` : ''}
   <h2>備考・休み・不在</h2><div class="card pad">${d.memo ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(d.memo)}</p>` : ''}<div>本日の休み又は不在：${(d.yasumi || []).map(id => dcWhoDot(id)).join(' ') || 'なし'}</div>
@@ -1795,6 +1797,8 @@ function dcTcell(s, q) {
   return `<td class="${q.c}" data-t="${q.s}">${h}</td>`;
 }
 const dcBr = s => esc(s).replace(/\n/g, '<br>');
+// 「本堂」は色で塗った印にする（PC・スマホ・受付タブレットで同じ）。h はエスケープ済みのHTML
+const dcHondo = h => String(h || '').replace(/本堂/g, '<i class="hondo">本堂</i>');
 // 1行に収める：かっこは半角にして、はみ出すときは字を小さくする（mm は欄の幅）
 function dcFit(t, mm, pt = 9.5) {
   t = String(t || '').replace(/（/g, '(').replace(/）/g, ')'); if (!t) return '';
@@ -1804,16 +1808,17 @@ function dcFit(t, mm, pt = 9.5) {
 function dcSheet(s) {
   const x = dcDt(s), d = dcGet(s), T = dcTops(s), n = Math.max(4 + (d.gx || 0), T.length), ht = Math.min(13.6, (281 - 75) / (n + 11));
   const g = Array.from({ length: n }, (_, r) => { const o = T[r] || {};
-    return `<tr class="r" data-g="${escA(o.id || '')}">${r ? '' : `<td class="v" rowspan="${n}" style="font-size:8pt">葬儀・通夜・法座記入欄</td>`}${dcTd(esc(dcHm(o.time)))}${dcTd(dcFit(o.kind, 23), 'k')}${dcTd(dcFit(o.place, 23), 'k')}${dcTd(o.sodai ? '✓' : '')}${dcTd(esc(o.name), 'n')}${dcTd(dcFit(o.area, 28), 'k')}${dcTd(esc(o.biko), 'm')}${dcTd(esc(o.daihyo))}${dcTd((o.whos || []).map(id => dcStaffMark(id, (o.whos || []).length > 1 ? 11 : 13, [12.5, 12.5, 10, 7.5][(o.whos || []).length])).join('<br>'), (o.whos || []).length > 1 ? 'k' : 'n', (o.whos || []).length === 1 ? dcFill(o.whos[0]) : '')}</tr>`; }).join('');
+    return `<tr class="r" data-g="${escA(o.id || '')}">${r ? '' : `<td class="v" rowspan="${n}" style="font-size:8pt">葬儀・通夜・法座記入欄</td>`}${dcTd(esc(dcHm(o.time)))}${dcTd(dcFit(o.kind, 23), 'k')}${dcTd(dcHondo(dcFit(o.place, 23)), 'k')}${dcTd(o.sodai ? '✓' : '')}${dcTd(esc(o.name), 'n')}${dcTd(dcFit(o.area, 28), 'k')}${dcTd(esc(o.biko), 'm')}${dcTd(esc(o.daihyo))}${dcTd((o.whos || []).map(id => dcStaffMark(id, (o.whos || []).length > 1 ? 11 : 13, [12.5, 12.5, 10, 7.5][(o.whos || []).length])).join('<br>'), (o.whos || []).length > 1 ? 'k' : 'n', (o.whos || []).length === 1 ? dcFill(o.whos[0]) : '')}</tr>`; }).join('');
   const y = DC_ROWS.map((q, i) => { const o = dcAt(s, q.s, q.r), h = o && dcHInfo(o), k = dcGray(s, q.s, q.r) ? ' g' : '';
-    return `<tr class="r" data-s="${q.s}" data-r="${q.r}">${i ? '' : '<td class="v" rowspan="11">法事予定記入欄</td>'}${dcTcell(s, q)}${o ? dcTd(dcNenText(o).flatMap(x => x.split('\n')).map(x => dcFit(x, 23)).join('<br>'), 'k') + dcTd(dcVenue(o).split('\n').map(x => dcFit(x, 23)).join('<br>'), 'k') + dcTd(h.sodai ? '✓' : '') + dcTd(esc(h.name), 'n') + dcTd(esc(h.tel), 'k') + dcTd(esc(o.biko), 'm') + dcTd(esc(o.otoki), 'n') + dcTd(dcStaffMark(o.who, 13) + (dcWhoChg(o.id) ? '<i class="wchg wc1" title="担当が変わりました">✎</i>' : ''), 'n', o.who ? dcFill(o.who) : '') : Array(8).fill(dcTd('', k)).join('')}</tr>`; }).join('');
+    return `<tr class="r" data-s="${q.s}" data-r="${q.r}">${i ? '' : '<td class="v" rowspan="11">法事予定記入欄</td>'}${dcTcell(s, q)}${o ? dcTd(dcNenText(o).flatMap(x => x.split('\n')).map(x => dcFit(x, 23)).join('<br>'), 'k') + dcTd(dcHondo(dcVenue(o).split('\n').map(x => dcFit(x, 23)).join('<br>')), 'k') + dcTd(h.sodai ? '✓' : '') + dcTd(esc(h.name), 'n') + dcTd(esc(h.tel), 'k') + dcTd(esc(o.biko), 'm') + dcTd(esc(o.otoki), 'n') + dcTd(dcStaffMark(o.who, 13) + (dcWhoChg(o.id) ? '<i class="wchg wc1" title="担当が変わりました">✎</i>' : ''), 'n', o.who ? dcFill(o.who) : '') : Array(8).fill(dcTd('', k)).join('')}</tr>`; }).join('');
   return `<div class="sheet" style="--h:${ht}mm"><div class="ti ${dcCol(s)}">令和${x.getFullYear() - 2018}年${dcP2(x.getMonth() + 1)}月${dcP2(x.getDate())}日　${DC_DOW[x.getDay()]}曜日</div><table><colgroup>${[7, 13, 23, 23, 10, 31, 28, 24, 12, 13].map(w => `<col style="width:${w}mm">`).join('')}</colgroup>
   <tr><th class="v" style="border-bottom:0"></th><th>開始<br>時刻</th><th>種別<small>(葬・通・法座名)</small></th><th>場所<small>(葬場 or 寺号)</small></th><th>総代<small style="font-size:4.8pt;white-space:nowrap">チェック</small></th><th>氏名<small>(登録代表者 or 講師名)</small></th><th>地区</th><th>備考</th><th>代表<br>変更</th><th>担当</th></tr>${g}
   <tr><th class="v" style="border-bottom:0"></th><th>時間</th><th>年忌等</th><th>会場(地区)</th><th>総代</th><th>登録門徒者氏名</th><th>電話番号</th><th>備考</th><th>お斎<br>有無</th><th>担当</th></tr>${y}
   <tr><td colspan="2" style="background:#dcdcdc;font-size:8.5pt">備　考<br><br>永代経等<br>記載欄</td><td colspan="5" class="memo">${esc(d.memo)}</td><td style="background:#dcdcdc;font-size:8.5pt;text-align:center;line-height:1.35">本日の<br>休み又は<br>不在</td><td colspan="2" class="k">${(d.yasumi || []).map(id => dcStaffMark(id, 11)).join('<br>')}</td></tr></table>
   <div class="ft">※青の箇所から優先的に記入して下さい。赤の箇所は葬儀によっては時間が変更になる旨を必ず伝えること。<br>　欄が埋まった場合は別の日を提案するか住職が折返し連絡する旨を伝えて住職へ相談すること。<br>※お斎の有無は参加の依頼があった場合○参加した場合◎参加依頼が有ったが参加しなかった場合△</div></div>`;
 }
-const DC_SHEET_CSS = `.sheet::after{content:'見本';position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-25deg);font-size:130pt;font-weight:700;color:rgba(190,30,30,.10);pointer-events:none;z-index:9}.sheet{width:184.6mm;background:#fff;color:#000;font-size:9.5pt;line-height:1.25;position:relative;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif}
+const DC_SHEET_CSS = `.sheet::after{content:'見本';position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-25deg);font-size:130pt;font-weight:700;color:rgba(190,30,30,.10);pointer-events:none;z-index:9}.hondo{font-style:normal;font-weight:700;background:#6a4c93;color:#fff;border-radius:3px;padding:0 .25em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:184.6mm;background:#fff;color:#000;font-size:9.5pt;line-height:1.25;position:relative;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif}
 .sheet .ti{font-size:17pt;text-align:center;height:12mm;line-height:11mm}.sheet .ti.su{color:#d02020}.sheet .ti.sa{color:#2468c8}
 .sheet table{border-collapse:collapse;table-layout:fixed;width:184mm;background:#fff;border:0}
 .sheet td,.sheet th{border:.3mm solid #222;padding:.6mm;text-align:center;font-weight:400;overflow:hidden;overflow-wrap:anywhere;vertical-align:middle;color:#000;background-clip:padding-box}
@@ -2002,7 +2007,7 @@ function dcDetail(s, id) {
     : '<span class="tag">受付済み</span>　まだ伺う前です。';
   const F = dcDlg(`<h2>${dcJd(s)}　${esc(dcHm(o.time) || o.slot)}${o.time ? `<small class="note">（${o.slot}の枠${q.n > 1 ? `・${o.row + 1}件目` : ''}）</small>` : q.n > 1 ? `<small class="note">（${o.row + 1}件目）</small>` : ''}</h2>
   <table class="info dcinfo">${dcRow('家', `<b>${esc(h.name)}</b>${m ? `　<small>No.${m.id}</small>` : '　<span class="tag">門徒台帳にない家</span>'}`)}${dcRow('年忌等', dcNenText(o).map(esc).join('・').replace(/\n/g, ''))}
-  ${dcRow('地区・会場', esc(dcVenue(o).replace('\n', '　')))}${dcRow('電話番号', esc(h.tel))}${dcRow('総代', h.sodai ? '総代' : '')}
+  ${dcRow('地区・会場', dcHondo(esc(dcVenue(o).replace('\n', '　'))))}${dcRow('電話番号', esc(h.tel))}${dcRow('総代', h.sodai ? '総代' : '')}
   ${dcRow('担当', dcWhoDot(o.who) + dcWhoLine(o.id))}${dcRow('お斎', esc((DC_OTOKI.find(x => x[0] === o.otoki) || [, ''])[1] === 'なし' ? '' : (DC_OTOKI.find(x => x[0] === o.otoki) || [, ''])[1]))}${dcRow('備考', esc(o.biko))}</table>
   <p class="dcbt2"><button type="button" id="dced">内容を編集</button><button type="button" class="sub" id="dcmv">日時を変更</button><button type="button" class="danger" id="dcrm">削除</button></p>
   <h3>今の状態</h3><div class="dcst">${st}
@@ -2056,8 +2061,10 @@ const DC_FESTS = ['御正忌報恩講法要', '春彼岸法要', '永代経法�
 const DC_PLACES = ['○○寺', '来迎舎（小浜）', '来迎舎（愛野）', '市民斎場', '安善社', '自由入力'];
 function dcOpenG(s, id) {
   const day = dcGet(s); let o0 = null;
-  if (id && id[0] === 'a' && !day.own) { const L = dcAutoG(s), D = dcDayW(s); D.own = true; L.forEach(g => { g.id = dcId('g'); D.gyoji.push(g); }); o0 = L[+id.slice(1)]; }
+  let ai = -1;   // 自動で出ている行事：保存したときだけ、その日の行事として写す（開いて閉じただけなら、そのまま）
+  if (id && id[0] === 'a' && !day.own) { ai = +id.slice(1); o0 = dcAutoG(s)[ai]; if (!o0) return; }
   else if (id) o0 = day.gyoji.find(a => a.id === id);
+  const fix = () => { if (ai < 0) return; const L = dcAutoG(s), D = dcDayW(s); D.own = true; L.forEach((g, i) => { if (i === ai) { o0.id = dcId('g'); D.gyoji.push(o0); } else { g.id = dcId('g'); D.gyoji.push(g); } }); ai = -1; };
   const ed = !!o0, o = o0 || { time: '', kind: '葬儀', place: '', sodai: false, name: '', area: '', biko: '', daihyo: '', whos: [], mid: null };
   const F = dcDlg(`<h2>葬儀・通夜・法座　${dcJd(s)}</h2>
   <div class="dcg2"><label>開始時刻${dcTime('time', o.time)}</label><div></div></div>
@@ -2089,7 +2096,7 @@ function dcOpenG(s, id) {
     $('#dcmq').value = ''; $('#dcmres').innerHTML = ''; selTxt(); };
   F.onsubmit = async e => { e.preventDefault(); const v = n => F.elements[n].value.trim();
     const kind = getK(); if (!kind) { $('#dckf').focus(); return; }
-    const ow = [...(o.whos || [])];
+    const ow = [...(o.whos || [])]; fix();
     Object.assign(o, { time: v('time'), kind, place: getP(), name: v('name'), area: v('area'), sodai: !!v('sodai'), daihyo: v('daihyo'), biko: v('biko'), mid, whos: [...new Set([0, 1, 2].map(i => v('w' + i)).filter(Boolean))], upd: new Date().toISOString(), updBy: dcMe() });
     if (!ed) { o.id = dcId('g'); o.at = o.upd; o.addBy = dcMe(); dcDayW(s).gyoji.push(o); }
     else if (ow.join() !== (o.whos || []).join()) dcLogAdd('who', s, dcWhat('g', o), { from: dcWhos(ow), to: dcWhos(o.whos), yid: o.id });
@@ -2100,7 +2107,7 @@ function dcOpenG(s, id) {
       dcDayW(pd).gyoji.push(g); o.pair = g.id; msg = `通夜と、${dcJd(pd)}の葬儀を入れました`;
     }
     await dcSave(msg); };
-  if (ed) $('#dcdel').onclick = () => dcDelG(s, o0);
+  if (ed) $('#dcdel').onclick = () => { fix(); dcDelG(s, o0); };
 }
 // 葬儀・通夜・法座：押すと、まず確定した内容（保存したあとは「内容を編集」を押すまで変わらない）
 function dcFindG(id) { for (const [k, d] of Object.entries(dcData().days)) { const g = (d.gyoji || []).find(x => x.id === id); if (g) return [k, g]; } return [null, null]; }
@@ -2115,7 +2122,7 @@ function dcDetailG(s, id) {
   const o = dcGet(s).gyoji.find(a => a.id === id); if (!o) return;
   const [pk, p] = o.pair ? dcFindG(o.pair) : [null, null], m = o.mid ? DB.monto.find(x => x.id === o.mid) : null;
   const F = dcDlg(`<h2>${dcJd(s)}　${esc(dcHm(o.time) || '時刻未定')}　${esc(o.kind)}</h2>
-  <table class="info dcinfo">${dcRow('種別', `<b>${esc(o.kind)}</b>`)}${dcRow('場所', esc(o.place))}${dcRow('氏名', `${esc(o.name)}${m ? `　<small>No.${m.id}</small>` : ''}`)}${dcRow('地区', esc(o.area))}
+  <table class="info dcinfo">${dcRow('種別', `<b>${esc(o.kind)}</b>`)}${dcRow('場所', dcHondo(esc(o.place)))}${dcRow('氏名', `${esc(o.name)}${m ? `　<small>No.${m.id}</small>` : ''}`)}${dcRow('地区', esc(o.area))}
   ${dcRow('総代', o.sodai ? '総代' : '')}${dcRow('代表変更', o.daihyo ? 'あり' : '')}${dcRow('担当', (o.whos || []).length ? o.whos.map(dcWhoDot).join(' ') : '未定')}${dcRow('備考', esc(o.biko))}
   ${p ? dcRow(p.kind === '葬儀' ? '組の葬儀' : '組の通夜', `${dcJd(pk)}　${esc(dcHm(p.time) || '')}　担当 ${(p.whos || []).length ? p.whos.map(dcWhoDot).join(' ') : '未定'}`) : ''}</table>
   <p class="dcbt2"><button type="button" id="dced">内容を編集</button><button type="button" class="sub" id="dcmv">日時を変更</button><button type="button" class="danger" id="dcrm">削除</button></p>
@@ -2473,10 +2480,10 @@ function viewDcDay(s) {
   <div class="dcbar"><input type="date" id="dcdd" value="${s}" aria-label="日付を選ぶ"><label>用紙のパターン <select id="dcpp">${dcOpt([['', `自動（${au[0]} ${DC_PAT[au[0]][0]}）`], ...Object.entries(DC_PAT).map(([k, v]) => [k, `${k} ${v[0]}`])], D.pats[s] || '')}</select></label>
   <button class="sub" id="dcag">葬儀・通夜・法座を入れる</button><button class="sub" id="dcgx">上の欄に1行足す</button>${d.gx ? `<button class="sub" id="dcgy">足した行を減らす（今 ${4 + d.gx}行）</button>` : ''}<button class="sub" id="dcprd">この日を印刷</button><button class="sub" id="dctr">消した予定を戻す（${dcTrashList().length}件）</button></div>
   <p class="note">用紙の行を押すと受付、時刻のマスを押すとその行だけ時刻を変えられます。灰色の行も、注意が出るだけで受け付けられます。</p></div>
-  <div class="dcside"><h3>この日の受付</h3><div id="dcls">${dcTops(s).map(o => `<div class="dcit"><b>${esc(dcHm(o.time))}　${esc(o.kind)}${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}</b><div class="note">${esc([o.place, o.name, o.biko].filter(Boolean).join('　'))}　担当 ${(o.whos || []).map(dcWhoDot).join('・') || '未定'}</div><p class="dcbt2"><button class="sub small" data-g="${escA(o.id)}">直す</button></p></div>`).join('')}
+  <div class="dcside"><h3>この日の受付</h3><div id="dcls">${dcTops(s).map(o => `<div class="dcit"><b>${esc(dcHm(o.time))}　${esc(o.kind)}${o.id[0] === 'a' ? ' <span class="tag">自動</span>' : ''}</b><div class="note">${dcHondo(esc([o.place, o.name, o.biko].filter(Boolean).join('　')))}　担当 ${(o.whos || []).map(dcWhoDot).join('・') || '未定'}</div><p class="dcbt2"><button class="sub small" data-g="${escA(o.id)}">直す</button></p></div>`).join('')}
   ${[...d.yotei].sort((a, b) => ord(a) - ord(b)).map(o => { const h = dcHInfo(o);
     return `<div class="dcit ${o.status === '取消' ? 'dcoff' : ''}"><b>${esc(dcHm(o.time) || o.slot)}　${esc(h.name)} <span class="tag ${o.status === '伺った' ? '' : o.status === '取消' ? 'red' : ''}">${o.status}</span></b>
-    <div class="note">${dcNenText(o).map(esc).join('・')}　${esc(dcVenue(o).replace('\n', '　'))}　${esc(h.tel)}<br>担当 ${dcWhoDot(o.who)}${dcWhoMark(o.id)}${o.otoki ? '　お斎 ' + esc(o.otoki) : ''}${o.biko ? '　' + esc(o.biko) : ''}</div>
+    <div class="note">${dcNenText(o).map(esc).join('・')}　${dcHondo(esc(dcVenue(o).replace('\n', '　')))}　${esc(h.tel)}<br>担当 ${dcWhoDot(o.who)}${dcWhoMark(o.id)}${o.otoki ? '　お斎 ' + esc(o.otoki) : ''}${o.biko ? '　' + esc(o.biko) : ''}</div>
     <p class="dcbt2"><button class="sub small" data-e="${o.id}">詳しく</button>${o.mid ? `<a class="btn sub small" href="${dcHouseHref(o.mid)}">門徒台帳</a>` : ''}${o.status !== '取消' ? `<button class="small ${o.status === '伺った' ? 'sub' : ''}" data-k="${o.id}">${o.status === '伺った' ? '報告を見る' : '法事を報告'}</button>` : ''}</p></div>`; }).join('') || (dcTops(s).length ? '' : '<p class="note">まだ受付はありません。用紙の行を押しても受け付けられます。</p>')}</div>
   <h3>備考と休み・不在</h3><label class="dcblk">備考・永代経等<textarea id="dcdm" rows="2">${esc(d.memo)}</textarea></label><div class="dcl">本日の休み又は不在</div><div class="dcch" id="dcdy">${staffFor('y', d.yasumi || []).map(t => `<button type="button" data-w="${t.id}" class="${(d.yasumi || []).includes(t.id) ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div></div></div>`;
   $('#dcdd').onchange = e => { if (e.target.value) location.hash = '#dc/' + e.target.value; };
@@ -2586,6 +2593,14 @@ function tbxApply(rec, conf, yk) {
   TXB = yk ? { by: ((staffOf(yk.sid) || {}).name || '役僧') + '（スマホ）', dev: 'yk_' + yk.id } : { by: TX_BY, dev: 'tablet' };
   const BY = TXB.by;
   if (yk) n += ykApplyExtra(rec, yk);   // 先に法事の記録を入れる（予定の「伺った」と結びつけるため）
+  if (!yk) for (const p of (Array.isArray(rec && rec.ops) ? rec.ops : []).slice(0, 200)) {   // 受付タブレット：葬儀・通夜・法座の担当だけ（日時・場所は変えない）
+    if (!p || p.k !== 'gwho' || !/^\d{4}-\d\d-\d\d$/.test(p.s || '') || !Array.isArray(p.v)) continue;
+    const ids = new Set((DB.settings.staff || []).map(t => t.id)), v = p.v.filter(x => typeof x === 'string' && ids.has(x)).slice(0, 10), D = dcDayW(p.s);
+    const key = g => `${g.time}|${g.kind}|${g.name || ''}`, want = `${String(p.t || '')}|${String(p.kind || '')}|${String(p.name || '')}`;
+    if (!D.own) { const L = dcAutoG(p.s); if (!L.some(g => key(g) === want)) continue; D.own = true; L.forEach(g => { g.id = dcId('g'); D.gyoji.push(g); }); }
+    const g = D.gyoji.find(x => key(x) === want); if (!g) continue;
+    if ((g.whos || []).join() !== v.join()) { dcLogAdd('who', p.s, dcWhat('g', g), { from: dcWhos(g.whos), to: dcWhos(v), yid: g.id }); tbxLogBy(); g.whos = v; n++; }
+  }
   if (!yk && (DB.settings.yasEdit || {}).tab) for (const p of (Array.isArray(rec && rec.ops) ? rec.ops : []).slice(0, 200)) {   // 休み・不在（PCのデータでタブレットに許したときだけ）
     if (!p || p.k !== 'yas' || !/^\d{4}-\d\d-\d\d$/.test(p.s || '') || !Array.isArray(p.v)) continue;
     const ids = new Set((DB.settings.staff || []).map(t => t.id)), v = p.v.filter(x => typeof x === 'string' && ids.has(x)).slice(0, 20), day = dcDayW(p.s);
