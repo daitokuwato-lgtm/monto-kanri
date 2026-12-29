@@ -133,7 +133,7 @@ p.phn a{font-weight:700}
 
 .dctip{position:fixed;z-index:120;background:#fff;border:2px solid #c0392b;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px;line-height:1.5}.dctip:before{content:"";position:absolute;top:-11px;left:var(--ax,30px);border:10px solid transparent;border-top:0;border-bottom-color:#c0392b}.dctip p{margin:4px 0 8px}
 
-.dcyasm{display:block;width:100%;margin-top:8px}
+.dcyasm{border:1.5px solid var(--red);background:#fff;color:var(--red);border-radius:12px;padding:4px 10px;font-size:12.5px;font-weight:700;line-height:1.25;white-space:nowrap}
 
 .hondo{font-style:normal;font-weight:700;background:#6a4c93;color:#fff;border-radius:4px;padding:0 .3em;display:inline-block;line-height:1.35}
 
@@ -534,7 +534,7 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .dcmc{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dcmc em{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;line-height:1.5}.dcmc .sg{background:#ece4f3;color:#5b3f7a}.dcmc .hj{background:#e2f0ea;color:#2f6b4f}
 .tmo h3 .dcmc em{font-size:13px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.29-1728</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.29-1738</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1186,7 +1186,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.29-1728';
+const M_BUILD = '2026.12.29-1738';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1260,7 +1260,7 @@ function screenWelcome(err) {
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
   ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
-  <p class="note center">版 2026.12.29-1728　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.29-1738　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
   if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
@@ -1282,7 +1282,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.29-1728）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.29-1738）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1328,7 +1328,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.29-1728　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.29-1738　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1774,11 +1774,11 @@ function viewDc(s) {
   if (!dcFullDate(s)) s = dcToday();
   const d = dcGet(s), au = dcAuto(s), T = dcTops(s), y = +s.slice(0, 4), mo = +s.slice(5, 7);
   const n = new Date(y, mo, 0).getDate(), w = new Date(y, mo - 1, 1).getDay();
-  const cal = `<div class="card pad dccal"><div class="dccalh"><button class="pg" data-mv="-1">‹</button><b>${y}年${mo}月</b><button class="pg" data-mv="1">›</button></div><div class="dcmcw">${dcMonBadge(y, mo)}</div>
+  const cal = `<div class="card pad dccal"><div class="dccalh"><button class="pg" data-mv="-1">‹</button><b>${y}年${mo}月</b><button class="dcyasm" id="dcyasm" aria-label="${mo}月の休み・不在をまとめて登録">休み・不在<br>を登録</button><button class="pg" data-mv="1">›</button></div><div class="dcmcw">${dcMonBadge(y, mo)}</div>
   <div class="dcgr">${[...WD].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({ length: n }, (_, i) => {
     const x = `${y}-${dcP2(mo)}-${dcP2(i + 1)}`, c = dcLive(x).length, ys = dcGet(x).yasumi || [];
     return `<a href="#dc/${x}" class="p${dcPat(x)} ${dcCol(x)} ${x === s ? 'sel' : x === dcToday() ? 'td' : ''}">${i + 1}${c ? `<i>${c}</i>` : ''}${ys.length ? `<u class="n${Math.min(ys.length, 4)}${ys.length > 4 ? ' mx' : ''}">${ys.slice(0, 4).map(id => `<b style="background:${dcFill(id) || '#5d544c'}"></b>`).join('')}</u>${ys.length > 4 ? `<em class="ysx">+${ys.length - 4}</em>` : ''}` : ''}</a>`; }).join('')}</div>
-  <p class="note">数字は受付の件数、下の線は休み・不在の方です（その方の色で、2×2の4人まで。5人からは「+人数」）。同じ日をもう一度押すと、カレンダーを閉じて台帳を表示します。</p><button class="btn sub dcyasm" id="dcyasm">${mo}月の休み・不在をまとめて登録</button></div>`;
+  <p class="note">数字は受付の件数、下の線は休み・不在の方です。</p></div>`;
   // 法事の枠：同じ時間の枠を横に並べる。中は地区・年忌・代表者だけ（押すと吹き出しで全部）
   const cell = (slot, c, r, span) => {
     const o = dcAt(s, slot, r), g = dcGray(s, slot, r), base = dcHm(dcTm(s, null, slot, 0)) || slot;
