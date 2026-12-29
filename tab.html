@@ -137,6 +137,9 @@ p.phn a{font-weight:700}
 
 .hondo{font-style:normal;font-weight:700;background:#6a4c93;color:#fff;border-radius:4px;padding:0 .3em;display:inline-block;line-height:1.35}
 
+.dcmc{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dcmc em{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;line-height:1.5}.dcmc .sg{background:#ece4f3;color:#5b3f7a}.dcmc .hj{background:#e2f0ea;color:#2f6b4f}
+.dcmcw{text-align:center;margin:2px 0 6px}.dcmcw .dcmc em{font-size:13px}
+
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
 .chip span{flex:1;min-width:0}
@@ -527,8 +530,11 @@ body.hv{overflow:auto;height:auto}body.hv main#main{height:auto}.hvw{padding:14p
 .tgw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.tgw button{font-size:20px;padding:10px 16px;border-radius:12px;border:2px solid var(--c,#cbb);background:#fff}.tgw button.on{background:var(--c,#e8d6b0);font-weight:700;box-shadow:inset 0 0 0 2px #3a2f28}
 
 .hondo{font-style:normal;font-weight:700;background:#6a4c93;color:#fff;border-radius:4px;padding:0 .3em;display:inline-block;line-height:1.35}
+
+.dcmc{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dcmc em{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;line-height:1.5}.dcmc .sg{background:#ece4f3;color:#5b3f7a}.dcmc .hj{background:#e2f0ea;color:#2f6b4f}
+.tmo h3 .dcmc em{font-size:13px}
 </style></head><body>
-<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.29-1650</span></header>
+<header><a class="back" id="back" href="javascript:history.back()" hidden>‹</a><div class="t" id="ttl">門徒管理</div><span class="ver">版 2026.12.29-1709</span></header>
 <div id="chip" class="chip"></div>
 <main id="main"><p class="center note">読み込んでいます…</p></main>
 <nav class="tab" id="tab"></nav>
@@ -1180,7 +1186,7 @@ function busy(on, msg) {   // 押したらすぐ「処理中」を出して、�
 }
 let toastT; function toast(m) { $('.toast')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="toast">${escA(m)}</div>`); clearTimeout(toastT); toastT = setTimeout(() => $('.toast')?.remove(), 2400); }
 // ---------- 新しい版の確認（GitHubに上げた最新のプログラムを読み直す。データには触れない） ----------
-const M_BUILD = '2026.12.29-1650';
+const M_BUILD = '2026.12.29-1709';
 async function checkUpdate(byButton) {
   if (M_BUILD === '見本') return;
   try {
@@ -1254,7 +1260,7 @@ function screenWelcome(err) {
   <p>2. 次に Face ID を設定します。鍵とデータの控えは、Face IDでしか開けない形でこのiPhoneの中にだけ置きます。</p>
   <button class="btn" id="si">Dropboxにサインイン</button></div>
   ${typeof ykScan1 === 'function' ? '<div class="card pad"><h3>役僧さんのスマホとして使う</h3><p>受付タブレットの「📱 携帯取り込みモード」で出る <b class="k1">① 黒のQR</b> を読んで登録します（住職のスマホではありません）。</p><button class="btn sub" id="ykw">役僧さんのスマホとして登録する</button></div>' : ''}
-  <p class="note center">版 2026.12.29-1650　<button class="link" id="upd">最新版を確かめる</button></p>`);
+  <p class="note center">版 2026.12.29-1709　<button class="link" id="upd">最新版を確かめる</button></p>`);
   $('#si').onclick = () => dbxSignIn(); $('#upd').onclick = () => checkUpdate(true);
   if ($('#ykw')) $('#ykw').onclick = () => ykScan1();
 }
@@ -1276,7 +1282,7 @@ function screenLock(err) {
   shell('門徒管理', `<div class="lock"><div class="crest">${CREST}</div><h2>光泉寺 門徒管理</h2>
   ${err ? `<p class="err">${escA(err)}</p>` : ''}
   <p class="note center">どちらで開きますか</p><button class="btn" id="fid">住職モードで開く（Face ID）</button><button class="btn sub" id="fidy">役僧モードで開く（Face ID）</button><p class="note center">役僧モードは、懇志・備考が見えず、過去帳の登録・修正ができない見え方です。</p>
-  <button class="link" id="upd">最新版を確かめる（版 2026.12.29-1650）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
+  <button class="link" id="upd">最新版を確かめる（版 2026.12.29-1709）</button><button class="link" id="reset">はじめから設定し直す</button><a class="btn sub mihon" href="mihon.html?from=app#j">営業見本を開く（架空のデータ）</a></div>`);
   $('#upd').onclick = () => checkUpdate(true);
   $('#fid').onclick = () => { MODE = 'j'; document.body.classList.remove('yk'); openWithFaceID(); };
   $('#fidy').onclick = () => { MODE = 'y'; document.body.classList.add('yk'); openWithFaceID(); };
@@ -1322,7 +1328,7 @@ function viewHome() {
   <div class="card">${L.length ? L.slice(0, homeN.nk).map(o => `<a class="row" href="#h/${o.m.id}"><div class="day dmd">${NM}月${parseISO(o.k.death).d}日</div><div class="m"><div class="a">${esc(o.m.name)}</div><div class="b"><span class="tag">${nenkiOf(o.k, NY)}</span>${esc(o.k.zokumyo)}　${esc(o.k.homyo)}</div></div><span class="chev">›</span></a>`).join('') : '<div class="mini">ありません。</div>'}</div>${more('nk', L.length)}
   <h2>最近の物故者</h2><div class="card">${RC.slice(0, homeN.rc).map(k => kRow(k)).join('')}</div>${more('rc', RC.length)}
   <h2>最近の法事の記録</h2><div class="card">${HJ.length ? HJ.slice(0, homeN.hj).map(r => { const m = house(r.mid); return `<a class="row" href="${m ? '#h/' + m.id : '#rec'}"><div class="m"><div class="a">${esc(m ? m.name : r.name || '')}</div><div class="b">${dShort(r.date)}　${esc(whoName(r))}　${(r.nen || []).map(n => `<span class="tag g">${n}</span>`).join('')}</div></div><span class="chev">›</span></a>`; }).join('') : '<div class="mini">まだ記録はありません。</div>'}</div>${more('hj', HJ.length)}
-  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.29-1650　<a href="#set">設定</a></p>`;
+  <p class="note center">データ：${S.savedBy ? escA(S.savedBy) + 'が' : ''}${S.savedAt ? new Date(S.savedAt).toLocaleString('ja-JP') + 'に保存' : ''}（${DB.meta.seq}回目）<br>版 2026.12.29-1709　<a href="#set">設定</a></p>`;
 }
 const whoName = r => (staff().find(s => s.id === r.who) || {}).name || r.whoName || '';
 
@@ -1768,7 +1774,7 @@ function viewDc(s) {
   if (!dcFullDate(s)) s = dcToday();
   const d = dcGet(s), au = dcAuto(s), T = dcTops(s), y = +s.slice(0, 4), mo = +s.slice(5, 7);
   const n = new Date(y, mo, 0).getDate(), w = new Date(y, mo - 1, 1).getDay();
-  const cal = `<div class="card pad dccal"><div class="dccalh"><button class="pg" data-mv="-1">‹</button><b>${y}年${mo}月</b><button class="pg" data-mv="1">›</button></div>
+  const cal = `<div class="card pad dccal"><div class="dccalh"><button class="pg" data-mv="-1">‹</button><b>${y}年${mo}月</b><button class="pg" data-mv="1">›</button></div><div class="dcmcw">${dcMonBadge(y, mo)}</div>
   <div class="dcgr">${[...WD].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({ length: n }, (_, i) => {
     const x = `${y}-${dcP2(mo)}-${dcP2(i + 1)}`, c = dcLive(x).length, ys = dcGet(x).yasumi || [];
     return `<a href="#dc/${x}" class="p${dcPat(x)} ${dcCol(x)} ${x === s ? 'sel' : x === dcToday() ? 'td' : ''}">${i + 1}${c ? `<i>${c}</i>` : ''}${ys.length ? `<u class="n${Math.min(ys.length, 4)}${ys.length > 4 ? ' mx' : ''}">${ys.slice(0, 4).map(id => `<b style="background:${dcFill(id) || '#5d544c'}"></b>`).join('')}</u>${ys.length > 4 ? `<em class="ysx">+${ys.length - 4}</em>` : ''}` : ''}</a>`; }).join('')}</div>
@@ -1985,6 +1991,16 @@ function dcTcell(s, q) {
   return `<td class="${q.c}" data-t="${q.s}">${h}</td>`;
 }
 const dcBr = s => esc(s).replace(/\n/g, '<br>');
+// その月の件数（法事台帳から）：法事＝取消を除いた受付、年忌＝その法事で勤める年忌の人数、葬儀＝葬儀・通夜・法座の欄の「葬儀」
+function dcMonCnt(y, m) {
+  const p = `${y}-${dcP2(m)}-`, r = { hoji: 0, nen: 0, done: 0, sogi: 0 };
+  for (const [s, d] of Object.entries(dcData().days)) { if (!s.startsWith(p)) continue;
+    for (const o of dcLive(s)) { r.hoji++; r.nen += (o.nen || []).length || 1; if (o.status === '伺った' || o.hojiId) r.done++; }
+    r.sogi += ((d && d.gyoji) || []).filter(g => g.kind === '葬儀').length; }
+  const q = (dcData().mcPre || {})[`${y}-${dcP2(m)}`]; if (q) for (const k in r) r[k] += q[k] || 0;   // 受付タブレット：写しより前の日の分
+  return r;
+}
+const dcMonBadge = (y, m) => { const c = dcMonCnt(y, m); return `<span class="dcmc"><em class="sg">葬儀 ${c.sogi}</em><em class="hj">法事 ${c.hoji}</em></span>`; };
 // 「本堂」は色で塗った印にする（PC・スマホ・受付タブレットで同じ）。h はエスケープ済みのHTML
 const dcHondo = h => String(h || '').replace(/本堂/g, '<i class="hondo">本堂</i>');
 // 1行に収める：かっこは半角にして、はみ出すときは字を小さくする（mm は欄の幅）
@@ -2589,7 +2605,7 @@ function viewDaicho() {
   for (let k = cc - 1; k <= cc + 1; k++) {
     const y = Math.floor(k / 12), m = k % 12 + 1;
     const n = new Date(y, m, 0).getDate(), w = new Date(y, m - 1, 1).getDay();
-    mo += `<div class="dcmo${k === cc ? ' dcmid' : ''}"><h3>${y !== Math.floor(cc / 12) ? `<small>${y}年</small>` : ''}${m}月<button type="button" class="sub small dcyb" data-ym="${y}-${dcP2(m)}">休み・不在を登録</button></h3><div class="dcgr">${[...DC_DOW].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({ length: n }, (_, i) => {
+    mo += `<div class="dcmo${k === cc ? ' dcmid' : ''}"><h3>${y !== Math.floor(cc / 12) ? `<small>${y}年</small>` : ''}${m}月${dcMonBadge(y, m)}<button type="button" class="sub small dcyb" data-ym="${y}-${dcP2(m)}">休み・不在を登録</button></h3><div class="dcgr">${[...DC_DOW].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({ length: n }, (_, i) => {
       const s = `${y}-${dcP2(m)}-${dcP2(i + 1)}`, p = dcPat(s), c = dcLive(s).length;
       const ys = dcGet(s).yasumi || [];
       return `<a href="#dc/${s}" title="${escA(dcJd(s) + ' ' + DC_PAT[p][0] + (dcHol(s) ? ' ' + dcHol(s) : '') + (ys.length ? '　休み・不在：' + ys.map(dcWho).join('・') : ''))}" class="p${p} ${dcCol(s)} ${D.pats[s] ? 'chg' : ''} ${s === t ? 'td' : ''} ${dcTops(s).length ? 'has' : ''}">${i + 1}<small>${p}</small>${c ? `<i>${c}</i>` : ''}${dcYsMarks(ys)}</a>`; }).join('')}</div>${dcEv(y, m)}${dcYasumiLine(y, m)}</div>`;
@@ -2756,7 +2772,7 @@ function tbMonth(y, m) {
   const n = new Date(y, m, 0).getDate(), w = new Date(y, m - 1, 1).getDay(), t = dcToday();
   const cells = Array.from({ length: n }, (_, i) => { const x = `${y}-${dcP2(m)}-${dcP2(i + 1)}`, c = dcLive(x).length, g = (dcGet(x).gyoji || []).length + (dcGet(x).own ? 0 : dcAutoG(x).length), ys = dcGet(x).yasumi || [];
     return `<button type="button" data-d="${x}" class="${dcCol(x)}${x === TB.s ? ' sel' : ''}${x === t ? ' td' : ''}${dcPat(x) === 'C' ? ' cc' : ''}"><b>${i + 1}</b>${c ? `<i>${c}</i>` : ''}${g ? '<u></u>' : ''}${ys.length ? `<s>${ys.slice(0, 4).map(id => `<em style="background:${dcFill(id) || '#5d544c'}"></em>`).join('')}</s>` : ''}</button>`; }).join('');
-  return `<div class="tmo" data-ym="${y}-${dcP2(m)}"><h3>${y}年${m}月</h3><div class="tcg">${[...DC_DOW].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${cells}</div></div>`;
+  return `<div class="tmo" data-ym="${y}-${dcP2(m)}"><h3>${y}年${m}月${dcMonBadge(y, m)}</h3><div class="tcg">${[...DC_DOW].map((c, i) => `<span class="${i ? i === 6 ? 'sa' : '' : 'su'}">${c}</span>`).join('')}${'<span></span>'.repeat(w)}${cells}</div></div>`;
 }
 function tbCalHTML() {
   const [y, m] = TB.cm, L = [];
@@ -2974,6 +2990,9 @@ function tbxEvents() {   // 家ごとに「年忌の名前と、その日」。�
   }
   return ev;
 }
+// 写しより前の日の件数（月ごとの数だけ。名前などは入れない）：受付タブレットの月の「葬儀・法事」の数を合わせるため
+function dcMcPre(D, a) { const r = {}; for (const [s, d] of Object.entries(D.days)) { if (s >= a) continue; const k = s.slice(0, 7), x = (r[k] ||= { hoji: 0, nen: 0, done: 0, sogi: 0 });
+  for (const o of (d.yotei || []).filter(o => o.status !== '取消')) { x.hoji++; x.nen += (o.nen || []).length || 1; if (o.status === '伺った' || o.hojiId) x.done++; } x.sogi += (d.gyoji || []).filter(g => g.kind === '葬儀').length; } return r; }
 function tbxCopy() {
   const D = dcData(), t0 = dcToday(), a = dcAdd(t0, -14), b = dcAdd(t0, 400), days = {}, need = new Set();
   const Y = o => ({ id: o.id, slot: o.slot, row: o.row, time: o.time || '', nen: o.nen || [], etc: o.etc || '', mid: o.mid ?? null, name: o.name || '', tel: o.mid ? '' : (o.tel || ''), bcode: o.bcode || '',
@@ -2989,7 +3008,7 @@ function tbxCopy() {
   const houses = DB.monto.filter(x => (x.valid && !x.old && x.mergedInto == null) || need.has(x.id)).map(x => ({ id: x.id, name: x.name, kana: x.kana || '', tel: firstPhone(x), sd: isSodai(x) ? 1 : 0, bnum: String(x.bnum ?? ''), bname: x.bname || '', yashiki: x.yashiki || '',
     pv: [...new Set((x.repHist || []).map(h => h.from).filter(v => v && v !== x.name))], ...(KK.has(x.id) ? { kk: KK.get(x.id).slice(0, 30) } : {}) }));
   return { v: 1, at: new Date().toISOString(), by: (typeof SY !== 'undefined' && SY.me && SY.me.name) || (typeof S !== 'undefined' && S.me && S.me.name) || '', seq: DB.meta.seq || 0, houses, ev: tbxEvents(),
-    daicho: { v: 1, days, pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, ...(f.dpat ? { dpat: f.dpat } : {}), za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b, ...(z.k ? { k: z.k } : {}) })) })), seq: D.seq || 0 },
+    daicho: { v: 1, days, mcPre: dcMcPre(D, a), pats: D.pats || {}, rec: D.rec || [], fest: (D.fest || []).map(f => ({ id: f.id, name: f.name, from: f.from, to: f.to, pat: f.pat, ...(f.dpat ? { dpat: f.dpat } : {}), za: (f.za || []).map(z => ({ d: z.d, t: z.t, b: z.b, ...(z.k ? { k: z.k } : {}) })) })), seq: D.seq || 0 },
     staff: (DB.settings.staff || []).filter(t => t.name).map(t => ({ id: t.id, name: t.name, color: t.color || '', use: t.use })), yasEdit: DB.settings.yasEdit || { ju: true }, areas: DB.areas,
     phones: (DB.settings.phones || []).map(p => ({ id: p.id, sid: p.sid, st: p.st, p: p.st === 'ok' ? p.p : '' })) };   // 登録の案内（確定か仮登録か）と、鍵の配り直し（公開鍵だけ）に使う
 }
