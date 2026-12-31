@@ -2191,7 +2191,7 @@ async function dcSave(msg) { dcTrashPurge(); if (dcData().log) dcData().log = dc
 function dcOpenY(s, id, slot, row) {
   if (dcOldBlock(s)) return;
   const d = dcGet(s), o0 = id ? d.yotei.find(a => a.id === id) : null, ed = !!o0;
-  const used = (a, b) => d.yotei.some(x => x !== o0 && x.slot === a && x.row === b && x.status !== '取消');
+  const used = (a, b) => d.yotei.some(x => x !== o0 && !(o0 && x.id === o0.id) && x.slot === a && x.row === b && x.status !== '取消') && (!o0 || o0.slot !== a || o0.row !== b);   // 枠を動かさずに直すときは止めない
   let q = o0 ? { s: o0.slot, r: o0.row } : slot ? { s: slot, r: row } : DC_ROWS.find(q => !dcGray(s, q.s, q.r) && !used(q.s, q.r)) || DC_ROWS.find(q => !used(q.s, q.r)) || DC_ROWS[0];
   const o = o0 ? JSON.parse(JSON.stringify(o0)) : { slot: q.s, row: q.r, time: dcTm(s, null, q.s, q.r), nen: [], etc: '', mid: null, kid: null, name: '', tel: '', bcode: '', venue: '自宅', place: '', otoki: '', who: '', biko: '', status: '受付' };
   if (o.mid && !o.bcode) o.bcode = dcHouse(o)?.bnum || '';
@@ -2929,7 +2929,8 @@ function route() {
 function dcOpenY(s, id, slot, row) {
   if (dcOldBlock(s)) return;
   const d = dcGet(s), o0 = id ? d.yotei.find(a => a.id === id) : null, ed = !!o0;
-  const used = (a, b) => d.yotei.find(x => x !== o0 && x.slot === a && x.row === b && x.status !== '取消');
+  const used = (a, b) => d.yotei.find(x => x !== o0 && !(o0 && x.id === o0.id) && x.slot === a && x.row === b && x.status !== '取消');
+  const moved = (a, b) => !o0 || o0.slot !== a || o0.row !== b;   // 直すとき、枠を動かさなければ「埋まっています」で止めない（前から重なっている受付も直せるように）
   const q = o0 ? { s: o0.slot, r: o0.row } : slot ? { s: slot, r: row } : DC_ROWS.find(q => !dcGray(s, q.s, q.r) && !used(q.s, q.r)) || DC_ROWS[0];
   const o = o0 ? JSON.parse(JSON.stringify(o0)) : { slot: q.s, row: q.r, time: dcTm(s, null, q.s, q.r), nen: [], etc: '', mid: null, name: '', tel: '', bcode: '', venue: '自宅', place: '', otoki: '', who: '', biko: '', status: '受付' };
   if (o.mid && !o.bcode) o.bcode = dcHouse(o)?.bnum || '';
@@ -3007,7 +3008,7 @@ function dcOpenY(s, id, slot, row) {
   }
   function chk() {
     const a = o.slot, r = o.row, w = [];
-    if (used(a, r)) w.push('この枠はもう埋まっています。');
+    if (used(a, r)) w.push(moved(a, r) ? 'この枠はもう埋まっています。' : 'この枠には、ほかの受付も重なっています（このまま直せます）。');
     if (dcGray(s, a, r)) w.push('灰色の枠です。出勤の都合を確かめてから受けてください。');
     if (DC_ROWS.find(q => q.s === a).c === 'co') w.push('葬儀によって時間が変わることがあると、必ず伝えてください。');
     if (a === '夕方' && !val('time')) w.push('夕方は開始時刻を入れてください。');
@@ -3038,7 +3039,7 @@ function dcOpenY(s, id, slot, row) {
     if (!o.nen.length) return msg('年忌などを選んでください。');
     if (o.mid == null) return msg('家を選んでください（候補にないときは「地区全体を見る」か「門徒台帳にない家」）。');
     if (o.mid === 0 && !val('name')) return msg('氏名を入れてください。');
-    if (w.some(a => a.startsWith('この枠は') || a.startsWith('夕方は'))) return;
+    if (w.some(a => a.startsWith('この枠はもう') || a.startsWith('夕方は'))) return;
     if (o.nen.includes('その他') && !val('etc') && !val('biko') && !confirm('「その他」を選んでいます。内容を書かずに保存しますか？')) return;
     if (!dcWhoOk(s, o.who || '', o0 ? o0.who || '' : '')) return;
     const rec = { ...o, time: val('time'), etc: o.nen.includes('その他') ? val('etc') : '', name: o.mid === 0 ? val('name') : '', tel: o.mid === 0 ? val('tel') : '',

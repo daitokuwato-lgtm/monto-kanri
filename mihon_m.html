@@ -1960,7 +1960,7 @@ async function dcSave(msg) { dcTrashPurge(); if (dcData().log) dcData().log = dc
 function dcOpenY(s, id, slot, row) {
   if (dcOldBlock(s)) return;
   const d = dcGet(s), o0 = id ? d.yotei.find(a => a.id === id) : null, ed = !!o0;
-  const used = (a, b) => d.yotei.some(x => x !== o0 && x.slot === a && x.row === b && x.status !== '取消');
+  const used = (a, b) => d.yotei.some(x => x !== o0 && !(o0 && x.id === o0.id) && x.slot === a && x.row === b && x.status !== '取消') && (!o0 || o0.slot !== a || o0.row !== b);   // 枠を動かさずに直すときは止めない
   let q = o0 ? { s: o0.slot, r: o0.row } : slot ? { s: slot, r: row } : DC_ROWS.find(q => !dcGray(s, q.s, q.r) && !used(q.s, q.r)) || DC_ROWS.find(q => !used(q.s, q.r)) || DC_ROWS[0];
   const o = o0 ? JSON.parse(JSON.stringify(o0)) : { slot: q.s, row: q.r, time: dcTm(s, null, q.s, q.r), nen: [], etc: '', mid: null, kid: null, name: '', tel: '', bcode: '', venue: '自宅', place: '', otoki: '', who: '', biko: '', status: '受付' };
   if (o.mid && !o.bcode) o.bcode = dcHouse(o)?.bnum || '';
