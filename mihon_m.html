@@ -146,7 +146,11 @@ p.phn a{font-weight:700}
 .dccalh .dcyasm{padding:4px 8px}
 .dcoldh{color:#fff;background:#8b2e2e;border-radius:4px;padding:0 .35em;font-size:12px}
 
+.dcmqb{display:flex;gap:8px;align-items:stretch;margin-top:6px}.dcmqb input{flex:1;min-width:0}.dcmqb button{flex:none;white-space:nowrap}.dcmqb button.on{background:var(--acc);color:#fff}
+#dcmres .dcgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#dcmres .dcgrid .dchr{min-width:0}#dcmres:has(.dcmar),#dcmres:has(.dcgrid){max-height:320px}.dcmar{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;padding:8px}.dcmar button{padding:7px 4px}.dcmar small{margin-left:5px;opacity:.7}
+.dcmah{position:sticky;top:0;background:#fff;display:flex;gap:10px;align-items:center;margin:0;padding:6px 4px;border-bottom:1px solid var(--line)}
 #dccand .dcgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#dccand .dcgrid .dchr{min-width:0}.dcad{color:#2f6b4f;font-weight:700}
+.dcmqb button{border-radius:12px;padding:8px 14px;font-size:15px;font-weight:600}.dcmqb input{padding:10px 12px}.dcmar button{border-radius:10px}
 
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
@@ -2120,7 +2124,7 @@ function dcOpenG(s, id) {
   <div class="dcl">種別</div><div class="seg dcwrapseg" id="dckd"></div><input name="kind" id="dckf" value="${escA(o.kind)}" placeholder="法座名など自由に" class="dcfree">
   <div class="dcl">場所</div><div class="seg dcwrapseg" id="dcpl"></div><input name="place" id="dcplf" value="${escA(o.place)}" placeholder="場所を自由に" class="dcfree">
   <div class="dcl">門徒から探す（選ぶと、氏名・地区・総代が入ります）</div>
-  <input id="dcmq" placeholder="名前・ふりがな・ケースNo.で探す" autocomplete="off" class="dcfree" style="display:block"><div id="dcmres"></div><div id="dcmsel" class="note"></div>
+  <div class="dcmqb"><input id="dcmq" placeholder="名前・ふりがな・No." autocomplete="off"><button type="button" class="sub" id="dcma">地区から探す</button></div><div id="dcmres"></div><div id="dcmsel" class="note"></div>
   <div class="dcg2"><label>氏名（登録代表者・講師）<input name="name" value="${escA(o.name)}"></label><label>地区<input name="area" value="${escA(o.area)}"></label>
   <label>総代<select name="sodai">${dcOpt([['', 'いいえ'], ['1', 'はい']], o.sodai ? 1 : '')}</select></label><label>代表変更<select name="daihyo">${dcOpt([['', 'なし'], ['○', 'あり']], o.daihyo)}</select></label></div>
   <label class="dcblk">備考<input name="biko" value="${escA(o.biko)}"></label>
@@ -2137,12 +2141,21 @@ function dcOpenG(s, id) {
   let mid = o.mid || null;
   const selTxt = () => { const m = mid ? DB.monto.find(x => x.id === mid) : null; $('#dcmsel').innerHTML = m ? `選んでいる家：<b>${esc(m.name)}</b>　No.${m.id}　${esc(areaName(m.bnum) || m.bname || '')}　<button type="button" class="sub small" id="dcmx">家とのつながりを外す</button>` : ''; if ($('#dcmx')) $('#dcmx').onclick = () => { mid = null; selTxt(); }; };
   selTxt();
-  $('#dcmq').oninput = e => { const q = norm(e.target.value); if (!q) return $('#dcmres').innerHTML = '';
+  const mRow = (m, na) => `<button type="button" class="dchr" data-mid="${m.id}"><b>${esc(m.name)}</b>　<small>No.${m.id}　${na ? '' : esc(areaName(m.bnum) || m.bname || '') + '　'}${esc(firstPhone(m))}${isSodai(m) ? '　総代' : ''}${m.valid && !m.old ? '' : '　（無効）'}</small></button>`;
+  // 地区から探す：地区のボタンを並べ、押すとその地区の家を屋敷順に出す（12/31）
+  const mArea = code => { const L = code ? dcAreaHouses(code) : [], el = $('#dcmres'); $('#dcma').classList.add('on');
+    el.innerHTML = code ? `<p class="dcmah"><button type="button" class="sub small" data-ar="">‹ 地区を選び直す</button><b>${esc(areaName(code))}</b><small>${L.length}軒・屋敷順</small></p><div class="dcgrid">${L.map(m => mRow(m, 1)).join('')}</div>`
+      : `<div class="dcmar">${DB.areas.map(a => [a, dcAreaHouses(a.code).length]).filter(x => x[1]).map(([a, n]) => `<button type="button" class="sub" data-ar="${escA(a.code)}">${esc(a.name)}<small>${n}</small></button>`).join('')}</div>`;
+    el.scrollTop = 0; };
+  const mShut = () => { $('#dcmres').innerHTML = ''; $('#dcma').classList.remove('on'); };
+  $('#dcma').onclick = () => { if ($('#dcma').classList.contains('on')) return mShut(); $('#dcmq').value = ''; mArea(''); };
+  $('#dcmq').oninput = e => { const q = norm(e.target.value); $('#dcma').classList.remove('on'); if (!q) return mShut();
     const L = DB.monto.filter(x => String(x.id) === q || [x.name, x.kana].some(f => norm(f).includes(q))).sort((a, b) => (b.valid && !b.old) - (a.valid && !a.old)).slice(0, 12);
-    $('#dcmres').innerHTML = L.length ? L.map(m => `<button type="button" class="dchr" data-mid="${m.id}"><b>${esc(m.name)}</b>　<small>No.${m.id}　${esc(areaName(m.bnum) || m.bname || '')}　${esc(firstPhone(m))}${isSodai(m) ? '　総代' : ''}${m.valid && !m.old ? '' : '　（無効）'}</small></button>`).join('') : '<p class="note">見つかりません。</p>'; };
-  $('#dcmres').onclick = e => { const b = e.target.closest('[data-mid]'); if (!b) return; const m = DB.monto.find(x => x.id === Number(b.dataset.mid)); if (!m) return;
+    $('#dcmres').innerHTML = L.length ? L.map(m => mRow(m)).join('') : '<p class="note">見つかりません。</p>'; };
+  $('#dcmres').onclick = e => { const ar = e.target.closest('[data-ar]'); if (ar) return mArea(ar.dataset.ar);
+    const b = e.target.closest('[data-mid]'); if (!b) return; const m = DB.monto.find(x => x.id === Number(b.dataset.mid)); if (!m) return;
     mid = m.id; F.elements.name.value = String(m.name || '').replace(/\s+/g, ' ').trim(); F.elements.area.value = areaName(m.bnum) || m.bname || ''; F.elements.sodai.value = isSodai(m) ? '1' : '';
-    $('#dcmq').value = ''; $('#dcmres').innerHTML = ''; selTxt(); };
+    $('#dcmq').value = ''; mShut(); selTxt(); };
   F.onsubmit = async e => { e.preventDefault(); const v = n => F.elements[n].value.trim();
     const kind = getK(); if (!kind) { $('#dckf').focus(); return; }
     const ow = [...(o.whos || [])]; fix();
