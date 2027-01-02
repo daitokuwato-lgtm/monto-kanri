@@ -154,6 +154,8 @@ p.phn a{font-weight:700}
 .dckrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.dchit{display:inline-flex!important;flex-direction:row!important;align-items:center;margin:0;gap:6px;font-weight:700;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;white-space:nowrap}.dchit input{width:20px!important;height:20px;flex:none;margin:0;padding:0}.dchit:has(input:checked){border-color:#8b2e2e;background:#fbeaea;color:#8b2e2e}
 .dcc.x{background:linear-gradient(to bottom,transparent calc(50% - 1.5px),#c0392b calc(50% - 1.5px),#c0392b calc(50% + 1.5px),transparent calc(50% + 1.5px)),#efe9e1}.dcc.x .note{background:#efe9e1;color:#8b2e2e;font-weight:700;padding:0 6px}
 
+.dcwc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dcwc button{font-size:15px;line-height:1.3;white-space:nowrap;padding:7px 12px;border-radius:10px;border:2px solid var(--c,#cbb);background:#fff;color:#3a2f28;cursor:pointer}.dcwc button.on{background:var(--c,#e8d6b0);font-weight:700;box-shadow:inset 0 0 0 2px #3a2f28}.dcwc button.off{opacity:.4;text-decoration:line-through}
+
 .chip{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
 .chip.w{background:#e3efe4;color:#1f4a2a}.chip.r{background:#f6ead0;color:#6e5413}
 .chip span{flex:1;min-width:0}
@@ -2095,7 +2097,7 @@ function dcDetail(s, id) {
   const F = dcDlg(`<h2>${dcJd(s)}　${esc(dcHm(o.time) || o.slot)}${o.time ? `<small class="note">（${o.slot}の枠${q.n > 1 ? `・${o.row + 1}件目` : ''}）</small>` : q.n > 1 ? `<small class="note">（${o.row + 1}件目）</small>` : ''}</h2>
   <table class="info dcinfo">${dcRow('家', `<b>${esc(h.name)}</b>${m ? `　<small>No.${m.id}</small>` : '　<span class="tag">門徒台帳にない家</span>'}`)}${dcRow('年忌等', dcNenText(o).map(esc).join('・').replace(/\n/g, ''))}
   ${dcRow('地区・会場', dcHondo(esc(dcVenue(o).replace('\n', '　'))))}${dcRow('電話番号', esc(h.tel))}${dcRow('総代', h.sodai ? '総代' : '')}
-  ${dcRow('担当', dcWhoDot(o.who) + dcWhoLine(o.id))}${dcRow('お斎', o.otoki ? '依頼あり' : '')}${dcRow('備考', esc(o.biko))}</table>
+  ${dcRow('担当', dcWhoDot(o.who) + dcWhoLine(o.id) + (o.status !== '取消' && !dcOldHere(s) ? `<div class="dcwc" id="dcwc" title="押すと担当が決まります（もう一度押すと未定に戻ります）">${staffFor('h', o.who ? [o.who] : []).map(t => `<button type="button" data-dw="${escA(t.id)}" class="${t.id === o.who ? 'on' : ''}${(d.yasumi || []).includes(t.id) ? ' off' : ''}" style="--c:${dcFill(t.id) || ''}">${esc(t.name)}</button>`).join('')}</div>` : ''))}${dcRow('お斎', o.otoki ? '依頼あり' : '')}${dcRow('備考', esc(o.biko))}</table>
   <p class="dcbt2"><button type="button" id="dced">内容を編集</button><button type="button" class="sub" id="dcmv">日時を変更</button><button type="button" class="danger" id="dcrm">削除</button></p>
   <h3>今の状態</h3><div class="dcst">${st}
   <div class="note" style="margin-top:6px">受付：${esc(dcStamp(o.at))}${o.addBy ? `（${esc(o.addBy)}）` : ''}${o.upd && o.upd !== o.at ? `　最後に直した日時：${esc(dcStamp(o.upd))}${o.updBy ? `（${esc(o.updBy)}）` : ''}` : ''}${(o.moved || []).length ? `<br>日時の変更：${o.moved.map(x => `${dcJd(x.from)} ${esc(x.slot || '')}から（${esc(dcStamp(x.at))}）`).join('、')}` : ''}
@@ -2103,6 +2105,16 @@ function dcDetail(s, id) {
   <p class="dcbt2">${o.status !== '取消' ? `<button type="button" class="${r ? 'sub' : ''}" id="dcrp">${r ? '報告を見る・直す' : '法事を報告'}</button>` : ''}${m ? `<a class="btn sub" href="${dcHouseHref(m.id)}">門徒台帳を開く</a>` : ''}<button type="button" class="sub" id="dcx">閉じる</button></p>`);
   F.onsubmit = e => e.preventDefault();
   $('#dced').onclick = () => dcOpenY(s, id);
+  // 担当をここで選ぶ（1人。同じ人をもう一度押すと未定）
+  if ($('#dcwc')) $('#dcwc').onclick = async e => { const b = e.target.closest('[data-dw]'); if (!b) return;
+    if (dcOldBlock(s)) return;
+    const old = o.who || '', w = b.dataset.dw === old ? '' : b.dataset.dw;
+    if (!dcWhoOk(s, w, old)) return;
+    if (w && d.yotei.some(x => x !== o && x.status !== '取消' && x.slot === o.slot && x.who === w) && !confirm(`${dcWho(w)}は同じ時間に別の法事があります。それでも担当にしますか？`)) return;
+    const D = dcDayW(s), t = D.yotei.find(x => x.id === id); if (!t) return;
+    t.who = w; t.upd = new Date().toISOString(); t.updBy = dcMe();
+    if (old !== w) dcLogAdd('who', s, dcWhat('y', t), { from: dcWhos([old]), to: dcWhos([w]), yid: t.id });
+    if (await dcSave(w ? `担当を${dcWho(w)}にしました` : '担当を未定にしました')) dcDetail(s, id); };
   if ($('#dcmv')) $('#dcmv').onclick = () => dcMove(s, id);
   if ($('#dcrp')) $('#dcrp').onclick = () => dcReport(s, id);
   if ($('#dcrm')) $('#dcrm').onclick = async () => {
